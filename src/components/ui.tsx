@@ -143,4 +143,4 @@ export function Facts({ items }: { items: [label: string, value: ReactNode][] })
 }
 
 export const selectClass =
-  'min-h-9 w-full min-w-0 rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink';
+  'min-h-9 w-full min-w-0 rounded-lg border border-line bg-white py-1.5 pr-9 pl-2.5 text-sm text-ink';
