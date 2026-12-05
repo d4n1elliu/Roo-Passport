@@ -82,7 +82,7 @@ function Sidebar() {
         <div className="flex items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="grid size-8 place-items-center rounded-lg bg-accent text-sm font-bold text-white"
+            className="grid size-8 place-items-center rounded-lg bg-mint text-sm font-bold text-ink"
           >
             VP
           </span>
@@ -100,7 +100,7 @@ function Sidebar() {
                   type="button"
                   aria-pressed={view === v}
                   onClick={() => setView(v)}
-                  className="w-full cursor-pointer rounded-lg px-3 py-1.5 text-left text-sm font-medium text-muted hover:bg-canvas hover:text-ink aria-pressed:bg-accent-soft aria-pressed:text-accent"
+                  className="w-full cursor-pointer rounded-lg px-3 py-1.5 text-left text-sm font-medium text-muted hover:bg-canvas hover:text-ink aria-pressed:bg-mint aria-pressed:text-ink"
                 >
                   {NAV[v]}
                 </button>

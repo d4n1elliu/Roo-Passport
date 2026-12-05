@@ -43,7 +43,7 @@ const PILL: Record<Tone, string> = {
   neutral: 'bg-canvas text-muted border-line',
   success: 'bg-success-soft text-success border-transparent',
   pending: 'bg-pending-soft text-pending border-transparent',
-  accent: 'bg-accent-soft text-accent border-transparent',
+  accent: 'bg-mint text-ink border-transparent',
   danger: 'bg-danger-soft text-danger border-transparent',
 };
 
@@ -58,7 +58,7 @@ export function Pill({ tone = 'neutral', children }: { tone?: Tone; children: Re
 }
 
 const BUTTON = {
-  primary: 'bg-accent text-white border-accent hover:bg-accent-strong',
+  primary: 'bg-mint text-ink border-ink hover:bg-mint-strong',
   secondary: 'bg-white text-ink border-line hover:bg-canvas',
   danger: 'bg-white text-danger border-line hover:bg-danger-soft',
 } as const;

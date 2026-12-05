@@ -364,7 +364,7 @@ function Row({ row, onOffer }: { row: LeaderboardRow; onOffer: (role: RoleId, pe
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span
           className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums ${
-            row.rank === 1 ? 'bg-accent text-white' : 'bg-accent-soft text-accent'
+            row.rank === 1 ? 'bg-ink text-mint' : 'bg-accent-soft text-accent'
           }`}
         >
           <span className="sr-only">Rank </span>#{row.rank}
