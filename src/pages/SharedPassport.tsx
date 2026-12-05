@@ -16,16 +16,10 @@ export function SharedPassport({ code }: { code: string }) {
 
       {snap ? (
         <>
-          <PassportCard
-            name={snap.name}
-            memberNo={snap.memberNo}
-            tier={snap.tier}
-            points={snap.points}
-            shifts={snap.shifts.length}
-            hours={snap.hours}
-          />
+          <PassportCard name={snap.name} tier={snap.tier} points={snap.points} />
           <p className="text-sm text-muted">
-            Snapshot taken {snap.issued}. Demo data: the volunteers are fictional.
+            {snap.shifts.length} verified {snap.shifts.length === 1 ? 'shift' : 'shifts'} · {snap.hours} volunteer hours ·
+            snapshot taken {snap.issued}. Demo data: the volunteers are fictional.
           </p>
 
           <Card title="Verified shifts">

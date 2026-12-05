@@ -4,54 +4,33 @@ import { PEOPLE, ROLES } from '../lib/data';
 import { encodeSnapshot, profile, snapshot } from '../lib/logic';
 import { useStore } from '../lib/store';
 
-export function PassportCard(props: {
-  name: string;
-  memberNo: string;
-  tier: string | null;
-  points: number;
-  shifts: number;
-  hours: number;
-}) {
+export function PassportCard({ name, tier, points }: { name: string; tier: string | null; points: number }) {
   return (
-    <div className="credit-card flex flex-col justify-between">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <div className="text-[11px] font-semibold tracking-[0.18em] uppercase opacity-80">Volunteer Passport</div>
-          <div className="text-sm opacity-90">MLAI · Sydney</div>
-        </div>
-        <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">
-          {props.tier ?? 'Getting started'}
+    <section className="credit-card" data-tier={tier?.toLowerCase()} aria-label="Volunteer Credit card">
+      <div className="credit-card__row">
+        <span className="credit-card__issuer">
+          <span className="credit-card__mark" aria-hidden="true">
+            ✦
+          </span>
+          Volunteer Credit
+        </span>
+        <span className="credit-card__tier">
+          <span className="sr-only">Tier: </span>
+          {tier ?? 'Getting started'}
         </span>
       </div>
-      <div className="flex items-center gap-3">
-        <div className="credit-card__chip" aria-hidden="true" />
-        <div className="font-mono text-base tracking-[0.2em] opacity-90">
-          <span aria-hidden="true">•••• •••• </span>
-          <span className="sr-only">Member number ending </span>
-          {props.memberNo}
-        </div>
+      <div className="credit-card__score">
+        <span className="credit-card__label">Passport points</span>
+        <strong className="credit-card__points">{points}</strong>
       </div>
-      <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <div className="text-[11px] tracking-wide uppercase opacity-75">Volunteer</div>
-          <div className="truncate text-lg font-semibold">{props.name}</div>
-        </div>
-        <dl className="flex gap-4 text-right">
-          {(
-            [
-              ['Points', props.points],
-              ['Shifts', props.shifts],
-              ['Hours', props.hours],
-            ] as const
-          ).map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-[11px] tracking-wide uppercase opacity-75">{label}</dt>
-              <dd className="text-lg font-semibold tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
+      <div className="credit-card__row credit-card__row--bottom">
+        <span className="min-w-0">
+          <span className="credit-card__label">Volunteer</span>
+          <strong className="credit-card__name truncate">{name}</strong>
+        </span>
+        <span className="credit-card__chip" aria-hidden="true" />
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -81,14 +60,7 @@ export function Passport() {
       />
       <div className="grid gap-4">
         <Columns>
-          <PassportCard
-            name={who.name}
-            memberNo={who.memberNo}
-            tier={p.tier}
-            points={p.points}
-            shifts={p.records.length}
-            hours={p.hours}
-          />
+          <PassportCard name={who.name} tier={p.tier} points={p.points} />
           <Card title="Share a read-only snapshot">
             <p className="text-sm text-muted">
               The link carries a snapshot of this Passport as it is right now. Anyone with it can view it, and nobody

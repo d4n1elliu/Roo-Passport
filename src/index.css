@@ -45,46 +45,137 @@
 
 /* The Volunteer Credit card: layered gradients kept in plain CSS on purpose. */
 .credit-card {
+  --card-bg: #302752;
+  --card-end: #1e213b;
+  --card-accent: #e0d1fd;
   position: relative;
+  isolation: isolate;
   overflow: hidden;
-  aspect-ratio: 1.586;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(1.1rem, 3.2vw, 1.65rem);
   width: 100%;
-  max-width: 420px;
-  border-radius: 18px;
-  padding: 22px 24px;
+  min-width: 0;
+  max-width: 570px;
+  min-height: 222px;
   color: #fff;
   background:
-    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 55%),
-    radial-gradient(90% 80% at 0% 100%, rgba(255, 176, 122, 0.42) 0%, rgba(255, 176, 122, 0) 60%),
-    radial-gradient(70% 70% at 85% 95%, rgba(96, 196, 255, 0.35) 0%, rgba(96, 196, 255, 0) 65%),
-    linear-gradient(135deg, #2f2360 0%, #554292 48%, #8062c9 100%);
+    radial-gradient(ellipse at 94% 5%, #ffffff26, transparent 47%),
+    linear-gradient(132deg, var(--card-bg), var(--card-end));
+  border: 1px solid #ffffff32;
+  border-radius: 21px;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.25) inset,
-    0 18px 40px -18px rgba(47, 35, 96, 0.65);
+    0 17px 31px -20px #211739a6,
+    inset 0 1px #ffffff3d;
 }
 
-.credit-card::before {
+@media (min-width: 640px) {
+  .credit-card {
+    min-height: 265px;
+    aspect-ratio: 1.7;
+  }
+}
+
+/* The card takes a warmer or cooler tint as the volunteer moves up the tiers. */
+.credit-card[data-tier="bronze"] { --card-bg: #633e4c; --card-end: #2d2234; --card-accent: #ffe2dc; }
+.credit-card[data-tier="silver"] { --card-bg: #374180; --card-end: #181e41; --card-accent: #e1e9ff; }
+.credit-card[data-tier="gold"] { --card-bg: #725128; --card-end: #362638; --card-accent: #fff0c8; }
+
+/* Concentric rings sweeping in from the right, fading out towards the left. */
+.credit-card::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    115deg,
-    rgba(255, 255, 255, 0.05) 0 2px,
-    rgba(255, 255, 255, 0) 2px 14px
-  );
+  z-index: -1;
+  inset: -31% -37% -19% 43%;
   pointer-events: none;
+  background: repeating-radial-gradient(
+    ellipse at 54% 50%,
+    transparent 0 10px,
+    #ffffff2c 10.5px 11.2px,
+    transparent 11.8px 19px
+  );
+  -webkit-mask-image: linear-gradient(128deg, transparent 6%, black 55%);
+  mask-image: linear-gradient(128deg, transparent 6%, black 55%);
+  transform: rotate(-37deg);
 }
 
-.credit-card > * {
-  position: relative;
+.credit-card__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.credit-card__row--bottom {
+  align-items: flex-end;
+}
+
+.credit-card__issuer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 640;
+}
+
+.credit-card__mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid #ffffff65;
+  color: var(--card-accent);
+  background: #ffffff15;
+}
+
+.credit-card__tier {
+  border: 1px solid #ffffff66;
+  border-radius: 100px;
+  padding: 0.25rem 0.65rem;
+  background: #11122654;
+  font-size: 0.8rem;
+  font-weight: 630;
+  white-space: nowrap;
+}
+
+.credit-card__label {
+  display: block;
+  color: var(--card-accent);
+  font-size: 0.8rem;
+  font-weight: 570;
+}
+
+.credit-card__score {
+  margin-block: 0.7rem;
+}
+
+.credit-card__points {
+  display: block;
+  font-size: clamp(3.65rem, 7vw, 5rem);
+  font-weight: 570;
+  letter-spacing: -0.086em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.credit-card__name {
+  display: block;
+  font-size: clamp(1.05rem, 3vw, 1.33rem);
+  font-weight: 610;
+  letter-spacing: -0.025em;
 }
 
 .credit-card__chip {
-  width: 40px;
-  height: 30px;
-  border-radius: 7px;
+  flex-shrink: 0;
+  width: 33px;
+  height: 25px;
+  border-radius: 6px;
+  border: 1px solid #ffffff4d;
+  opacity: 0.85;
   background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px) 50% 0 / 13px 100%,
-    linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 1px, transparent 1px) 0 50% / 100% 10px,
-    linear-gradient(135deg, #f6dc9a 0%, #d9ad55 55%, #f3d58c 100%);
+    linear-gradient(90deg, transparent 29%, #655771a8 30% 34%, transparent 35% 65%, #655771a8 66% 70%, transparent 71%),
+    linear-gradient(0deg, transparent 30%, #655771a8 31% 35%, transparent 36% 64%, #655771a8 65% 69%, transparent 70%),
+    linear-gradient(135deg, #f0e9fc, #a199bd 60%, #ded4ef);
 }
