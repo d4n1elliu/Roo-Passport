@@ -1,2 +1,116 @@
-# project
-Hacks of Kindness Hackathon Project
+# Volunteer Passport
+
+Hacks of Kindness Hackathon Project.
+
+A volunteer workspace for an AI community (MLAI) in Sydney: fair shift allocation, pre-event briefings and
+recognition across events. Each volunteer carries one portable **Passport** of verified shifts, points, badges and
+skills from event to event.
+
+This is a front-end prototype. There is no backend and no API keys: state lives in `localStorage`, and all the
+people in it are fictional.
+
+## Run it
+
+```bash
+npm install
+npm run dev      # local dev server
+npm run build    # tsc -b && vite build (must pass with zero type errors)
+npm run preview  # serve the production build
+```
+
+Deploy on Vercel with the **Vite** preset (build `npm run build`, output `dist`). No environment variables.
+
+## Three-minute walkthrough
+
+Start from a clean slate with **Reset demo** (bottom of the sidebar).
+
+1. **Volunteer, as Maya Patel** (the default). On *Choose a task*, Check-in lead is disabled with "Needs lead
+   experience". Press **Select task** on *Check-in buddy*, tick the briefing box, add **Setup** to her availability
+   and press **Confirm task**. *Your application* now shows the task, her availability and "Briefing acknowledged".
+2. **Organiser.** The leaderboard shows all 6 applicants, each scored out of 100 with a bar per criterion.
+   - Drag **Reliability** to 50: Maya moves above Jordan, and the "Weights total" pill turns amber. Press
+     **Restore default weights**.
+   - Set the filter to **Event floor support**: Maya's role fit drops to 0. Set it back.
+   - Press **Send suggested offers**: lead goes to Alex, buddy to Maya, floor to the top-ranked floor applicant
+     (Aria).
+3. **Volunteer, as Maya.** *Your shift* shows "Why you were offered this shift" with her match score. Press
+   **Play the briefing game**, answer three scenarios (a wrong answer gives coaching and another go), and finish to
+   confirm the shift.
+4. **Volunteer.** Press **Check in** (or flag **I'm running late** first).
+5. **Organiser.** Tick what applies and press **Verify shift**. Points land in Maya's Passport.
+6. **Awards** and **Passport.** See the tier, badges, event history, and the credit-card Passport. **Copy link**
+   gives a read-only snapshot that opens without the workspace.
+
+To see the waitlist: after step 2, switch to Maya and press **Release my spot**. Sam Nguyen, the next eligible
+newcomer, is offered the buddy place automatically.
+
+Use the **Demo event** and **Demo volunteer** pickers in the sidebar to switch context. Each event has its own
+roster; the Passport is shared across all of them.
+
+## How selection works
+
+Eligibility is a gate, not a score: **Check-in lead** needs lead experience, and **Check-in buddy** is reserved for
+volunteers with zero verified shifts. Everyone who passes the gate is ranked by a match score.
+
+Each criterion is scored 0–1 for one applicant and one task:
+
+| Criterion | Default weight | Score |
+| --- | ---: | --- |
+| Reliability | 30 | 0.65 × show-up + 0.25 × punctuality + 0.10 × (1 − release rate). No history = 0.6. |
+| Experience | 20 | min(events ÷ 5, 1) |
+| Role fit | 20 | 0.6 if this was their chosen task (0.3 if same group) + 0.4 if they have the skill |
+| Availability | 15 | windows covered ÷ 3, × 0.5 if the main window is missing |
+| Briefing readiness | 5 | average first-try game score ÷ 3. None = 0.5. |
+| Fair access | 10 | min(days waiting ÷ 30, 1) |
+
+**Total = Σ(score × weight) ÷ Σ weights × 100**, rounded. Because the total is normalised, no score can exceed 100
+whatever the sliders are set to. Ties break by days waiting, then by name.
+
+The same score drives every allocation path: **Send suggested offers**, the per-shift offer dropdown
+("Name · 87/100 match") and the automatic replacement after a release. The reason and score are stored with the
+offer and shown to the volunteer.
+
+### Metrics behind the scores
+
+Per volunteer, from their seeded track record plus what happens in the demo (verified shifts and released spots):
+events done, hours, commitments, attended, on time, released, no-shows (committed − attended − released), show-up
+rate, punctuality and average briefing game score.
+
+### Points, tiers and badges
+
+| Verified shift | Points |
+| --- | ---: |
+| Completing it | +20 |
+| On time | +10 |
+| Helped a newcomer | +10 |
+| Positive feedback | +5 |
+
+Tiers: Bronze 20, Silver 60, Gold 110. Badges: First Shift, On the Dot (two on-time shifts), Newcomer Ally,
+Briefing Ace (3/3 first try).
+
+## Code map
+
+| File | What it holds |
+| --- | --- |
+| `src/lib/data.ts` | Typed seed data and rules: union ID types, type guards, people, events, roles, criteria, scenarios. |
+| `src/lib/logic.ts` | The `AppState` shape and pure functions: `profile`, `metrics`, `criterionScores`, `matchScore`, `leaderboard`, `candidates`, `offer`, plus snapshot encode/decode. |
+| `src/lib/store.tsx` | React context: state, view, person, event and the announcement. `act(draft => message)` clones state, applies the change, saves to `localStorage` under a versioned key and sets the announcement. |
+| `src/components/ui.tsx` | Tailwind primitives: Card, Pill, Button, Toolbar, Columns, Fieldset, Option, Metric. |
+| `src/pages/*` | One component per view (Volunteer, Game, Awards, Passport, Organiser) and the read-only SharedPassport. |
+| `src/index.css` | Tailwind v4 import, `@theme` design tokens, and the Passport card's layered gradients. |
+
+Stack: React 19, TypeScript (strict), Tailwind CSS v4 via `@tailwindcss/vite`, Vite. No other runtime dependencies.
+
+## Notes on the demo data
+
+- Community AI Night and AI Skills Workshop are fictional MLAI events.
+- Sydney Festival, Vivid Sydney and City2Surf are real Sydney events, included as **demo rosters** with a link to
+  the official site. The shift times, places and roles shown for them are invented, no dates are claimed, and this
+  project is not affiliated with their organisers.
+- Bump the version in the storage keys in `src/lib/store.tsx` whenever `AppState` changes shape, so old saves are
+  ignored rather than misread.
+
+## Accessibility
+
+Semantic landmarks, a skip link, `aria-pressed` on the view switcher, a `role="status"` line that confirms every
+action, visible focus rings, and full keyboard operation. Leaderboard bars carry an `aria-label` with their value.
