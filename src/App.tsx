@@ -11,12 +11,12 @@ import { Volunteer } from './pages/Volunteer';
 
 const SHARE_PREFIX = '#passport=';
 
-const NAV: Record<View, string> = {
-  volunteer: 'Volunteer',
-  game: 'Briefing game',
-  awards: 'Awards',
-  passport: 'Passport',
-  organiser: 'Organiser',
+const NAV: Record<View, { label: string; icon: string }> = {
+  volunteer: { label: 'Volunteer', icon: '⌂' },
+  game: { label: 'Briefing game', icon: '◇' },
+  awards: { label: 'Awards', icon: '☆' },
+  passport: { label: 'Passport', icon: '▤' },
+  organiser: { label: 'Organiser', icon: '⊞' },
 };
 
 export default function App() {
@@ -80,18 +80,19 @@ function Sidebar() {
   const { view, person, event, setView, setPerson, setEvent, reset } = useStore();
 
   return (
-    <aside className="border-b border-line bg-white px-4 py-3 md:sticky md:top-0 md:h-screen md:overflow-y-auto md:border-r md:border-b-0 md:py-5">
+    <aside className="border-b border-line bg-canvas px-4 py-3 md:sticky md:top-0 md:h-screen md:overflow-y-auto md:border-r md:border-b-0 md:py-5">
       <div className="flex h-full flex-col gap-3 md:gap-5">
         <div className="flex items-center gap-2.5">
+          {/* Stand-in for the MLAI kangaroo logo: swap this span for an <img> once the file is in /public. */}
           <span
             aria-hidden="true"
-            className="grid size-8 place-items-center rounded-lg bg-mint text-sm font-bold text-ink"
+            className="grid size-9 shrink-0 place-items-center rounded-full bg-logo text-sm font-bold text-ink"
           >
-            VP
+            M
           </span>
           <div className="leading-tight">
-            <div className="font-semibold">Volunteer Passport</div>
-            <div className="text-xs text-muted">MLAI · Sydney</div>
+            <div className="text-base font-bold tracking-tight">Roo Passport</div>
+            <div className="text-xs text-muted">MLAI volunteer demo</div>
           </div>
         </div>
 
@@ -103,9 +104,12 @@ function Sidebar() {
                   type="button"
                   aria-pressed={view === v}
                   onClick={() => setView(v)}
-                  className="w-full cursor-pointer rounded-lg px-3 py-1.5 text-left text-sm font-medium text-muted hover:bg-canvas hover:text-ink aria-pressed:bg-mint aria-pressed:text-ink"
+                  className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-[15px] font-bold text-muted hover:bg-line hover:text-ink aria-pressed:bg-mint aria-pressed:text-ink md:py-2.5"
                 >
-                  {NAV[v]}
+                  <span aria-hidden="true" className="w-5 text-center text-base leading-none font-normal">
+                    {NAV[v].icon}
+                  </span>
+                  {NAV[v].label}
                 </button>
               </li>
             ))}
