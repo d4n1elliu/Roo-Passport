@@ -1,0 +1,146 @@
+// Small Tailwind primitives shared by every page.
+
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import type { Tone } from '../lib/logic';
+
+export function PageHeader({ title, lead, aside }: { title: string; lead?: ReactNode; aside?: ReactNode }) {
+  return (
+    <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        {lead && <p className="mt-1 max-w-2xl text-muted">{lead}</p>}
+      </div>
+      {aside}
+    </header>
+  );
+}
+
+export function Card({
+  title,
+  aside,
+  children,
+  className = '',
+}: {
+  title?: string;
+  aside?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={`rounded-card border border-line bg-white p-5 ${className}`}>
+      {(title || aside) && (
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          {title && <h2 className="text-base font-semibold">{title}</h2>}
+          {aside}
+        </header>
+      )}
+      {children}
+    </section>
+  );
+}
+
+const PILL: Record<Tone, string> = {
+  neutral: 'bg-canvas text-muted border-line',
+  success: 'bg-success-soft text-success border-transparent',
+  pending: 'bg-pending-soft text-pending border-transparent',
+  accent: 'bg-accent-soft text-accent border-transparent',
+  danger: 'bg-danger-soft text-danger border-transparent',
+};
+
+export function Pill({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${PILL[tone]}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+const BUTTON = {
+  primary: 'bg-accent text-white border-accent hover:bg-accent-strong',
+  secondary: 'bg-white text-ink border-line hover:bg-canvas',
+  danger: 'bg-white text-danger border-line hover:bg-danger-soft',
+} as const;
+
+export function Button({
+  variant = 'secondary',
+  className = '',
+  type = 'button',
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof BUTTON }) {
+  return (
+    <button
+      type={type}
+      className={`inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg border px-3.5 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted ${BUTTON[variant]} ${className}`}
+      {...props}
+    />
+  );
+}
+
+export function Toolbar({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`flex flex-wrap items-center gap-2 ${className}`}>{children}</div>;
+}
+
+export function Columns({ children }: { children: ReactNode }) {
+  return <div className="grid items-start gap-4 lg:grid-cols-2">{children}</div>;
+}
+
+export function Fieldset({ legend, hint, children }: { legend: string; hint?: string; children: ReactNode }) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-2 text-sm font-semibold">{legend}</legend>
+      {hint && <p className="-mt-1 mb-2 text-xs text-muted">{hint}</p>}
+      <div className="grid gap-2">{children}</div>
+    </fieldset>
+  );
+}
+
+/** A checkbox or radio with its label (and optional hint) as one large click target. */
+export function Option({
+  label,
+  hint,
+  type = 'checkbox',
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
+  label: ReactNode;
+  hint?: ReactNode;
+  type?: 'checkbox' | 'radio';
+}) {
+  return (
+    <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line bg-white px-3 py-2 hover:bg-canvas has-checked:border-accent has-checked:bg-accent-soft has-disabled:cursor-not-allowed has-disabled:opacity-60">
+      <input type={type} className="mt-0.5 size-4 shrink-0" {...props} />
+      <span className="min-w-0">
+        <span className="block">{label}</span>
+        {hint && <span className="block text-xs text-muted">{hint}</span>}
+      </span>
+    </label>
+  );
+}
+
+export function Metric({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
+  return (
+    <div className="rounded-lg border border-line bg-canvas px-3 py-2.5">
+      <div className="text-xs text-muted">{label}</div>
+      <div className="text-xl font-semibold tabular-nums">{value}</div>
+      {hint && <div className="text-xs text-muted">{hint}</div>}
+    </div>
+  );
+}
+
+/** Label + value pairs, used for task and shift details. */
+export function Facts({ items }: { items: [label: string, value: ReactNode][] }) {
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+      {items.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt className="text-muted">{label}</dt>
+          <dd className="min-w-0">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export const selectClass =
+  'min-h-9 w-full min-w-0 rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink';
