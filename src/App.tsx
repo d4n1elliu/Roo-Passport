@@ -83,12 +83,9 @@ function Sidebar() {
     <aside className="border-b border-line bg-canvas px-4 py-3 md:sticky md:top-0 md:h-screen md:overflow-y-auto md:border-r md:border-b-0 md:py-5">
       <div className="flex h-full flex-col gap-3 md:gap-5">
         <div className="flex items-center gap-2.5">
-          {/* Stand-in for the MLAI kangaroo logo: swap this span for an <img> once the file is in /public. */}
-          <span
-            aria-hidden="true"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-logo text-sm font-bold text-ink"
-          >
-            M
+          {/* The MLAI kangaroo from their press kit has a transparent background, so it sits on a teal disc. */}
+          <span className="size-10 shrink-0 overflow-hidden rounded-full bg-logo">
+            <img src="/mlai-logo.png" alt="" width={40} height={40} className="size-full object-cover" />
           </span>
           <div className="leading-tight">
             <div className="text-base font-bold tracking-tight">Roo Passport</div>
