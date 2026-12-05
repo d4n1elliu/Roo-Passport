@@ -53,11 +53,14 @@ function Workspace() {
         <div className="mx-auto max-w-5xl">
           <p
             role="status"
-            className={`mb-4 rounded-lg border px-3 py-2 text-sm ${
-              announcement ? 'border-line bg-accent-soft text-accent-strong' : 'border-transparent text-muted'
-            }`}
+            className={
+              // Stays in the DOM while empty so screen readers pick up the next announcement.
+              announcement
+                ? 'mb-4 rounded-lg border border-line bg-accent-soft px-3 py-2 text-sm text-accent-strong'
+                : 'sr-only'
+            }
           >
-            {announcement || 'Actions you take are confirmed here.'}
+            {announcement}
           </p>
           {/* Keyed so page-local UI (open panels, form fields, game progress) resets with the context. */}
           <div key={`${person}:${event}`}>
