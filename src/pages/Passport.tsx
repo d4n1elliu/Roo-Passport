@@ -4,6 +4,7 @@ import { PEOPLE, ROLES } from '../lib/data';
 import { encodeSnapshot, profile, snapshot } from '../lib/logic';
 import { certificatePath } from '../app/paths';
 import { useStore } from '../lib/store';
+import { useVolunteerId } from '../lib/useVolunteerId';
 
 export function PassportCard({ name, tier, points }: { name: string; tier: string | null; points: number }) {
   return (
@@ -36,7 +37,8 @@ export function PassportCard({ name, tier, points }: { name: string; tier: strin
 }
 
 export function Passport() {
-  const { state, person } = useStore();
+  const { state } = useStore();
+  const person = useVolunteerId();
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle');
   const p = profile(state, person);
   const who = PEOPLE[person];

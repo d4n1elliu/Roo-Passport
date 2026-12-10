@@ -26,9 +26,11 @@ import {
 import { EventListings } from '../features/events';
 import { PATHS } from '../app/paths';
 import { useStore } from '../lib/store';
+import { useVolunteerId } from '../lib/useVolunteerId';
 
 export function Volunteer() {
-  const { state, person, event } = useStore();
+  const { state, event } = useStore();
+  const person = useVolunteerId();
   const [selecting, setSelecting] = useState<RoleId | null>(null);
 
   const info = EVENTS[event];
@@ -114,7 +116,8 @@ function EventCard({ info }: { info: EventInfo }) {
 }
 
 function TaskBoard({ info, onSelect }: { info: EventInfo; onSelect: (role: RoleId) => void }) {
-  const { state, person, event } = useStore();
+  const { state, event } = useStore();
+  const person = useVolunteerId();
   const roster = state.rosters[event];
 
   return (
@@ -171,7 +174,8 @@ function TaskBoard({ info, onSelect }: { info: EventInfo; onSelect: (role: RoleI
 }
 
 function ConfirmTask({ role: roleId, info, onBack }: { role: RoleId; info: EventInfo; onBack: () => void }) {
-  const { state, person, event, act } = useStore();
+  const { state, event, act } = useStore();
+  const person = useVolunteerId();
   const role = ROLES[roleId];
   const filled = state.rosters[event].assignments[roleId] !== undefined;
 
@@ -259,7 +263,8 @@ function ConfirmTask({ role: roleId, info, onBack }: { role: RoleId; info: Event
 }
 
 function ApplicationCard({ request, info }: { request: TaskRequest; info: EventInfo }) {
-  const { state, person, event, act } = useStore();
+  const { state, event, act } = useStore();
+  const person = useVolunteerId();
   const role = ROLES[request.role];
   const filled = state.rosters[event].assignments[request.role] !== undefined;
 
@@ -301,7 +306,8 @@ function ApplicationCard({ request, info }: { request: TaskRequest; info: EventI
 }
 
 function ShiftCard({ role: roleId, assignment, info }: { role: RoleId; assignment: Assignment; info: EventInfo }) {
-  const { state, person, event, act } = useStore();
+  const { state, event, act } = useStore();
+  const person = useVolunteerId();
   const role = ROLES[roleId];
   const name = PEOPLE[person].name;
   const status = STATUS[assignment.status];

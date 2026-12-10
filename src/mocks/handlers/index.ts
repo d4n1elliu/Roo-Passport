@@ -1,3 +1,4 @@
 import { eventHandlers } from './events';
+import { sessionHandlers } from './session';
 
-export const handlers = [...eventHandlers];
+export const handlers = [...eventHandlers, ...sessionHandlers];

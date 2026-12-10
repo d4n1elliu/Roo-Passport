@@ -28,7 +28,69 @@ which is what ASP.NET Core returns by default.
 
 The frontend retries network failures and 5xx responses twice. It does not retry 4xx responses.
 
+## Authentication
+
+`POST /auth/session` returns a token. The frontend keeps it in `localStorage` and sends it on every later request as
+`Authorization: Bearer <token>`. A request with a missing, expired or unknown token gets `401`, and the frontend then
+treats the visitor as signed out.
+
+The mock's tokens only name a demo account. The backend will issue and verify real tokens, and nothing in the
+frontend depends on what a token contains.
+
 ## Endpoints
+
+### `POST /auth/session`
+
+Signs in.
+
+**Request**
+
+| Field      | Type   | Notes                |
+| ---------- | ------ | -------------------- |
+| `email`    | string | A valid email        |
+| `password` | string | At least 1 character |
+
+**Response `201`**: `Session`
+
+| Field   | Type   | Notes                                 |
+| ------- | ------ | ------------------------------------- |
+| `token` | string | Sent back as a bearer token           |
+| `user`  | `User` | See `GET /auth/session` for its shape |
+
+**Response `401`**: problem details, when the email and password do not match an account.
+
+### `GET /auth/session`
+
+Returns the signed-in user. The frontend calls it on load to restore a session from a saved token.
+
+**Response `200`**: `User`
+
+| Field  | Type                         | Notes                                 |
+| ------ | ---------------------------- | ------------------------------------- |
+| `id`   | string                       |                                       |
+| `name` | string                       |                                       |
+| `role` | `"volunteer" \| "organiser"` | Decides which pages the user can open |
+
+**Response `401`**: problem details, when the token is missing or not recognised.
+
+### `DELETE /auth/session`
+
+Signs out. **Response `204`** with no body. The frontend discards its token whether or not this request succeeds.
+
+### `GET /auth/demo-accounts`
+
+Lists ready-made accounts for the sign-in screen. This is for demo and development servers only. A production API
+should not have this endpoint: any error response hides the demo section and leaves the sign-in form.
+
+**Response `200`**: `DemoAccount[]`
+
+| Field         | Type                         | Notes                         |
+| ------------- | ---------------------------- | ----------------------------- |
+| `name`        | string                       |                               |
+| `role`        | `"volunteer" \| "organiser"` |                               |
+| `description` | string                       | One line shown under the name |
+| `email`       | string                       | Sent to `POST /auth/session`  |
+| `password`    | string                       | Sent to `POST /auth/session`  |
 
 ### `GET /events`
 

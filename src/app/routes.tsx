@@ -1,6 +1,8 @@
 import type { ComponentType } from 'react';
-import { Navigate, type RouteObject } from 'react-router';
+import type { RouteObject } from 'react-router';
 import { AppShell } from './AppShell';
+import { RequireRole, RequireSession, RoleHome, SignInRoute } from './guards';
+import { NotAuthorisedPage } from './NotAuthorisedPage';
 import { NotFoundPage } from './NotFoundPage';
 import { PageLoading } from './PageLoading';
 import { CERTIFICATE_ROUTE, PATHS } from './paths';
@@ -14,22 +16,37 @@ const page = (path: string, load: () => Promise<ComponentType>): RouteObject => 
 });
 
 export const routes: RouteObject[] = [
-  {
-    path: '/',
-    Component: AppShell,
-    HydrateFallback: PageLoading,
-    children: [
-      { index: true, element: <Navigate to={PATHS.volunteer} replace /> },
-      page(PATHS.volunteer, () => import('../pages/Volunteer').then((m) => m.Volunteer)),
-      page(PATHS.briefing, () => import('../pages/Game').then((m) => m.Game)),
-      page(PATHS.awards, () => import('../pages/Awards').then((m) => m.Awards)),
-      page(PATHS.passport, () => import('../pages/Passport').then((m) => m.Passport)),
-      page(PATHS.organiser, () => import('../pages/Organiser').then((m) => m.Organiser)),
-      { path: '*', Component: NotFoundPage },
-    ],
-  },
+  { path: PATHS.signIn, Component: SignInRoute },
   {
     ...page(CERTIFICATE_ROUTE, () => import('../pages/SharedPassport').then((m) => m.SharedPassport)),
     HydrateFallback: PageLoading,
+  },
+  {
+    path: '/',
+    Component: RequireSession,
+    HydrateFallback: PageLoading,
+    children: [
+      {
+        Component: AppShell,
+        children: [
+          { index: true, Component: RoleHome },
+          {
+            element: <RequireRole role="volunteer" />,
+            children: [
+              page(PATHS.volunteer, () => import('../pages/Volunteer').then((m) => m.Volunteer)),
+              page(PATHS.briefing, () => import('../pages/Game').then((m) => m.Game)),
+              page(PATHS.awards, () => import('../pages/Awards').then((m) => m.Awards)),
+              page(PATHS.passport, () => import('../pages/Passport').then((m) => m.Passport)),
+            ],
+          },
+          {
+            element: <RequireRole role="organiser" />,
+            children: [page(PATHS.organiser, () => import('../pages/Organiser').then((m) => m.Organiser))],
+          },
+          { path: PATHS.notAuthorised, Component: NotAuthorisedPage },
+          { path: '*', Component: NotFoundPage },
+        ],
+      },
+    ],
   },
 ];

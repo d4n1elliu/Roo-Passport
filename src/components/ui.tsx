@@ -1,6 +1,6 @@
 // Small Tailwind primitives shared by every page.
 
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import { useId, type ButtonHTMLAttributes, type ComponentProps, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
 import type { Tone } from '../lib/logic';
 
@@ -122,6 +122,32 @@ export function Option({
         {hint && <span className="block text-xs text-muted">{hint}</span>}
       </span>
     </label>
+  );
+}
+
+/** A labelled text input with its validation message shown underneath and announced with the field. */
+export function TextField({ label, error, ...props }: ComponentProps<'input'> & { label: string; error?: string }) {
+  const id = useId();
+  const errorId = `${id}-error`;
+
+  return (
+    <div className="grid gap-1">
+      <label htmlFor={id} className="text-sm font-medium">
+        {label}
+      </label>
+      <input
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        className="min-h-9 w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink aria-invalid:border-danger"
+        {...props}
+      />
+      {error && (
+        <p id={errorId} className="text-sm text-danger">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 

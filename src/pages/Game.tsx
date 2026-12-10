@@ -4,9 +4,11 @@ import { EVENTS, PEOPLE, ROLES, SCENARIOS, type RoleId } from '../lib/data';
 import { assignmentOf } from '../lib/logic';
 import { PATHS } from '../app/paths';
 import { useStore } from '../lib/store';
+import { useVolunteerId } from '../lib/useVolunteerId';
 
 export function Game() {
-  const { state, person, event } = useStore();
+  const { state, event } = useStore();
+  const person = useVolunteerId();
   const mine = assignmentOf(state, event, person);
   const history = state.games.filter((g) => g.person === person);
   const result = history.find((g) => g.event === event);
@@ -36,11 +38,10 @@ export function Game() {
           <Card title="No briefing waiting">
             <p className="text-muted">
               {PEOPLE[person].name} has no offer to confirm at {EVENTS[event].name}. Choose a task on the Volunteer
-              page, then send offers from the Organiser page.
+              page. Once the organiser sends you an offer, your briefing appears here.
             </p>
             <Toolbar className="mt-4">
               <ButtonLink to={PATHS.volunteer}>Go to Volunteer</ButtonLink>
-              <ButtonLink to={PATHS.organiser}>Go to Organiser</ButtonLink>
             </Toolbar>
           </Card>
         )}
@@ -65,7 +66,8 @@ export function Game() {
 }
 
 function Play({ role: roleId }: { role: RoleId }) {
-  const { person, event, act } = useStore();
+  const { event, act } = useStore();
+  const person = useVolunteerId();
   const scenarios = SCENARIOS[roleId];
   const role = ROLES[roleId];
 

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, type RouteObject } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { signInAs } from '../test/signInAs';
 import { RouteError } from './RouteError';
 import { routes } from './routes';
 
@@ -22,8 +23,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('routes', () => {
+describe('routes for a signed-in volunteer', () => {
   it('sends the home address to the Volunteer page', async () => {
+    signInAs('maya');
     const router = renderAt('/');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Hi Maya' })).toBeInTheDocument();
@@ -31,14 +33,16 @@ describe('routes', () => {
   });
 
   it('opens a page directly from its address and marks it as current in the navigation', async () => {
-    renderAt('/organiser');
+    signInAs('maya');
+    renderAt('/volunteer/awards');
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Organiser' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Organiser' })).toHaveAttribute('aria-current', 'page');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Awards' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Awards' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Volunteer' })).not.toHaveAttribute('aria-current');
   });
 
   it('moves between pages with the navigation links', async () => {
+    signInAs('maya');
     const router = renderAt('/volunteer');
 
     await userEvent.click(await screen.findByRole('link', { name: 'Passport' }));
@@ -48,13 +52,68 @@ describe('routes', () => {
   });
 
   it('shows a not found page, with the navigation still available, for an unknown address', async () => {
+    signInAs('maya');
     renderAt('/nowhere');
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
   });
 
-  it('opens the certificate page without the workspace around it', async () => {
+  it('refuses the organiser page and offers no link to it', async () => {
+    signInAs('maya');
+    const router = renderAt('/organiser');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Not authorised' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/not-authorised');
+    expect(screen.queryByRole('link', { name: 'Organiser' })).not.toBeInTheDocument();
+  });
+
+  it('returns to the sign-in screen after signing out', async () => {
+    signInAs('maya');
+    const router = renderAt('/volunteer');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/sign-in');
+  });
+});
+
+describe('routes for a signed-in organiser', () => {
+  it('sends the home address to the Organiser page', async () => {
+    signInAs('priya');
+    const router = renderAt('/');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Organiser' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/organiser');
+  });
+
+  it('refuses the volunteer pages', async () => {
+    signInAs('priya');
+    renderAt('/volunteer/passport');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Not authorised' })).toBeInTheDocument();
+  });
+});
+
+describe('routes for a visitor who is not signed in', () => {
+  it('sends a protected address to the sign-in screen', async () => {
+    const router = renderAt('/organiser');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/sign-in');
+  });
+
+  it('signs in with a demo account and lands on that role’s home page', async () => {
+    const router = renderAt('/sign-in');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign in as Priya Nair' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Organiser' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/organiser');
+  });
+
+  it('opens the certificate page without signing in and without the workspace around it', async () => {
     renderAt('/certificates/not-a-real-code');
 
     expect(await screen.findByRole('heading', { name: 'This link does not work' })).toBeInTheDocument();
