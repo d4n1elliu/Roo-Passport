@@ -1,8 +1,11 @@
 import type { z } from 'zod';
 import { API_BASE_URL } from '../config';
 import { ProblemSchema } from './schemas/problem';
+import { readToken } from './token';
 
 const FALLBACK_MESSAGE = 'Something went wrong. Please try again.';
+
+export const HTTP_UNAUTHORIZED = 401;
 
 export class ApiError extends Error {
   readonly status: number;
@@ -20,9 +23,36 @@ async function toApiError(response: Response): Promise<ApiError> {
   return new ApiError(response.status, message);
 }
 
+async function send(method: string, path: string, body?: unknown): Promise<Response> {
+  const token = readToken();
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method,
+    headers: {
+      Accept: 'application/json',
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(token === null ? {} : { Authorization: `Bearer ${token}` }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (!response.ok) throw await toApiError(response);
+  return response;
+}
+
 /** GETs a path under the API base URL and checks the response against its schema before returning it. */
 export async function get<Schema extends z.ZodType>(path: string, schema: Schema): Promise<z.infer<Schema>> {
-  const response = await fetch(`${API_BASE_URL}${path}`, { headers: { Accept: 'application/json' } });
-  if (!response.ok) throw await toApiError(response);
+  const response = await send('GET', path);
   return schema.parse(await response.json());
+}
+
+export async function post<Schema extends z.ZodType>(
+  path: string,
+  body: unknown,
+  schema: Schema,
+): Promise<z.infer<Schema>> {
+  const response = await send('POST', path, body);
+  return schema.parse(await response.json());
+}
+
+export async function del(path: string): Promise<void> {
+  await send('DELETE', path);
 }

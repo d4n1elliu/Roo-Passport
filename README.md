@@ -31,7 +31,8 @@ is downloaded the first time it is visited.
 
 | Address               | Page                                                     |
 | --------------------- | -------------------------------------------------------- |
-| `/`                   | Redirects to `/volunteer`                                |
+| `/sign-in`            | Sign-in screen with the demo accounts                    |
+| `/`                   | Redirects to the signed-in user's home page              |
 | `/volunteer`          | Choose a task and follow your shift                      |
 | `/volunteer/briefing` | Briefing game                                            |
 | `/volunteer/awards`   | Tier, badges and standings                               |
@@ -40,14 +41,20 @@ is downloaded the first time it is visited.
 | `/certificates/:code` | Read-only Passport snapshot, shown without the workspace |
 | anything else         | Not found page                                           |
 
+Volunteer pages need a volunteer account and the organiser page needs an organiser account. Without a session
+every protected address goes to `/sign-in`, and the wrong role gets a not-authorised page. Only `/sign-in` and
+`/certificates/:code` are public.
+
 A page that fails to load or crashes shows its own error screen with a **Try again** button, and the rest of the app
 keeps working. `vercel.json` sends every address to `index.html` so a refresh on a deep link works once deployed.
 
 ## Mock API
 
-The event listings are fetched from `/api/events` through the typed client in `src/api`. There is no backend yet, so
-[Mock Service Worker](https://mswjs.io) answers that request in the browser from `src/mocks`. The rest of the app
-still reads `localStorage` directly and moves onto the API in later changes.
+Sign-in and the event listings go through the typed client in `src/api`. There is no backend yet, so
+[Mock Service Worker](https://mswjs.io) answers those requests in the browser from `src/mocks`. Rosters, shifts and
+points still read `localStorage` directly and move onto the API in later changes. Authentication is mocked too: the
+demo accounts and their shared password live in `src/mocks/fixtures/accounts.ts`, and real sign-in comes with the
+backend.
 
 | Setting             | Default | What it does                                                    |
 | ------------------- | ------- | --------------------------------------------------------------- |
@@ -59,30 +66,37 @@ contract the mock implements is in [`docs/api-contract.md`](docs/api-contract.md
 
 ## Three-minute walkthrough
 
-Start from a clean slate with **Reset demo** (bottom of the sidebar).
+The sign-in screen lists three demo accounts. Press a **Sign in as …** button to use one, and **Sign out** in the
+sidebar to switch. Start from a clean slate with **Reset demo** (also in the sidebar).
 
-1. **Volunteer, as Maya Patel** (the default). On _Choose a task_, Check-in lead is disabled with "Needs lead
-   experience". Press **Select task** on _Check-in buddy_, tick the briefing box, add **Setup** to her availability
-   and press **Confirm task**. _Your application_ now shows the task, her availability and "Briefing acknowledged".
-2. **Organiser.** The leaderboard shows all 6 applicants, each scored out of 100 with a bar per criterion.
+| Account    | Role      | What they are for                |
+| ---------- | --------- | -------------------------------- |
+| Maya Patel | Volunteer | A first-timer with no shifts yet |
+| Alex Chen  | Volunteer | An experienced check-in lead     |
+| Priya Nair | Organiser | Sends offers and verifies shifts |
+
+1. **Sign in as Maya Patel.** On _Choose a task_, Check-in lead is disabled with "Needs lead experience". Press
+   **Select task** on _Check-in buddy_, tick the briefing box, add **Setup** to her availability and press
+   **Confirm task**. _Your application_ now shows the task, her availability and "Briefing acknowledged".
+2. **Sign out, then sign in as Priya Nair.** The leaderboard shows all 6 applicants, each scored out of 100 with a
+   bar per criterion.
    - Drag **Reliability** to 50: Maya moves above Jordan, and the "Weights total" pill turns amber. Press
      **Restore default weights**.
    - Set the filter to **Event floor support**: Maya's role fit drops to 0. Set it back.
    - Press **Send suggested offers**: lead goes to Alex, buddy to Maya, floor to the top-ranked floor applicant
      (Aria).
-3. **Volunteer, as Maya.** _Your shift_ shows "Why you were offered this shift" with her match score. Press
+3. **Sign in as Maya.** _Your shift_ shows "Why you were offered this shift" with her match score. Press
    **Play the briefing game**, answer three scenarios (a wrong answer gives coaching and another go), and finish to
-   confirm the shift.
-4. **Volunteer.** Press **Check in** (or flag **I'm running late** first).
-5. **Organiser.** Tick what applies and press **Verify shift**. Points land in Maya's Passport.
-6. **Awards** and **Passport.** See the tier, badges, event history, and the credit-card Passport. **Copy link**
-   gives a read-only snapshot that opens without the workspace.
+   confirm the shift. Then press **Check in** (or flag **I'm running late** first).
+4. **Sign in as Priya.** Tick what applies and press **Verify shift**. Points land in Maya's Passport.
+5. **Sign in as Maya** and open **Awards** and **Passport.** See the tier, badges, event history, and the
+   credit-card Passport. **Copy link** gives a read-only snapshot that opens without signing in.
 
-To see the waitlist: after step 2, switch to Maya and press **Release my spot**. Sam Nguyen, the next eligible
+To see the waitlist: after step 2, sign in as Maya and press **Release my spot**. Sam Nguyen, the next eligible
 newcomer, is offered the buddy place automatically.
 
-Use the **Demo event** and **Demo volunteer** pickers in the sidebar to switch context. Each event has its own
-roster; the Passport is shared across all of them.
+Use the **Demo event** picker in the sidebar to switch events. Each event has its own roster; the Passport is shared
+across all of them. The other four applicants (Sam, Ellie, Jordan and Aria) are seeded and have no account.
 
 ## How selection works
 
@@ -134,6 +148,7 @@ Briefing Ace (3/3 first try).
 | `src/api/*`             | The typed API client, one file of endpoint functions per resource, and the Zod schemas the types are inferred from.                                                                          |
 | `src/mocks/*`           | Mock Service Worker handlers and the fixtures they serve. Used by the browser in development and by the tests.                                                                               |
 | `src/features/events`   | The event listings card. `index.ts` is the feature's public entry.                                                                                                                           |
+| `src/features/auth`     | The sign-in screen (React Hook Form with a Zod schema) and the session hooks.                                                                                                                |
 | `src/rules/*`           | The selection rules as plain functions with unit tests beside them: `metrics`, `ineligibleReason`, `criterionScores`, `matchTotal` and `compareRank`. No React and no app state.             |
 | `src/lib/logic.ts`      | The `AppState` shape and the functions that read it: `profile`, `metrics`, `leaderboard`, `candidates`, `offer`, plus snapshot encode/decode. Scoring is delegated to `src/rules`.           |
 | `src/lib/store.tsx`     | React context: state, person, event and the announcement. `act(draft => message)` clones state, applies the change, saves to `localStorage` under a versioned key and sets the announcement. |

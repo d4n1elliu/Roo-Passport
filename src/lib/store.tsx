@@ -1,6 +1,6 @@
 import { createContext, use, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
-import { EVENTS, PEOPLE, isEvent, isPerson, type EventId, type PersonId } from './data';
+import { EVENTS, isEvent, type EventId } from './data';
 import { initialState, isAppState, type AppState } from './logic';
 
 /** Bump the version when AppState changes shape, so stale saves are ignored rather than misread. */
@@ -8,11 +8,10 @@ const STATE_KEY = 'volunteer-passport:state:v1';
 const UI_KEY = 'volunteer-passport:ui:v1';
 
 interface Ui {
-  person: PersonId;
   event: EventId;
 }
 
-const DEFAULT_UI: Ui = { person: 'maya', event: 'ai-night' };
+const DEFAULT_UI: Ui = { event: 'ai-night' };
 
 function read(key: string): unknown {
   try {
@@ -39,9 +38,8 @@ function loadState(): AppState {
 function loadUi(): Ui {
   const saved = read(UI_KEY);
   if (typeof saved !== 'object' || saved === null) return DEFAULT_UI;
-  const { person, event } = saved as Record<string, unknown>;
+  const { event } = saved as Record<string, unknown>;
   return {
-    person: isPerson(person) ? person : DEFAULT_UI.person,
     event: isEvent(event) ? event : DEFAULT_UI.event,
   };
 }
@@ -49,7 +47,6 @@ function loadUi(): Ui {
 interface Store extends Ui {
   state: AppState;
   announcement: string;
-  setPerson: (person: PersonId) => void;
   setEvent: (event: EventId) => void;
   /** Apply a change to a draft copy of state and return the message to announce. */
   act: (change: (draft: AppState) => string) => void;
@@ -105,7 +102,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ...ui,
       announcement,
       act,
-      setPerson: (person) => patchUi({ person }, `Now viewing as ${PEOPLE[person].name}.`),
       setEvent: (event) => patchUi({ event }, `Now viewing ${EVENTS[event].name}.`),
       reset: () => {
         patchUi(DEFAULT_UI, '');

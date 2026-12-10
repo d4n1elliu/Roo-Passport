@@ -2,9 +2,11 @@ import { Card, Columns, Metric, PageHeader, Pill } from '../components/ui';
 import { PEOPLE, POINTS, TIERS } from '../lib/data';
 import { profile, standings } from '../lib/logic';
 import { useStore } from '../lib/store';
+import { useVolunteerId } from '../lib/useVolunteerId';
 
 export function Awards() {
-  const { state, person } = useStore();
+  const { state } = useStore();
+  const person = useVolunteerId();
   const p = profile(state, person);
   const top = Math.max(...TIERS.map((t) => t.at));
   const progress = Math.min(100, Math.round((p.points / top) * 100));

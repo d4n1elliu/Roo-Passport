@@ -23,6 +23,8 @@ export default defineConfig(
     },
     rules: {
       'no-console': 'error',
+      // `role` is also an ordinary prop name on our own components, such as the route guard.
+      'jsx-a11y/aria-role': ['error', { ignoreNonDOM: true }],
       // Numbers are safe to interpolate, and the UI does it constantly for scores and counts.
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       // Handlers such as `onClick={() => setOpen(true)}` read better without braces.
