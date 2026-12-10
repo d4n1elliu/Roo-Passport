@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { Card, PAGE_TITLE, Pill } from '../components/ui';
-import { EarnedMedals, PassportCard, decodeSnapshot } from '../features/passport';
+import { EarnedMedals, PassportArcade, PassportCard, decodeSnapshot } from '../features/passport';
 
 /** Read-only view of a Passport snapshot carried in the link. It never touches saved state. */
 export function SharedPassport() {
@@ -16,6 +16,7 @@ export function SharedPassport() {
 
       {snap ? (
         <>
+          <PassportArcade name={snap.name} avatar={snap.avatar} shiftsDone={snap.shifts.length} />
           <PassportCard name={snap.name} tier={snap.tier} points={snap.points} />
           <p className="text-sm text-muted">
             {snap.shifts.length} verified {snap.shifts.length === 1 ? 'shift' : 'shifts'} · {snap.hours} volunteer hours

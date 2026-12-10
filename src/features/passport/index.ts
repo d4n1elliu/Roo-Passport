@@ -2,6 +2,7 @@ export { BadgesCard } from './BadgesCard';
 export { BriefingHistory } from './BriefingHistory';
 export { EarnedMedals } from './EarnedMedals';
 export { HistoryCard } from './HistoryCard';
+export { PassportArcade } from './PassportArcade';
 export { PassportCard } from './PassportCard';
 export { PointsGuide } from './PointsGuide';
 export { ShareCard } from './ShareCard';

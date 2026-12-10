@@ -374,6 +374,7 @@ export function toPassport(state: MockState, person: PersonId): Passport {
 
   return {
     name: PEOPLE[person].name,
+    avatar: PEOPLE[person].avatar,
     memberNo: PEOPLE[person].memberNo,
     points,
     hours: records.reduce((sum, r) => sum + r.hours, 0),

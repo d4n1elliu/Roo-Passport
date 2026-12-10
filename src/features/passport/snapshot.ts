@@ -3,12 +3,13 @@ import type { Passport } from '../../api/schemas/passport';
 import { formatEventDate } from '../../shared/lib/formatDate';
 
 // Raised whenever the shape changes, so a link made by an older version is refused, not misread.
-const SNAPSHOT_VERSION = 2;
+const SNAPSHOT_VERSION = 3;
 
 /** A read-only copy of a Passport, small enough to be carried in a link. */
 const SnapshotSchema = z.object({
   v: z.literal(SNAPSHOT_VERSION),
   name: z.string(),
+  avatar: z.string(),
   memberNo: z.string(),
   tier: z.string().nullable(),
   points: z.number(),
@@ -25,6 +26,7 @@ export function toSnapshot(passport: Passport, issued: string): Snapshot {
   return {
     v: SNAPSHOT_VERSION,
     name: passport.name,
+    avatar: passport.avatar,
     memberNo: passport.memberNo,
     tier: passport.tier,
     points: passport.points,

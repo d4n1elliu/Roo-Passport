@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadState, saveState } from '../mocks/state';
@@ -187,6 +187,15 @@ describe('Awards', () => {
 });
 
 describe('Passport', () => {
+  it('opens with the volunteer’s name and whether they have volunteered before', async () => {
+    signInAs('alex');
+    renderAt('/volunteer/passport');
+
+    const banner = within(await screen.findByRole('region', { name: 'Volunteer' }));
+    expect(banner.getByRole('heading', { name: 'Alex Chen' })).toBeInTheDocument();
+    expect(banner.getByText('Returning volunteer')).toBeInTheDocument();
+  });
+
   it('lists verified shifts with Australian dates, newest first', async () => {
     signInAs('alex');
     renderAt('/volunteer/passport');
@@ -208,8 +217,10 @@ describe('Passport', () => {
     expect(path).toMatch(/^\/certificates\/[A-Za-z0-9_-]+$/);
 
     localStorage.clear();
+    cleanup();
     renderAt(path);
 
     expect(await screen.findByText(/5 verified shifts/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Alex Chen' })).toBeInTheDocument();
   });
 });

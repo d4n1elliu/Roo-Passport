@@ -494,19 +494,20 @@ The signed-in volunteer's portable record. Volunteers only.
 
 **Response `200`**: `Passport`
 
-| Field       | Type                   | Notes                                                                                                                        |
-| ----------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `name`      | string                 |                                                                                                                              |
-| `memberNo`  | string                 |                                                                                                                              |
-| `points`    | number                 |                                                                                                                              |
-| `hours`     | number                 |                                                                                                                              |
-| `tier`      | string \| null         | `null` below the first tier                                                                                                  |
-| `nextTier`  | `{ name, at }` \| null | `null` at the top tier                                                                                                       |
-| `tiers`     | `{ name, at }[]`       | Every tier, lowest first                                                                                                     |
-| `badges`    | object[]               | `{ id, name, how, earned, progress: { count, goal } }`. `count` never passes `goal`; the badge is earned when they are equal |
-| `skills`    | object[]               | `{ name, verified }`. Verified means used on a verified shift                                                                |
-| `records`   | object[]               | Verified shifts, oldest first: `{ eventName, date, taskTitle, hours, points, onTime, mentored, feedback }`                   |
-| `briefings` | object[]               | Oldest first: `{ eventName, taskTitle, score, outOf }`                                                                       |
+| Field       | Type                   | Notes                                                                                                                                                  |
+| ----------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `name`      | string                 |                                                                                                                                                        |
+| `avatar`    | string                 | Which colours the volunteer's pixel character wears: `coral`, `teal`, `yellow`, `blue`, `orange` or `pink`. The client draws an unknown value in teal. |
+| `memberNo`  | string                 |                                                                                                                                                        |
+| `points`    | number                 |                                                                                                                                                        |
+| `hours`     | number                 |                                                                                                                                                        |
+| `tier`      | string \| null         | `null` below the first tier                                                                                                                            |
+| `nextTier`  | `{ name, at }` \| null | `null` at the top tier                                                                                                                                 |
+| `tiers`     | `{ name, at }[]`       | Every tier, lowest first                                                                                                                               |
+| `badges`    | object[]               | `{ id, name, how, earned, progress: { count, goal } }`. `count` never passes `goal`; the badge is earned when they are equal                           |
+| `skills`    | object[]               | `{ name, verified }`. Verified means used on a verified shift                                                                                          |
+| `records`   | object[]               | Verified shifts, oldest first: `{ eventName, date, taskTitle, hours, points, onTime, mentored, feedback }`                                             |
+| `briefings` | object[]               | Oldest first: `{ eventName, taskTitle, score, outOf }`                                                                                                 |
 
 ### `GET /volunteers/standings`
 
