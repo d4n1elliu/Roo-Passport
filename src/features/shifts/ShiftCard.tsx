@@ -10,6 +10,7 @@ export function ShiftCard({
   taskTitle,
   facts,
   briefingLink,
+  passLink,
   verifiedLinks,
 }: {
   postingId: string;
@@ -18,6 +19,8 @@ export function ShiftCard({
   /** Where and when to turn up, as label and value pairs. */
   facts: [label: string, value: ReactNode][];
   briefingLink: ReactNode;
+  /** Opens the event pass, once the briefing is done and the pass exists. */
+  passLink: ReactNode;
   verifiedLinks: ReactNode;
 }) {
   const { release, checkIn, setLate } = useShiftActions(postingId, shift.id, taskTitle);
@@ -74,8 +77,8 @@ export function ShiftCard({
             </p>
           )}
           <Toolbar className="mt-3">
+            {passLink}
             <Button
-              variant="primary"
               disabled={busy}
               onClick={() => {
                 checkIn.mutate();

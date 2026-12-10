@@ -46,6 +46,39 @@ describe('Briefing', () => {
   });
 });
 
+describe('Event pass', () => {
+  it('is not issued before the briefing is done', async () => {
+    seedShift('maya', 'buddy');
+    signInAs('maya');
+    renderAt('/volunteer/passport');
+
+    await screen.findByRole('heading', { name: 'Event history' });
+    expect(screen.queryByRole('heading', { name: 'Volunteer event pass' })).not.toBeInTheDocument();
+  });
+
+  it('shows the pass code as text and as a QR code that can be downloaded', async () => {
+    seedShift('maya', 'buddy', 'confirmed');
+    signInAs('maya');
+    renderAt('/volunteer/passport');
+
+    const pass = (await screen.findByRole('heading', { name: 'Volunteer event pass' })).closest('section');
+    if (!pass) throw new Error('No event pass');
+    const code = within(pass).getByText(/^VP-[0-9A-F]{8}$/).textContent;
+    expect(within(pass).getByText('Maya Patel · Check-in buddy')).toBeInTheDocument();
+    expect(await within(pass).findByRole('img', { name: 'QR code for organiser check-in' })).toBeInTheDocument();
+    expect(within(pass).getByRole('link', { name: 'Download QR' })).toHaveAttribute('download', `${code}.png`);
+  });
+
+  it('becomes a receipt once the volunteer is checked in', async () => {
+    seedShift('maya', 'buddy', 'checked-in');
+    signInAs('maya');
+    renderAt('/volunteer/passport');
+
+    expect(await screen.findByText('Check-in recorded. Keep this as your event receipt.')).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'QR code for organiser check-in' })).not.toBeInTheDocument();
+  });
+});
+
 describe('Awards', () => {
   it('shows a newcomer with no points, no badges and their place in the standings', async () => {
     signInAs('maya');

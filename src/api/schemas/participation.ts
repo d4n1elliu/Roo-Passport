@@ -26,7 +26,8 @@ export const ShiftSchema = z.object({
   /** Why this volunteer was offered the shift, including their match score. */
   offerReason: z.string(),
   late: z.boolean(),
-  /** Briefing questions answered correctly on the first try. null until the briefing is done. */
+  /** The code on the volunteer's event pass. Issued when the briefing is done, so null until then. */
+  passCode: z.string().nullable(),
   /** Quiz questions right on the first try. null until the quiz is done, and for a task that has no quiz. */
   briefing: z.object({ score: z.number(), outOf: z.number() }).nullable(),
   /** null until an organiser verifies the shift. */

@@ -88,7 +88,9 @@ sidebar to switch. Start from a clean slate with **Reset demo** (also in the sid
      (Aria).
 3. **Sign in as Maya.** _Your shift_ shows "Why you were offered this shift" with her match score. Press
    **Start the briefing**, answer the three quiz questions (a wrong answer gives coaching and another go), and finish to
-   confirm the shift. Then press **Check in** (or flag **I'm running late** first).
+   confirm the shift. Press **Open event pass** to see the
+   QR pass on the Passport page (it can be downloaded as an image). Then press **Check in** (or flag **I'm running
+   late** first).
 4. **Sign in as Priya.** Tick what applies and press **Verify shift**. Points land in Maya's Passport, and
    **Event metrics** at the bottom of the page shows what each volunteer did: status, briefing score, hours, points
    and what was recorded.
@@ -164,6 +166,7 @@ Briefing Ace (every quiz question right first try).
 | `src/features/applications` | The apply form and the application card.                                                                                                                                  |
 | `src/features/shifts`       | The volunteer's shift card and the organiser's verify form.                                                                                                               |
 | `src/features/briefing`     | The briefing quiz.                                                                                                                                                        |
+| `src/features/eventPass`    | The volunteer's event pass: the pass code as text and as a QR code.                                                                                                       |
 | `src/features/hiring`       | The form an organiser fills in to create a posting: event, roles, tasks and criteria weights.                                                                             |
 | `src/features/eventMetrics` | The organiser's event metrics card: totals and what each volunteer did.                                                                                                   |
 | `src/features/selection`    | The organiser's tools: shift coverage, the criteria sliders and the leaderboard.                                                                                          |

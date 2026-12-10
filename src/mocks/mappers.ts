@@ -114,6 +114,7 @@ export function toShift(state: MockState, posting: MockPosting, shift: MockShift
     status: shift.status,
     offerReason: shift.reason,
     late: shift.late,
+    passCode: shift.passCode,
     briefing: briefing ? { score: briefing.score, outOf: briefing.outOf } : null,
     pointsAwarded: state.records.find(mine)?.points ?? null,
   };
