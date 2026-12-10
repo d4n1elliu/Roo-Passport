@@ -143,14 +143,13 @@ describe('a confirmed shift', () => {
     expect(await screen.findByRole('button', { name: "I'm running late" })).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('checks in', async () => {
+  it('sends the volunteer to their event pass instead of checking themselves in', async () => {
     seedShift('maya', 'buddy', 'confirmed');
     renderAt('/volunteer');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Check in' }));
-
-    expect(await screen.findByText(/Once the organiser verifies the shift/)).toBeInTheDocument();
-    expect(screen.getByText('You are checked in for Check-in buddy.')).toBeInTheDocument();
+    expect(await screen.findByText('Show your event pass to the organiser to check in.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open event pass' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Check in' })).not.toBeInTheDocument();
   });
 });
 

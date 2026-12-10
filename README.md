@@ -89,9 +89,9 @@ sidebar to switch. Start from a clean slate with **Reset demo** (also in the sid
 3. **Sign in as Maya.** _Your shift_ shows "Why you were offered this shift" with her match score. Press
    **Start the briefing**, answer the three quiz questions (a wrong answer gives coaching and another go), and finish to
    confirm the shift. Press **Open event pass** to see the
-   QR pass on the Passport page (it can be downloaded as an image). Then press **Check in** (or flag **I'm running
-   late** first).
-4. **Sign in as Priya.** Tick what applies and press **Verify shift**. Points land in Maya's Passport, and
+   QR pass on the Passport page (it can be downloaded as an image) and note the pass code.
+4. **Sign in as Priya.** Under **Scan volunteer pass**, type Maya's pass code and press **Verify pass and check in**
+   (or use the camera, or upload the downloaded QR image). Then tick what applies and press **Verify shift**. Points land in Maya's Passport, and
    **Event metrics** at the bottom of the page shows what each volunteer did: status, briefing score, hours, points
    and what was recorded.
 5. **Sign in as Maya** and open **Awards** and **Passport.** See the tier, badges, event history, and the
@@ -167,6 +167,7 @@ Briefing Ace (every quiz question right first try).
 | `src/features/shifts`       | The volunteer's shift card and the organiser's verify form.                                                                                                               |
 | `src/features/briefing`     | The briefing quiz.                                                                                                                                                        |
 | `src/features/eventPass`    | The volunteer's event pass: the pass code as text and as a QR code.                                                                                                       |
+| `src/features/passScanner`  | The organiser's check-in: reads a volunteer's pass by camera, from an image, or from the typed code.                                                                      |
 | `src/features/hiring`       | The form an organiser fills in to create a posting: event, roles, tasks and criteria weights.                                                                             |
 | `src/features/eventMetrics` | The organiser's event metrics card: totals and what each volunteer did.                                                                                                   |
 | `src/features/selection`    | The organiser's tools: shift coverage, the criteria sliders and the leaderboard.                                                                                          |

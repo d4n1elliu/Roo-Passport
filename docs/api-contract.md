@@ -243,10 +243,6 @@ the shift can call the three shift endpoints: anyone else gets `404`.
 
 **Response `409`** once the shift is checked in or verified.
 
-### `POST /shifts/{shiftId}/check-in`
-
-Checks the volunteer in. **Response `200`**: `Shift`. **Response `409`** unless the shift is confirmed.
-
 ### `PUT /shifts/{shiftId}/late`
 
 Sets or clears the running-late flag.
@@ -254,6 +250,18 @@ Sets or clears the running-late flag.
 **Request**: `{ "late": boolean }`
 
 **Response `200`**: `Shift`. **Response `409`** unless the shift is confirmed.
+
+### `POST /postings/{postingId}/check-ins`
+
+Organisers only. Checks in the volunteer whose event pass carries the code, however it was read: by camera, from an
+image, or typed.
+
+**Request**: `{ "passCode": string }`. Capitals and spaces around the code do not matter.
+
+**Response `200`**: `{ "volunteerName": string, "taskTitle": string }`
+
+**Response `404`** when no pass for this event has that code. **Response `409`** when the volunteer is already checked
+in.
 
 ### `GET /volunteers/me/metrics`
 

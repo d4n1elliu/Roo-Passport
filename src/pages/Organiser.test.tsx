@@ -1,9 +1,14 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readQr } from '../features/passScanner/readQr';
+import { loadState } from '../mocks/state';
 import { renderAt } from '../test/renderAt';
 import { seedShift } from '../test/seedShift';
 import { signInAs } from '../test/signInAs';
+
+// jsdom has no canvas to decode a picture with, so the decoder is replaced where a test needs a result from it.
+vi.mock('../features/passScanner/readQr', () => ({ readQr: vi.fn() }));
 
 const row = (title: string) => {
   const item = screen.getByRole('heading', { name: title }).closest('li');
@@ -145,5 +150,72 @@ describe('leaderboard', () => {
 
     expect(await screen.findByText(/Check-in lead offered to Alex Chen \(\d+\/100 match\)\./)).toBeInTheDocument();
     expect(await screen.findByText('Check-in lead · Offered')).toBeInTheDocument();
+  });
+});
+
+describe('pass scanner', () => {
+  const passCodeOf = (person: string): string => {
+    const shift = loadState()
+      .postings.flatMap((posting) => posting.shifts)
+      .find((s) => s.person === person);
+    if (!shift?.passCode) throw new Error(`No pass for ${person}`);
+    return shift.passCode;
+  };
+
+  it('checks a volunteer in from the typed pass code, in any letter case', async () => {
+    seedShift('maya', 'buddy', 'confirmed');
+    renderAt('/organiser');
+
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Pass code' }), passCodeOf('maya').toLowerCase());
+    await userEvent.click(screen.getByRole('button', { name: 'Verify pass and check in' }));
+
+    expect(await screen.findByText('Maya Patel is checked in for Check-in buddy.')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Verify shift/ })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Pass code' })).toHaveValue('');
+  });
+
+  it('asks for a code, rejects one that matches no pass, and will not check the same pass in twice', async () => {
+    seedShift('maya', 'buddy', 'checked-in');
+    renderAt('/organiser');
+    const field = await screen.findByRole('textbox', { name: 'Pass code' });
+    const send = screen.getByRole('button', { name: 'Verify pass and check in' });
+
+    await userEvent.click(send);
+    expect(await screen.findByText('Enter the pass code.')).toBeInTheDocument();
+
+    await userEvent.type(field, 'VP-00000000');
+    await userEvent.click(send);
+    expect(await screen.findByText('That pass for this event does not exist.')).toBeInTheDocument();
+
+    await userEvent.clear(field);
+    await userEvent.type(field, passCodeOf('maya'));
+    await userEvent.click(send);
+    expect(await screen.findByText('Maya Patel is already checked in.')).toBeInTheDocument();
+  });
+
+  it('checks a volunteer in from an uploaded picture of their QR pass', async () => {
+    seedShift('maya', 'buddy', 'confirmed');
+    vi.stubGlobal('createImageBitmap', () => Promise.resolve({ width: 240, height: 240, close: () => undefined }));
+    vi.mocked(readQr).mockResolvedValueOnce(passCodeOf('maya')).mockResolvedValueOnce(null);
+    renderAt('/organiser');
+    const picture = new File(['qr'], 'pass.png', { type: 'image/png' });
+
+    await userEvent.upload(await screen.findByLabelText('Read QR image'), picture);
+    expect(await screen.findByText('Maya Patel is checked in for Check-in buddy.')).toBeInTheDocument();
+
+    await userEvent.upload(screen.getByLabelText('Read QR image'), picture);
+    expect(await screen.findByText('No QR code found in this image.')).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
+  it('says so when the camera is not available', async () => {
+    renderAt('/organiser');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Use camera' }));
+
+    expect(
+      await screen.findByText('The camera is not available. Upload the QR image or type the pass code.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Use camera' })).toHaveAttribute('aria-pressed', 'false');
   });
 });

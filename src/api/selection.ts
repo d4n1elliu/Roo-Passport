@@ -1,5 +1,6 @@
 import { get, post, put } from './client';
 import { postingPath } from './postings';
+import { CheckInResultSchema, type CheckInInput } from './schemas/checkIn';
 import { EventMetricsSchema } from './schemas/eventMetrics';
 import {
   LeaderboardSchema,
@@ -17,6 +18,7 @@ export const weightsPath = (postingId: string): string => `${postingPath(posting
 export const leaderboardPath = (postingId: string): string => `${postingPath(postingId)}/leaderboard`;
 export const eventMetricsPath = (postingId: string): string => `${postingPath(postingId)}/metrics`;
 export const offersPath = (postingId: string): string => `${postingPath(postingId)}/offers`;
+export const checkInsPath = (postingId: string): string => `${postingPath(postingId)}/check-ins`;
 export const suggestedOffersPath = (postingId: string): string => `${offersPath(postingId)}/suggested`;
 
 export const getRoster = (postingId: string) => get(rosterPath(postingId), RosterSchema);
@@ -37,3 +39,7 @@ export const createOffer = (postingId: string, input: OfferInput) => post(offers
 
 export const sendSuggestedOffers = (postingId: string) =>
   post(suggestedOffersPath(postingId), undefined, SuggestedOffersSchema);
+
+/** Checks in the volunteer whose event pass carries this code. */
+export const checkInByPass = (postingId: string, input: CheckInInput) =>
+  post(checkInsPath(postingId), input, CheckInResultSchema);
