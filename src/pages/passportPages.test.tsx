@@ -167,7 +167,9 @@ describe('Awards', () => {
     renderAt('/volunteer/awards');
 
     expect(await screen.findByText('20 more points to reach Bronze.')).toBeInTheDocument();
-    expect(screen.getByText('0 of 4 earned')).toBeInTheDocument();
+    expect(screen.getByText('0 of 5 earned')).toBeInTheDocument();
+    const reliable = screen.getByRole('heading', { name: 'Reliable Volunteer' }).closest('li');
+    expect(reliable).toHaveTextContent('0 of 3');
     const you = (await screen.findByText('(you)')).closest('li');
     expect(you).toHaveAttribute('aria-current', 'true');
     expect(you).toHaveTextContent('Maya Patel');
@@ -179,7 +181,8 @@ describe('Awards', () => {
 
     expect(await screen.findByText('Top tier reached. Thank you for showing up.')).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: 'Progress to Gold' })).toHaveAttribute('aria-valuenow', '110');
-    expect(screen.getByText('4 of 4 earned')).toBeInTheDocument();
+    expect(screen.getByText('5 of 5 earned')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Event Hero' }).closest('li')).toHaveTextContent('Earned');
   });
 });
 

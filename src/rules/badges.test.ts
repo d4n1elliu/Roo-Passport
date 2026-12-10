@@ -1,37 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { earnedBadges } from './badges';
+import { badgeProgress } from './badges';
 
-const shift = (onTime: boolean, mentored = false) => ({ onTime, mentored });
+const shift = (onTime: boolean, mentored = false, feedback = false) => ({ onTime, mentored, feedback });
 
-describe('earnedBadges', () => {
-  it('gives nothing to a volunteer with no history', () => {
-    expect(earnedBadges({ shifts: [], briefings: [] })).toEqual({
-      'first-shift': false,
-      'on-the-dot': false,
-      'newcomer-ally': false,
-      'briefing-ace': false,
+describe('badgeProgress', () => {
+  it('starts a volunteer with no history at nothing', () => {
+    expect(badgeProgress({ shifts: [], briefings: [] })).toEqual({
+      'first-shift': 0,
+      'reliable-volunteer': 0,
+      'newcomer-mentor': 0,
+      'event-hero': 0,
+      'briefing-ace': 0,
     });
   });
 
-  it('gives First Shift after one verified shift, and On the Dot only after two on-time ones', () => {
-    const one = earnedBadges({ shifts: [shift(true)], briefings: [] });
-    expect(one['first-shift']).toBe(true);
-    expect(one['on-the-dot']).toBe(false);
+  it('counts on-time shifts towards Reliable Volunteer and stops at its goal of three', () => {
+    const two = badgeProgress({ shifts: [shift(true), shift(false), shift(true)], briefings: [] });
+    expect(two['first-shift']).toBe(1);
+    expect(two['reliable-volunteer']).toBe(2);
 
-    const two = earnedBadges({ shifts: [shift(true), shift(false), shift(true)], briefings: [] });
-    expect(two['on-the-dot']).toBe(true);
+    const four = badgeProgress({ shifts: [shift(true), shift(true), shift(true), shift(true)], briefings: [] });
+    expect(four['reliable-volunteer']).toBe(3);
   });
 
-  it('gives Newcomer Ally for helping a newcomer and Briefing Ace for a perfect first try', () => {
-    const badges = earnedBadges({
-      shifts: [shift(false, true)],
+  it('counts helping a newcomer, positive feedback and a perfect first try at a briefing', () => {
+    const progress = badgeProgress({
+      shifts: [shift(false, true, true), shift(false, false, true)],
       briefings: [
         { score: 2, outOf: 3 },
         { score: 3, outOf: 3 },
       ],
     });
-    expect(badges['newcomer-ally']).toBe(true);
-    expect(badges['briefing-ace']).toBe(true);
-    expect(earnedBadges({ shifts: [], briefings: [{ score: 2, outOf: 3 }] })['briefing-ace']).toBe(false);
+    expect(progress['newcomer-mentor']).toBe(1);
+    expect(progress['event-hero']).toBe(2);
+    expect(progress['briefing-ace']).toBe(1);
+    expect(badgeProgress({ shifts: [], briefings: [{ score: 2, outOf: 3 }] })['briefing-ace']).toBe(0);
   });
 });

@@ -1,21 +1,40 @@
-export const BADGE_IDS = ['first-shift', 'on-the-dot', 'newcomer-ally', 'briefing-ace'] as const;
+export const BADGE_IDS = [
+  'first-shift',
+  'reliable-volunteer',
+  'newcomer-mentor',
+  'event-hero',
+  'briefing-ace',
+] as const;
 export type BadgeId = (typeof BADGE_IDS)[number];
 
-const ON_TIME_SHIFTS_FOR_ON_THE_DOT = 2;
+/** How many times the thing a badge rewards has to happen before it is earned. */
+export const BADGE_GOALS: Record<BadgeId, number> = {
+  'first-shift': 1,
+  'reliable-volunteer': 3,
+  'newcomer-mentor': 1,
+  'event-hero': 2,
+  'briefing-ace': 1,
+};
 
 interface BadgeHistory {
   /** One entry per verified shift. */
-  shifts: { onTime: boolean; mentored: boolean }[];
+  shifts: { onTime: boolean; mentored: boolean; feedback: boolean }[];
   /** One entry per briefing played: scenarios right on the first try, and how many there were. */
   briefings: { score: number; outOf: number }[];
 }
 
-/** Which badges a volunteer holds. Badges come only from verified shifts and briefing results. */
-export function earnedBadges({ shifts, briefings }: BadgeHistory): Record<BadgeId, boolean> {
-  return {
-    'first-shift': shifts.length >= 1,
-    'on-the-dot': shifts.filter((shift) => shift.onTime).length >= ON_TIME_SHIFTS_FOR_ON_THE_DOT,
-    'newcomer-ally': shifts.some((shift) => shift.mentored),
-    'briefing-ace': briefings.some(({ score, outOf }) => score === outOf),
+/**
+ * How far a volunteer is towards each badge, counted from verified shifts and briefing results only. The count
+ * stops at the goal, so a badge is earned exactly when the two are equal.
+ */
+export function badgeProgress({ shifts, briefings }: BadgeHistory): Record<BadgeId, number> {
+  const tally: Record<BadgeId, number> = {
+    'first-shift': shifts.length,
+    'reliable-volunteer': shifts.filter((shift) => shift.onTime).length,
+    'newcomer-mentor': shifts.filter((shift) => shift.mentored).length,
+    'event-hero': shifts.filter((shift) => shift.feedback).length,
+    'briefing-ace': briefings.filter(({ score, outOf }) => score === outOf).length,
   };
+  for (const id of BADGE_IDS) tally[id] = Math.min(tally[id], BADGE_GOALS[id]);
+  return tally;
 }

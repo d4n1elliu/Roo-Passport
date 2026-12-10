@@ -35,6 +35,8 @@
   --color-indigo: #2526a6;
   --color-indigo-soft: #e9e8ff;
   --color-navy: #101326;
+  /* The prototype's yellow behind an earned badge's medal. */
+  --color-medal: #fefc22;
 
   --radius-card: 13px;
 }

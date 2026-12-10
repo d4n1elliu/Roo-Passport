@@ -7,7 +7,7 @@ import type { Participation, Shift } from '../api/schemas/participation';
 import type { Passport } from '../api/schemas/passport';
 import type { NewPosting, Posting } from '../api/schemas/posting';
 import type { LeaderboardRow, Roster } from '../api/schemas/selection';
-import { BADGE_IDS, earnedBadges } from '../rules/badges';
+import { BADGE_GOALS, BADGE_IDS, badgeProgress } from '../rules/badges';
 import { TIERS, nextTierFor, tierFor } from '../rules/points';
 import { formatTime } from '../shared/lib/formatDate';
 import { BADGE_TEXT } from './fixtures/badges';
@@ -365,7 +365,7 @@ export function toPassport(state: MockState, person: PersonId): Passport {
   const records = state.records.filter((r) => r.person === person);
   const briefings = state.briefings.filter((b) => b.person === person);
   const points = pointsOf(state, person);
-  const earned = earnedBadges({
+  const progress = badgeProgress({
     shifts: records,
     briefings: briefings.map(({ score, outOf }) => ({ score, outOf })),
   });
@@ -380,7 +380,12 @@ export function toPassport(state: MockState, person: PersonId): Passport {
     tier: tierFor(points)?.name ?? null,
     nextTier: nextTierFor(points),
     tiers: [...TIERS],
-    badges: BADGE_IDS.map((id) => ({ id, ...BADGE_TEXT[id], earned: earned[id] })),
+    badges: BADGE_IDS.map((id) => ({
+      id,
+      ...BADGE_TEXT[id],
+      earned: progress[id] === BADGE_GOALS[id],
+      progress: { count: progress[id], goal: BADGE_GOALS[id] },
+    })),
     skills: skillNames.map((name) => ({ name, verified: verifiedSkills.has(name) })),
     records: records.map(({ eventName, date, taskTitle, hours, points: awarded, onTime, mentored, feedback }) => ({
       eventName,

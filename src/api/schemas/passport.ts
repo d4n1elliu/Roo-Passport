@@ -38,7 +38,18 @@ export const PassportSchema = z.object({
   nextTier: TierSchema.nullable(),
   /** Every tier, lowest first. */
   tiers: z.array(TierSchema),
-  badges: z.array(z.object({ id: z.string(), name: z.string(), how: z.string(), earned: z.boolean() })),
+  badges: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      /** One character shown on the badge's medal. */
+      icon: z.string(),
+      how: z.string(),
+      earned: z.boolean(),
+      /** How far along the volunteer is. `count` never passes `goal`, and the badge is earned when they are equal. */
+      progress: z.object({ count: z.number(), goal: z.number() }),
+    }),
+  ),
   /** `verified` means the skill was used on a verified shift, not only self-declared. */
   skills: z.array(z.object({ name: z.string(), verified: z.boolean() })),
   records: z.array(PassportRecordSchema),
