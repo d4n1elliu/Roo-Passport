@@ -155,8 +155,9 @@ rate, punctuality and average briefing quiz score.
 | Helped a newcomer |    +10 |
 | Positive feedback |     +5 |
 
-Tiers: Bronze 20, Silver 60, Gold 110. Badges: First Shift, On the Dot (two on-time shifts), Newcomer Ally,
-Briefing Ace (every quiz question right first try).
+Tiers: Bronze 20, Silver 60, Gold 110. Badges: First Shift, Reliable Volunteer (three on-time shifts), Newcomer
+Mentor (helped a newcomer), Event Hero (positive feedback on two shifts) and Briefing Ace (every quiz question right
+first try). The Awards page shows progress towards each.
 
 ## Code map
 
