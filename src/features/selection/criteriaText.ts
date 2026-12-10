@@ -1,6 +1,5 @@
 import type { CriterionId } from '../../rules/scoring';
 
-/** How each selection criterion is named and explained to an organiser. */
 export const CRITERIA_TEXT: Record<CriterionId, { label: string; help: string }> = {
   reliability: {
     label: 'Reliability',

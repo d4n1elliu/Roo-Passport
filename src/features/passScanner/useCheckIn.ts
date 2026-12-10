@@ -3,7 +3,6 @@ import { queryKeys } from '../../api/queryKeys';
 import { checkInByPass } from '../../api/selection';
 import { useAnnounce } from '../../shared/announcer';
 
-/** Checks a volunteer in from the code on their pass, announces who it was, and refreshes the roster. */
 export function useCheckIn(postingId: string) {
   const queryClient = useQueryClient();
   const announce = useAnnounce();

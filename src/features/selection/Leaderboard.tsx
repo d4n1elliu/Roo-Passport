@@ -11,7 +11,6 @@ import { useLeaderboard, useOffer } from './useSelection';
 const CHOSEN = 'chosen';
 const TOP_RANK = 1;
 
-/** Every applicant ranked by match score, with the numbers behind the score in the open. */
 export function Leaderboard({ postingId, tasks }: { postingId: string; tasks: RosterTask[] }) {
   const [scoreAgainst, setScoreAgainst] = useState<string | null>(null);
   const leaderboard = useLeaderboard(postingId, scoreAgainst);

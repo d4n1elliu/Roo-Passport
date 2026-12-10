@@ -29,7 +29,6 @@ export const useLeaderboard = (postingId: string, scoreAgainst: string | null) =
     placeholderData: keepPreviousData,
   });
 
-/** Offers a task to one volunteer the organiser picked. */
 export function useOffer(postingId: string) {
   const queryClient = useQueryClient();
   const announce = useAnnounce();
@@ -49,7 +48,6 @@ export function useOffer(postingId: string) {
   });
 }
 
-/** The organiser's answer to a volunteer who can only arrive after the briefing. */
 export function useLateArrivalDecision(postingId: string, shiftId: string) {
   const queryClient = useQueryClient();
   const announce = useAnnounce();

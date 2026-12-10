@@ -8,7 +8,6 @@ import { WeightSlider } from './WeightSlider';
 
 const BALANCED_TOTAL = 100;
 
-/** The sliders that decide how much each criterion counts when applicants are ranked for this posting. */
 export function CriteriaCard({ postingId }: { postingId: string }) {
   const weights = useWeights(postingId);
   const total = weights.data ? CRITERION_IDS.reduce((sum, id) => sum + weights.data[id], 0) : null;

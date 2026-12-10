@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Button, Card, Toolbar } from '../../components/ui';
 
-/** The link that carries a read-only snapshot, with a button to copy it. */
 export function ShareCard({ link, openLink }: { link: string; openLink: ReactNode }) {
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle');
 

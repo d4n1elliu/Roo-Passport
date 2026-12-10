@@ -1,6 +1,6 @@
 import { Button, Card, Toolbar } from '../../components/ui';
 
-/** The first step for a task with no quiz: the volunteer reads what they will do before the matching game. */
+/** The first step for a task with no quiz: the volunteer reads what they will do before the Skills Relay. */
 export function ReadFirst({ taskTitle, duties, onDone }: { taskTitle: string; duties: string[]; onDone: () => void }) {
   return (
     <Card title={`${taskTitle} briefing`}>

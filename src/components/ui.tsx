@@ -1,5 +1,3 @@
-// Small Tailwind primitives shared by every page.
-
 import { useId, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
 
@@ -161,7 +159,6 @@ const FIELD_CLASS =
 
 interface FieldProps {
   label: string;
-  /** Extra guidance shown under the label. */
   hint?: string;
   error?: string;
 }

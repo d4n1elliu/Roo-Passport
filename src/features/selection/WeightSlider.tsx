@@ -4,7 +4,6 @@ import { CRITERIA_TEXT } from './criteriaText';
 
 const WEIGHT_STEP = 5;
 
-/** One criterion's weight, with what the criterion measures explained underneath. */
 export function WeightSlider({
   criterion,
   value,

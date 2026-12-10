@@ -29,7 +29,6 @@ export const ShiftSchema = z.object({
   id: z.string(),
   taskId: z.string(),
   status: ShiftStatusSchema,
-  /** Why this volunteer was offered the shift, including their match score. */
   offerReason: z.string(),
   late: z.boolean(),
   lateArrival: LateArrivalSchema,

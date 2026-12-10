@@ -37,7 +37,6 @@ export function EventListings() {
   );
 }
 
-/** Styled after the prototype's event cards: square, with an ink outline and a hard offset shadow. */
 function EventListing({ event }: { event: Event }) {
   return (
     <li className="flex min-w-0 flex-col border-2 border-ink bg-white shadow-[4px_4px_0_var(--color-ink)]">

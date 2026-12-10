@@ -9,7 +9,6 @@ import { PostingDraftSchema, emptyPosting, emptyRole, roleFromTemplate, type Pos
 import { RoleFields } from './RoleFields';
 import { useCreatePosting } from './useCreatePosting';
 
-/** Everything an organiser enters to open an event for volunteers: the event, its roles and tasks, and the weights. */
 export function PostingForm({ onCreated }: { onCreated: (posting: PostingSummary) => void }) {
   const create = useCreatePosting(onCreated);
   const form = useForm<PostingDraft, unknown, NewPosting>({

@@ -4,7 +4,6 @@ import { getStandings } from '../../api/volunteers';
 import { Card, Pill } from '../../components/ui';
 import { Loadable } from '../../shared/Loadable';
 
-/** Every volunteer by points, with the signed-in volunteer's own row marked. */
 export function StandingsCard({ volunteerId }: { volunteerId: string }) {
   const standings = useQuery({ queryKey: queryKeys.standings, queryFn: getStandings });
 
