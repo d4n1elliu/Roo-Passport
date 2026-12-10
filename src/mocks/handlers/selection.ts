@@ -3,6 +3,7 @@ import { OfferInputSchema } from '../../api/schemas/selection';
 import { WeightsSchema } from '../../api/schemas/weights';
 import {
   SCORE_AGAINST_PARAM,
+  eventMetricsPath,
   leaderboardPath,
   offersPath,
   rosterPath,
@@ -12,7 +13,7 @@ import {
 import { API_BASE_URL } from '../../config';
 import { conflict, forbidden, invalid, isOrganiser, notFound } from '../auth';
 import { PEOPLE, isPerson } from '../fixtures/people';
-import { toLeaderboard, toRoster } from '../mappers';
+import { toEventMetrics, toLeaderboard, toRoster } from '../mappers';
 import { candidates, hasOpenSeat, offer } from '../selection';
 import { loadState, saveState, type MockShift, type MockTask } from '../state';
 
@@ -38,6 +39,12 @@ export const selectionHandlers = [
     if (!isOrganiser(request)) return forbidden();
     const found = findPosting(params.postingId);
     return found ? HttpResponse.json(toRoster(found.state, found.posting)) : notFound('posting');
+  }),
+
+  http.get(`${API_BASE_URL}${eventMetricsPath(POSTING)}`, ({ request, params }) => {
+    if (!isOrganiser(request)) return forbidden();
+    const found = findPosting(params.postingId);
+    return found ? HttpResponse.json(toEventMetrics(found.state, found.posting)) : notFound('posting');
   }),
 
   http.get(`${API_BASE_URL}${weightsPath(POSTING)}`, ({ request, params }) => {

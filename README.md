@@ -37,7 +37,7 @@ is downloaded the first time it is visited.
 | `/volunteer/briefing` | Briefing game                                            |
 | `/volunteer/awards`   | Tier, badges and standings                               |
 | `/volunteer/passport` | Passport and the share link                              |
-| `/organiser`          | Coverage, criteria and the leaderboard                   |
+| `/organiser`          | Coverage, criteria, the leaderboard and event metrics    |
 | `/certificates/:code` | Read-only Passport snapshot, shown without the workspace |
 | anything else         | Not found page                                           |
 
@@ -89,7 +89,9 @@ sidebar to switch. Start from a clean slate with **Reset demo** (also in the sid
 3. **Sign in as Maya.** _Your shift_ shows "Why you were offered this shift" with her match score. Press
    **Play the briefing game**, answer three scenarios (a wrong answer gives coaching and another go), and finish to
    confirm the shift. Then press **Check in** (or flag **I'm running late** first).
-4. **Sign in as Priya.** Tick what applies and press **Verify shift**. Points land in Maya's Passport.
+4. **Sign in as Priya.** Tick what applies and press **Verify shift**. Points land in Maya's Passport, and
+   **Event metrics** at the bottom of the page shows what each volunteer did: status, briefing score, hours, points
+   and what was recorded.
 5. **Sign in as Maya** and open **Awards** and **Passport.** See the tier, badges, event history, and the
    credit-card Passport. **Copy link** gives a read-only snapshot that opens without signing in.
 
@@ -163,6 +165,7 @@ Briefing Ace (3/3 first try).
 | `src/features/shifts`       | The volunteer's shift card and the organiser's verify form.                                                                                                               |
 | `src/features/briefing`     | The briefing game.                                                                                                                                                        |
 | `src/features/hiring`       | The form an organiser fills in to create a posting: event, roles, tasks and criteria weights.                                                                             |
+| `src/features/eventMetrics` | The organiser's event metrics card: totals and what each volunteer did.                                                                                                   |
 | `src/features/selection`    | The organiser's tools: shift coverage, the criteria sliders and the leaderboard.                                                                                          |
 | `src/features/passport`     | Track record, tier, badges, standings, event history, and the shareable snapshot.                                                                                         |
 | `src/rules/*`               | Business rules as plain functions with unit tests beside them: scoring, ranking, eligibility, metrics, points, tiers and badges. No React and no stored state.            |

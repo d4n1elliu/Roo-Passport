@@ -74,6 +74,38 @@ describe('shift coverage', () => {
   });
 });
 
+describe('event metrics', () => {
+  const metricsCard = async () => {
+    const card = (await screen.findByRole('heading', { name: 'Event metrics' })).closest('section');
+    if (!card) throw new Error('No event metrics card');
+    return within(card);
+  };
+
+  it('says so when nobody holds a shift yet', async () => {
+    renderAt('/organiser');
+
+    const card = await metricsCard();
+    expect(await card.findByText(/Nobody holds a shift at this event yet/)).toBeInTheDocument();
+    expect(card.getByText('0 of 3')).toBeInTheDocument();
+  });
+
+  it('shows what each volunteer did, and what was recorded once the shift is verified', async () => {
+    seedShift('alex', 'lead', 'checked-in');
+    renderAt('/organiser');
+
+    const card = await metricsCard();
+    const row = within(await card.findByRole('row', { name: /Alex Chen/ }));
+    expect(row.getByText('Checked in')).toBeInTheDocument();
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Helped a newcomer/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Verify shift · +40 points' }));
+
+    const verified = within(await card.findByRole('row', { name: /Alex Chen.*Verified/ }));
+    expect(verified.getByRole('cell', { name: '40' })).toBeInTheDocument();
+    expect(verified.getByText(/Mentored a newcomer/)).toBeInTheDocument();
+  });
+});
+
 describe('selection criteria', () => {
   it('re-ranks the leaderboard when a weight changes and restores the defaults', async () => {
     renderAt('/organiser');
