@@ -29,18 +29,18 @@ Deploy on Vercel with the **Vite** preset (build `npm run build`, output `dist`)
 Every page has its own address, so it can be linked to, refreshed and reached with the back button. Each page's code
 is downloaded the first time it is visited.
 
-| Address               | Page                                                     |
-| --------------------- | -------------------------------------------------------- |
-| `/sign-in`            | Sign-in screen with the demo accounts                    |
-| `/`                   | Redirects to the signed-in user's home page              |
-| `/volunteer`          | Choose a task and follow your shift                      |
-| `/volunteer/briefing` | Briefing: quiz, then the Skills Relay game               |
-| `/volunteer/missions` | Shift Missions: the Doors Open practice game             |
-| `/volunteer/awards`   | Tier, badges and standings                               |
-| `/volunteer/passport` | Passport and the share link                              |
-| `/organiser`          | Coverage, criteria, the leaderboard and event metrics    |
-| `/certificates/:code` | Read-only Passport snapshot, shown without the workspace |
-| anything else         | Not found page                                           |
+| Address               | Page                                                                         |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `/sign-in`            | Sign-in screen with the demo accounts                                        |
+| `/`                   | Redirects to the signed-in user's home page                                  |
+| `/volunteer`          | Choose a task and follow your shift                                          |
+| `/volunteer/briefing` | Briefing: quiz, then the Skills Relay game                                   |
+| `/volunteer/missions` | Shift Missions: the Doors Open practice game and the organiser demo scenario |
+| `/volunteer/awards`   | Tier, badges and standings                                                   |
+| `/volunteer/passport` | Passport and the share link                                                  |
+| `/organiser`          | Coverage, criteria, the leaderboard and event metrics                        |
+| `/certificates/:code` | Read-only Passport snapshot, shown without the workspace                     |
+| anything else         | Not found page                                                               |
 
 Volunteer pages need a volunteer account and the organiser page needs an organiser account. Without a session
 every protected address goes to `/sign-in`, and the wrong role gets a not-authorised page. Only `/sign-in` and

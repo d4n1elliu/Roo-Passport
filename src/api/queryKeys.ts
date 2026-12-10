@@ -16,4 +16,5 @@ export const queryKeys = {
   myMetrics: ['volunteers', 'me', 'metrics'] as const,
   myPassport: ['volunteers', 'me', 'passport'] as const,
   standings: ['volunteers', 'standings'] as const,
+  mission: ['demo', 'mission'] as const,
 };

@@ -43,4 +43,42 @@ describe('Shift Missions', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(screen.getByRole('button', { name: '▶ Start the rehearsal' })).toBeInTheDocument();
   });
+
+  it('walks the organiser scenario from a cancellation to a stamp in the volunteer’s Passport', async () => {
+    signInAs('maya');
+    renderAt('/volunteer/missions');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Simulate cancellation' }));
+    expect(screen.getByText('One place uncovered')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Accept and rehearse' }));
+
+    await userEvent.click(screen.getByRole('button', { name: '▶ Start the rehearsal' }));
+    for (const [task, station] of [
+      [/Attendees are queuing/, /^Welcome desk/],
+      [/A guest asks for a step-free route/, /^Event floor/],
+      [/Catering volunteer is running late/, /^Catering station/],
+    ] as const) {
+      await userEvent.click(screen.getByRole('button', { name: task }));
+      await userEvent.click(screen.getByRole('button', { name: station }));
+      await userEvent.click(screen.getByRole('button', { name: /Next level|Unlock my event pass/ }));
+    }
+    expect(screen.getByText('Fully covered')).toBeInTheDocument();
+
+    const passCode = screen.getByText(/^VP-[0-9A-F]{8}$/).textContent;
+    await userEvent.type(screen.getByRole('textbox', { name: 'Pass code' }), 'VP-WRONG000');
+    await userEvent.click(screen.getByRole('button', { name: 'Verify pass and check in' }));
+    expect(screen.getByRole('status')).toHaveTextContent('This code does not match the active event pass.');
+
+    await userEvent.clear(screen.getByRole('textbox', { name: 'Pass code' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Pass code' }), passCode);
+    await userEvent.click(screen.getByRole('button', { name: 'Verify pass and check in' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Verify completed shift' }));
+
+    expect(await screen.findByText(/Hacks of Kindness stamp/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', { name: 'Passport' }));
+    const row = await screen.findByRole('row', { name: /Hacks of Kindness/ });
+    expect(row).toHaveTextContent('✦ Event stamp');
+    expect(row).toHaveTextContent('+30');
+  });
 });

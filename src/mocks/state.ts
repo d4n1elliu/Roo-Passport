@@ -10,7 +10,7 @@ import { SEED_TASKS, seedPostings, seedTemplates } from './fixtures/postings';
 import { SCENARIOS } from './fixtures/scenarios';
 
 /** Bump the version when MockState changes shape, so stale saves are ignored rather than misread. */
-const STATE_KEY = 'volunteer-passport:mock:v8';
+const STATE_KEY = 'volunteer-passport:mock:v9';
 
 const PersonIdSchema = z.enum(PERSON_IDS);
 
@@ -87,6 +87,8 @@ const RecordSchema = z.object({
   onTime: z.boolean(),
   mentored: z.boolean(),
   feedback: z.boolean(),
+  /** True for a shift recorded by the Shift Missions scenario. */
+  stamp: z.boolean(),
 });
 
 const BriefingResultSchema = z.object({
@@ -119,6 +121,7 @@ function initialState(): MockState {
       taskTitle: SEED_TASKS[task].title,
       skill: SEED_TASKS[task].skill,
       points: pointsFor(record),
+      stamp: false,
     })),
     briefings: SEED_GAMES.map(({ task, ...game }) => ({
       ...game,

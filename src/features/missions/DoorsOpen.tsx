@@ -1,17 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { LEVELS, STATIONS } from './doorsOpenLevels';
+import { LEVELS, STATIONS, type DrillResult } from './doorsOpenLevels';
 
 const TASK_TYPE = 'text/plain';
 const CLOCK_TICK_MS = 250;
 const MS_PER_SECOND = 1000;
 
 const secondsSince = (startedAt: number): number => Math.floor((performance.now() - startedAt) / MS_PER_SECOND);
-
-export interface DrillResult {
-  seconds: number;
-  /** Tasks taken to a wrong station along the way. */
-  retries: number;
-}
 
 function StationSprite({ art }: { art: string[] }) {
   return (
@@ -28,7 +22,14 @@ function StationSprite({ art }: { art: string[] }) {
  * task can be dragged, or picked up and put down by selecting a station, so it works with a keyboard and on
  * touch screens. A wrong station gives a hint and counts as a retry. The clock is for replaying only.
  */
-export function DoorsOpen({ onDone }: { onDone: (result: DrillResult) => void }) {
+export function DoorsOpen({
+  finishLabel,
+  onDone,
+}: {
+  /** The button that ends the last level. */
+  finishLabel: string;
+  onDone: (result: DrillResult) => void;
+}) {
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [seconds, setSeconds] = useState(0);
   const [levelIndex, setLevelIndex] = useState(0);
@@ -232,7 +233,7 @@ export function DoorsOpen({ onDone }: { onDone: (result: DrillResult) => void })
 
       {cleared && (
         <button ref={continueButton} type="button" className="doors-action" onClick={next}>
-          {finished ? 'Finish practice' : 'Next level'}
+          {finished ? finishLabel : 'Next level'}
         </button>
       )}
     </section>

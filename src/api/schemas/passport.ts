@@ -12,6 +12,8 @@ const PassportRecordSchema = z.object({
   onTime: z.boolean(),
   mentored: z.boolean(),
   feedback: z.boolean(),
+  /** True for a shift recorded by the Shift Missions scenario instead of from a posting's roster. */
+  stamp: z.boolean(),
 });
 
 export type PassportRecord = z.infer<typeof PassportRecordSchema>;

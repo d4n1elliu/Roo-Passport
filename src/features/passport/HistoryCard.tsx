@@ -44,6 +44,7 @@ export function HistoryCard({ records }: { records: PassportRecord[] }) {
                       {record.onTime && <Pill>On time</Pill>}
                       {record.mentored && <Pill>Helped a newcomer</Pill>}
                       {record.feedback && <Pill>Positive feedback</Pill>}
+                      {record.stamp && <Pill tone="accent">✦ Event stamp</Pill>}
                     </span>
                   </td>
                   <td className="py-2 pr-3 text-right tabular-nums">{record.hours}</td>

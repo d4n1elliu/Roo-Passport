@@ -2,22 +2,25 @@ import { useState } from 'react';
 import { PATHS } from '../app/paths';
 import { Button, ButtonLink, Card, PageHeader, Toolbar } from '../components/ui';
 import { useUser } from '../features/auth';
-import { DoorsOpen, type DrillResult } from '../features/missions';
+import { DoorsOpen, MissionScenario, retriesText, useMission, type DrillResult } from '../features/missions';
 import { PixelAvatar, usePassport } from '../features/passport';
 import { useAnnounce } from '../shared/announcer';
-
-const retriesText = (retries: number): string => `${retries} ${retries === 1 ? 'retry' : 'retries'}`;
+import { Loadable } from '../shared/Loadable';
 
 export function Missions() {
   const user = useUser();
   const passport = usePassport();
+  const mission = useMission();
   const announce = useAnnounce();
   const [playing, setPlaying] = useState(false);
   const [result, setResult] = useState<DrillResult | null>(null);
 
   return (
     <>
-      <PageHeader title="Shift Missions" lead="Rehearse a shift before the doors open. Nothing here is recorded." />
+      <PageHeader
+        title="Shift Missions"
+        lead="Rehearse a shift before the doors open, then watch how a place is refilled on the day."
+      />
       <Card title="Play the volunteer briefing game">
         <p>
           Get three stations ready for Hacks of Kindness. Route the queue, help a guest find step-free access and hand
@@ -65,6 +68,7 @@ export function Missions() {
               </>
             ) : (
               <DoorsOpen
+                finishLabel="Finish practice"
                 onDone={(done) => {
                   setResult(done);
                   announce(`Practice complete in ${done.seconds}s with ${retriesText(done.retries)}.`);
@@ -74,6 +78,9 @@ export function Missions() {
           </div>
         )}
       </Card>
+      <Loadable query={mission} loading="Loading the demo scenario…" failure="Could not load the demo scenario.">
+        {(loaded) => <MissionScenario mission={loaded} />}
+      </Loadable>
     </>
   );
 }
