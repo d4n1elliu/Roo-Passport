@@ -108,9 +108,7 @@ function Row({ postingId, row }: { postingId: string; row: LeaderboardRow }) {
           <h3 className="font-semibold">{row.name}</h3>
           <span className="flex flex-wrap gap-1">
             <Pill>{row.history.length > 0 ? 'Returning' : 'Newcomer'}</Pill>
-            <Pill tone={row.reliability === 'consistent' ? 'success' : 'neutral'}>
-              Reliability · {RELIABILITY_LABEL[row.reliability]}
-            </Pill>
+            <Pill>Reliability · {RELIABILITY_LABEL[row.reliability]}</Pill>
             {row.prioritised && <Pill tone="accent">First-timer priority</Pill>}
           </span>
           <p className="text-sm text-muted">

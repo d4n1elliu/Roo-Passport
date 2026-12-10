@@ -1,5 +1,5 @@
 import type { Passport } from '../../api/schemas/passport';
-import { Card, Pill } from '../../components/ui';
+import { Card } from '../../components/ui';
 import { RELIABILITY_TIERS, type ReliabilityTier } from '../../rules/reliability';
 
 export const RELIABILITY_LABEL: Record<ReliabilityTier, string> = {
@@ -8,36 +8,37 @@ export const RELIABILITY_LABEL: Record<ReliabilityTier, string> = {
   consistent: 'Consistent',
 };
 
-const HOW: Record<ReliabilityTier, string> = {
-  new: 'Your first verified attendance is still ahead.',
-  building: 'You have started recording attendance.',
-  consistent: 'At least three recorded attendance outcomes, with on-time arrivals for at least two out of every three.',
+const MEANING: Record<ReliabilityTier, string> = {
+  new: 'No attendance recorded yet.',
+  building: 'Attendance recorded. Three shifts, mostly on time, reach Consistent.',
+  consistent: 'On time for at least two of every three recorded shifts.',
 };
 
 export function ReliabilityCard({ passport }: { passport: Pick<Passport, 'reliability' | 'noShowEvents'> }) {
   const { reliability, noShowEvents } = passport;
+  const reached = RELIABILITY_TIERS.indexOf(reliability);
 
   return (
-    <Card
-      title="Reliability tier"
-      aside={<Pill tone={reliability === 'consistent' ? 'success' : 'neutral'}>{RELIABILITY_LABEL[reliability]}</Pill>}
-    >
-      <p>{HOW[reliability]}</p>
-      <details className="mt-3">
-        <summary className="cursor-pointer font-medium">How tiers work</summary>
-        <dl className="mt-2 grid gap-1.5 text-sm">
-          {RELIABILITY_TIERS.map((tier) => (
-            <div key={tier}>
-              <dt className="inline font-semibold">{RELIABILITY_LABEL[tier]}</dt>
-              <dd className="inline"> · {HOW[tier]}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-2 text-sm text-muted">
-          Confirmed no-shows count towards reliability. Spots released before attendance is recorded, and offers that
-          were never accepted, do not.
-        </p>
-      </details>
+    <Card title="Reliability tier">
+      <ol className="grid grid-cols-3 gap-2">
+        {RELIABILITY_TIERS.map((tier, step) => (
+          <li key={tier} aria-current={tier === reliability ? 'step' : undefined} className="grid gap-1.5">
+            <span
+              aria-hidden="true"
+              className={`h-2 rounded-full ${step <= reached ? 'bg-accent' : 'bg-accent-soft'}`}
+            />
+            <span className={`text-xs ${tier === reliability ? 'font-semibold text-accent' : 'text-muted'}`}>
+              {RELIABILITY_LABEL[tier]}
+              {tier === reliability && <span className="sr-only"> (your tier)</span>}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <p className="mt-3 text-sm text-muted">
+        {MEANING[reliability]} Based on verified shifts and recorded no-shows. Releasing a spot early does not count.
+      </p>
+
       {noShowEvents.length > 0 && (
         <>
           <h3 className="mt-4 font-semibold">Recorded no-shows</h3>
