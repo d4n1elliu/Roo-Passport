@@ -19,6 +19,12 @@ export const ShiftStatusSchema = z.enum(['offered', 'confirmed', 'checked-in', '
 
 export type ShiftStatus = z.infer<typeof ShiftStatusSchema>;
 
+/**
+ * Set when a volunteer answers an offer with "I can only arrive after briefing": 'asked' until the organiser
+ * decides, then 'waiting' if the organiser keeps their place. null for everyone else.
+ */
+export const LateArrivalSchema = z.enum(['asked', 'waiting']).nullable();
+
 export const ShiftSchema = z.object({
   id: z.string(),
   taskId: z.string(),
@@ -26,6 +32,7 @@ export const ShiftSchema = z.object({
   /** Why this volunteer was offered the shift, including their match score. */
   offerReason: z.string(),
   late: z.boolean(),
+  lateArrival: LateArrivalSchema,
   /** The code on the volunteer's event pass. Issued when the briefing is done, so null until then. */
   passCode: z.string().nullable(),
   /** Quiz questions right on the first try. null until the quiz is done, and for a task that has no quiz. */
@@ -54,3 +61,16 @@ export const ReleaseResultSchema = z.object({
 });
 
 export type ReleaseResult = z.infer<typeof ReleaseResultSchema>;
+
+/** The organiser's answer to a late arrival: keep the volunteer's place, or offer it to the next person. */
+export const LateArrivalDecisionSchema = z.object({ decision: z.enum(['wait', 'replace']) });
+
+export type LateArrivalDecision = z.infer<typeof LateArrivalDecisionSchema>['decision'];
+
+export const LateArrivalResultSchema = z.object({
+  volunteerName: z.string(),
+  /** Name of the volunteer now offered the place. null when the organiser chose to wait. */
+  replacedBy: z.string().nullable(),
+});
+
+export type LateArrivalResult = z.infer<typeof LateArrivalResultSchema>;

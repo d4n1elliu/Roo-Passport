@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readQr } from '../features/passScanner/readQr';
-import { loadState } from '../mocks/state';
+import { loadState, saveState } from '../mocks/state';
 import { renderAt } from '../test/renderAt';
 import { seedShift } from '../test/seedShift';
 import { signInAs } from '../test/signInAs';
@@ -217,5 +217,54 @@ describe('pass scanner', () => {
       await screen.findByText('The camera is not available. Upload the QR image or type the pass code.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Use camera' })).toHaveAttribute('aria-pressed', 'false');
+  });
+});
+
+describe('late arrival', () => {
+  const askToArriveLate = (person: string) => {
+    const state = loadState();
+    const shift = state.postings.flatMap((posting) => posting.shifts).find((s) => s.person === person);
+    if (!shift) throw new Error(`No shift for ${person}`);
+    shift.lateArrival = 'asked';
+    shift.late = true;
+    saveState(state);
+  };
+
+  it('keeps the place for a volunteer the organiser chooses to wait for', async () => {
+    seedShift('maya', 'buddy');
+    askToArriveLate('maya');
+    renderAt('/organiser');
+
+    expect(await screen.findByText('Maya Patel can only arrive after the briefing.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Wait for volunteer' }));
+
+    expect(
+      await screen.findByText('You will wait for Maya Patel. Their place stays unfilled until they check in.'),
+    ).toBeInTheDocument();
+    expect(await row('Check-in buddy').findByText('Waiting for arrival')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Wait for volunteer' })).not.toBeInTheDocument();
+  });
+
+  it('offers the place to the next person by the same ranking', async () => {
+    seedShift('maya', 'buddy');
+    askToArriveLate('maya');
+    renderAt('/organiser');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Offer to next candidate' }));
+
+    expect(await screen.findByText(/^Maya Patel's place was offered to .+\.$/)).toBeInTheDocument();
+    expect(row('Check-in buddy').queryByText(/Maya Patel/)).not.toBeInTheDocument();
+    expect(row('Check-in buddy').getByText(/· Offered$/)).toBeInTheDocument();
+  });
+
+  it('keeps the late volunteer when nobody else is eligible', async () => {
+    seedShift('alex', 'lead');
+    askToArriveLate('alex');
+    renderAt('/organiser');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Offer to next candidate' }));
+
+    expect(await screen.findByText('Nobody else eligible is waiting for this task.')).toBeInTheDocument();
+    expect(row('Check-in lead').getByText('Alex Chen · Offered')).toBeInTheDocument();
   });
 });

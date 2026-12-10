@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ShiftStatusSchema } from './participation';
+import { ShiftStatusSchema, LateArrivalSchema } from './participation';
 import { GateSchema, POSTING_OPTIONS } from './posting';
 
 const RosterShiftSchema = z.object({
@@ -8,6 +8,7 @@ const RosterShiftSchema = z.object({
   status: ShiftStatusSchema,
   offerReason: z.string(),
   late: z.boolean(),
+  lateArrival: LateArrivalSchema,
 });
 
 export type RosterShift = z.infer<typeof RosterShiftSchema>;

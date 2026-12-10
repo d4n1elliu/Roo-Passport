@@ -87,7 +87,7 @@ sidebar to switch. Start from a clean slate with **Reset demo** (also in the sid
    - Press **Send suggested offers**: lead goes to Alex, buddy to Maya, floor to the top-ranked floor applicant
      (Aria).
 3. **Sign in as Maya.** _Your shift_ shows "Why you were offered this shift" with her match score. Press
-   **Start the briefing**, answer the three quiz questions (a wrong answer gives coaching and another go), and finish to
+   **Accept and start the briefing**, answer the three quiz questions (a wrong answer gives coaching and another go), and finish to
    confirm the shift. Press **Open event pass** to see the
    QR pass on the Passport page (it can be downloaded as an image) and note the pass code.
 4. **Sign in as Priya.** Under **Scan volunteer pass**, type Maya's pass code and press **Verify pass and check in**
@@ -97,8 +97,12 @@ sidebar to switch. Start from a clean slate with **Reset demo** (also in the sid
 5. **Sign in as Maya** and open **Awards** and **Passport.** See the tier, badges, event history, and the
    credit-card Passport. **Copy link** gives a read-only snapshot that opens without signing in.
 
-To see the waitlist: after step 2, sign in as Maya and press **Release my spot**. Sam Nguyen, the next eligible
+To see the waitlist: after step 2, sign in as Maya and press **Decline offer**. Sam Nguyen, the next eligible
 newcomer, is offered the buddy place automatically.
+
+To see a late arrival: after step 2, sign in as Maya and press **I can only arrive after briefing**. Sign in as
+Priya and choose **Wait for volunteer** (Maya keeps the place and can do her briefing) or **Offer to next candidate**
+(the place goes to the next person on the leaderboard).
 
 To open a new event: as Priya, go to **Hiring**, fill in the event, add roles and their tasks (each task says how many
 people it needs), set the criteria weights and press **Create posting**. A role can be filled in from a saved one with **Use saved

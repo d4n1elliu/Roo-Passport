@@ -23,9 +23,9 @@ export function ShiftCard({
   passLink: ReactNode;
   verifiedLinks: ReactNode;
 }) {
-  const { release, setLate } = useShiftActions(postingId, shift.id, taskTitle);
+  const { release, setLate, askLate } = useShiftActions(postingId, shift.id, taskTitle);
   const status = SHIFT_STATUS[shift.status];
-  const busy = release.isPending || setLate.isPending;
+  const busy = release.isPending || setLate.isPending || askLate.isPending;
 
   const releaseButton = (
     <Button
@@ -35,7 +35,7 @@ export function ShiftCard({
         release.mutate();
       }}
     >
-      Release my spot
+      {shift.status === 'offered' && shift.lateArrival === null ? 'Decline offer' : 'Release my spot'}
     </Button>
   );
 
@@ -53,17 +53,42 @@ export function ShiftCard({
 
       {shift.late && shift.status === 'confirmed' && (
         <p className="mt-3">
-          <Pill tone="pending">Running late: the team has been told</Pill>
+          <Pill tone="pending">
+            {shift.lateArrival
+              ? 'Arriving after the briefing: the organiser is waiting for you'
+              : 'Running late: the team has been told'}
+          </Pill>
         </p>
       )}
 
-      {shift.status === 'offered' && (
+      {shift.status === 'offered' && shift.lateArrival === 'asked' && (
         <>
           <p className="mt-4 text-sm text-muted">
+            You said you can only arrive after the briefing. The organiser is deciding whether to wait for you or offer
+            the place to the next person.
+          </p>
+          <Toolbar className="mt-3">{releaseButton}</Toolbar>
+        </>
+      )}
+
+      {shift.status === 'offered' && shift.lateArrival !== 'asked' && (
+        <>
+          <p className="mt-4 text-sm text-muted">
+            {shift.lateArrival === 'waiting' ? 'The organiser is waiting for you. ' : ''}
             Complete the briefing to confirm your place. It takes about a minute.
           </p>
           <Toolbar className="mt-3">
             {briefingLink}
+            {shift.lateArrival === null && (
+              <Button
+                disabled={busy}
+                onClick={() => {
+                  askLate.mutate();
+                }}
+              >
+                I can only arrive after briefing
+              </Button>
+            )}
             {releaseButton}
           </Toolbar>
         </>
@@ -79,15 +104,17 @@ export function ShiftCard({
           <p className="mt-3 text-sm text-muted">Show your event pass to the organiser to check in.</p>
           <Toolbar className="mt-3">
             {passLink}
-            <Button
-              aria-pressed={shift.late}
-              disabled={busy}
-              onClick={() => {
-                setLate.mutate(!shift.late);
-              }}
-            >
-              {shift.late ? 'Running late (undo)' : "I'm running late"}
-            </Button>
+            {shift.lateArrival === null && (
+              <Button
+                aria-pressed={shift.late}
+                disabled={busy}
+                onClick={() => {
+                  setLate.mutate(!shift.late);
+                }}
+              >
+                {shift.late ? 'Running late (undo)' : "I'm running late"}
+              </Button>
+            )}
             {releaseButton}
           </Toolbar>
         </>

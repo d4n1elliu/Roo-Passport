@@ -96,14 +96,29 @@ describe('a shift the volunteer has been offered', () => {
     renderAt('/volunteer');
 
     expect(await screen.findByText(/Top-ranked applicant · \d+\/100 match/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Start the briefing' })).toHaveAttribute('href', '/volunteer/briefing');
+    expect(screen.getByRole('link', { name: 'Accept and start the briefing' })).toHaveAttribute(
+      'href',
+      '/volunteer/briefing',
+    );
+  });
+
+  it('tells the organiser when the volunteer can only arrive after the briefing, and holds the briefing until they decide', async () => {
+    seedShift('maya', 'buddy');
+    renderAt('/volunteer');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'I can only arrive after briefing' }));
+
+    expect(await screen.findByText(/The organiser is deciding whether to wait for you/)).toBeInTheDocument();
+    expect(screen.getByText('The organiser can see that you will arrive after the briefing.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Accept and start the briefing' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Release my spot' })).toBeInTheDocument();
   });
 
   it('hands the place to the next eligible volunteer when it is released', async () => {
     seedShift('maya', 'buddy');
     renderAt('/volunteer');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Release my spot' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Decline offer' }));
 
     expect(await screen.findByRole('heading', { name: 'You released your spot' })).toBeInTheDocument();
     expect(
