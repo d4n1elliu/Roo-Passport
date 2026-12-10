@@ -42,8 +42,6 @@ export const PassportSchema = z.object({
     z.object({
       id: z.string(),
       name: z.string(),
-      /** One character shown on the badge's medal. */
-      icon: z.string(),
       how: z.string(),
       earned: z.boolean(),
       /** How far along the volunteer is. `count` never passes `goal`, and the badge is earned when they are equal. */

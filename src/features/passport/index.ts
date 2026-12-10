@@ -1,5 +1,6 @@
 export { BadgesCard } from './BadgesCard';
 export { BriefingHistory } from './BriefingHistory';
+export { EarnedMedals } from './EarnedMedals';
 export { HistoryCard } from './HistoryCard';
 export { PassportCard } from './PassportCard';
 export { PointsGuide } from './PointsGuide';

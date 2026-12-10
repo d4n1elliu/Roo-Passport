@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { decodeSnapshot, encodeSnapshot, type Snapshot } from './snapshot';
 
 const snapshot: Snapshot = {
-  v: 1,
+  v: 2,
   name: 'Zoë O’Brien',
   memberNo: '0001',
   tier: 'Bronze',
   points: 30,
   hours: 4,
   issued: '10 Dec 2026',
-  badges: ['First Shift'],
+  badges: [{ id: 'first-shift', name: 'First Shift' }],
   skills: ['Guest welcome'],
   shifts: [{ event: 'Community AI Night', date: 'Thursday 17 December 2026', role: 'Check-in buddy', points: 30 }],
 };
@@ -25,6 +25,6 @@ describe('snapshot links', () => {
 
   it('reject a code that is not a snapshot', () => {
     expect(decodeSnapshot('not-a-real-code')).toBeNull();
-    expect(decodeSnapshot(btoa(JSON.stringify({ v: 1, name: 'Only a name' })))).toBeNull();
+    expect(decodeSnapshot(btoa(JSON.stringify({ v: 2, name: 'Only a name' })))).toBeNull();
   });
 });

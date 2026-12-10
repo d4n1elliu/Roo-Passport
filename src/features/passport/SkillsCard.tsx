@@ -1,5 +1,6 @@
 import type { Passport } from '../../api/schemas/passport';
 import { Card, Pill } from '../../components/ui';
+import { EarnedMedals } from './EarnedMedals';
 
 export function SkillsCard({ skills, badges }: Pick<Passport, 'skills' | 'badges'>) {
   return (
@@ -13,15 +14,9 @@ export function SkillsCard({ skills, badges }: Pick<Passport, 'skills' | 'badges
           </li>
         ))}
       </ul>
-      <ul className="mt-4 flex flex-wrap gap-2" aria-label="Badges earned">
-        {badges
-          .filter((badge) => badge.earned)
-          .map((badge) => (
-            <li key={badge.id}>
-              <Pill tone="accent">{badge.name}</Pill>
-            </li>
-          ))}
-      </ul>
+      <div className="mt-4">
+        <EarnedMedals badges={badges.filter((badge) => badge.earned)} />
+      </div>
     </Card>
   );
 }

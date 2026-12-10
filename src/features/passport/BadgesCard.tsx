@@ -1,5 +1,6 @@
 import type { Passport } from '../../api/schemas/passport';
 import { Card, Pill } from '../../components/ui';
+import { Medal } from './Medal';
 
 export function BadgesCard({ badges }: Pick<Passport, 'badges'>) {
   return (
@@ -11,24 +12,20 @@ export function BadgesCard({ badges }: Pick<Passport, 'badges'>) {
         </Pill>
       }
     >
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(170px,100%),1fr))] gap-3 pr-1 pb-1">
         {badges.map((badge) => (
-          <li key={badge.id} className="flex flex-col items-start gap-2 rounded-lg border border-line bg-canvas p-3">
-            <span
-              aria-hidden="true"
-              className={`grid size-10 place-items-center rounded-full border-2 text-lg ${
-                badge.earned
-                  ? 'border-ink bg-medal text-ink shadow-[2px_2px_0_var(--color-ink)]'
-                  : 'border-line bg-white text-muted'
-              }`}
-            >
-              {badge.icon}
-            </span>
+          <li
+            key={badge.id}
+            className="flex flex-col items-start border-2 border-ink bg-canvas p-3 shadow-[3px_3px_0_var(--color-ink)]"
+          >
+            <div className="medal-display mb-2.5 self-stretch" data-earned={badge.earned}>
+              <Medal badgeId={badge.id} />
+            </div>
             <h3 className="font-semibold">{badge.name}</h3>
-            <p className="text-sm text-muted">{badge.how}</p>
+            <p className="mt-1 mb-2.5 text-sm">{badge.how}</p>
             <span className="mt-auto">
-              <Pill tone={badge.earned ? 'success' : 'neutral'}>
-                {badge.earned ? 'Earned' : `${badge.progress.count} of ${badge.progress.goal}`}
+              <Pill tone={badge.earned ? 'success' : 'pending'}>
+                {badge.earned ? 'Earned' : `Locked · ${badge.progress.count}/${badge.progress.goal}`}
               </Pill>
             </span>
           </li>

@@ -35,8 +35,6 @@
   --color-indigo: #2526a6;
   --color-indigo-soft: #e9e8ff;
   --color-navy: #101326;
-  /* The prototype's yellow behind an earned badge's medal. */
-  --color-medal: #fefc22;
 
   --radius-card: 13px;
 }
@@ -220,4 +218,140 @@
     linear-gradient(90deg, transparent 29%, #55665fa8 30% 34%, transparent 35% 65%, #55665fa8 66% 70%, transparent 71%),
     linear-gradient(0deg, transparent 30%, #55665fa8 31% 35%, transparent 36% 64%, #55665fa8 65% 69%, transparent 70%),
     linear-gradient(135deg, #eefaf6, #9dbdb3 60%, #d6ece5);
+}
+
+/* Pixel-art medals for badges, after the prototype. Stepped corners and layered coins are kept in plain CSS. */
+.medal {
+  --size: 6.4rem;
+  --corner-cut: polygon(
+    25% 0,
+    75% 0,
+    75% 9%,
+    91% 9%,
+    91% 25%,
+    100% 25%,
+    100% 75%,
+    91% 75%,
+    91% 91%,
+    75% 91%,
+    75% 100%,
+    25% 100%,
+    25% 91%,
+    9% 91%,
+    9% 75%,
+    0 75%,
+    0 25%,
+    9% 25%,
+    9% 9%,
+    25% 9%
+  );
+  --ribbon: #f05239;
+  --metal: #f48a45;
+  --rim: #ffdda4;
+  --centre: #c35a21;
+  --mark: #fff4d1;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: end center;
+  flex: none;
+  width: var(--size);
+  height: calc(var(--size) * 1.18);
+}
+
+.medal[data-size='small'] {
+  --size: 1.85rem;
+}
+
+.medal::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 25% 48%;
+  clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+  background: linear-gradient(90deg, var(--ribbon) 0 40%, var(--rim) 40% 60%, var(--ribbon) 60%);
+}
+
+.medal[data-badge='reliable-volunteer'] {
+  --ribbon: #2767df;
+  --metal: #21d4cf;
+  --rim: #b8fff0;
+  --centre: #12686f;
+  --mark: #e4fff6;
+}
+.medal[data-badge='newcomer-mentor'] {
+  --ribbon: #a05aff;
+  --metal: #ab7bff;
+  --rim: #f3d9ff;
+  --centre: #6943b0;
+  --mark: #fff3ff;
+}
+.medal[data-badge='event-hero'] {
+  --ribbon: #ff4074;
+  --metal: #ffbf38;
+  --rim: #fff4a0;
+  --centre: #9c4517;
+  --mark: #fff5b1;
+}
+.medal[data-badge='briefing-ace'] {
+  --ribbon: #1f9d55;
+  --metal: #5be08f;
+  --rim: #d8ffe3;
+  --centre: #17603a;
+  --mark: #efffee;
+}
+
+.medal__coin {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  clip-path: var(--corner-cut);
+  background: var(--rim);
+}
+
+.medal__coin::before,
+.medal__coin::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--corner-cut);
+}
+.medal__coin::before {
+  inset: 6%;
+  background: var(--metal);
+}
+.medal__coin::after {
+  inset: 15%;
+  background: var(--centre);
+}
+
+.medal__emblem {
+  display: grid;
+  width: 47%;
+  aspect-ratio: 1;
+}
+.medal__pixel {
+  background: var(--mark);
+}
+
+/* The dotted panel a large medal is shown on. A badge not yet earned is greyed out. */
+.medal-display {
+  --frame: #262258;
+  display: grid;
+  place-items: center;
+  min-height: 8.75rem;
+  border: 2px solid var(--color-ink);
+  background:
+    radial-gradient(#7470ad 1px, transparent 1px) 0 0 / 9px 9px,
+    var(--frame);
+}
+.medal-display[data-earned='false'] {
+  --frame: #3c4057;
+}
+.medal-display[data-earned='false'] .medal {
+  filter: grayscale(1);
+  opacity: 0.8;
 }
