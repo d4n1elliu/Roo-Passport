@@ -36,6 +36,8 @@ export const PassportSchema = z.object({
   /** Which colours the volunteer's pixel character wears, such as "coral" or "teal". */
   avatar: z.string(),
   memberNo: z.string(),
+  /** The volunteer's own code, which an organiser scans to add them to an event's applicants. */
+  passportCode: z.string(),
   points: z.number(),
   hours: z.number(),
   /** null below the first tier. */

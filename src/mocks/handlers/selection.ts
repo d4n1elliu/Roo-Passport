@@ -1,11 +1,13 @@
 import { http, HttpResponse } from 'msw/http';
 import { CheckInInputSchema } from '../../api/schemas/checkIn';
+import { IntakeInputSchema } from '../../api/schemas/intake';
 import { OfferInputSchema } from '../../api/schemas/selection';
 import { WeightsSchema } from '../../api/schemas/weights';
 import {
   SCORE_AGAINST_PARAM,
   checkInsPath,
   eventMetricsPath,
+  intakePath,
   leaderboardPath,
   offersPath,
   rosterPath,
@@ -14,11 +16,11 @@ import {
 } from '../../api/selection';
 import { API_BASE_URL } from '../../config';
 import { conflict, forbidden, invalid, isOrganiser, notFound } from '../auth';
-import { isPerson } from '../fixtures/people';
-import { nameOf } from '../profile';
-import { toEventMetrics, toLeaderboard, toRoster } from '../mappers';
-import { candidates, choseTask, hasOpenSeat, invitable, offer } from '../selection';
-import { loadState, saveState, type MockShift, type MockState, type MockTask } from '../state';
+import { isPerson, type PersonId } from '../fixtures/people';
+import { nameOf, personWithPassportCode } from '../profile';
+import { toEventMetrics, toIntakePreview, toLeaderboard, toRoster } from '../mappers';
+import { candidates, choseTask, hasOpenSeat, ineligibleReason, invitable, offer, shiftOf } from '../selection';
+import { loadState, saveState, type MockPosting, type MockShift, type MockState, type MockTask } from '../state';
 
 const POSTING = ':postingId';
 const TOP_REASON = 'Top of the leaderboard for this task';
@@ -31,6 +33,16 @@ const toOffer = (state: MockState, task: MockTask, made: MockShift) => ({
   volunteerName: nameOf(state, made.person),
   score: made.score,
 });
+
+/** Why a scanned volunteer cannot be added to this posting's applicants, or null when they can. */
+function intakeBlock(state: MockState, posting: MockPosting, person: PersonId): string | null {
+  const name = nameOf(state, person);
+  if (posting.released.includes(person)) return `${name} released their spot at this event.`;
+  if (posting.applications[person] || shiftOf(posting, person)) {
+    return `${name} is already on this event's applicant list.`;
+  }
+  return null;
+}
 
 /** The organiser's posting from the address, with the state it belongs to, or null if there is no such posting. */
 function findPosting(postingId: unknown) {
@@ -129,6 +141,43 @@ export const selectionHandlers = [
     posting.shifts.push(made);
     saveState(state);
     return HttpResponse.json(toOffer(state, task, made), { status: 201 });
+  }),
+
+  http.get(`${API_BASE_URL}${intakePath(POSTING)}/:passportCode`, ({ request, params }) => {
+    if (!isOrganiser(request)) return forbidden();
+    const found = findPosting(params.postingId);
+    if (!found) return notFound('posting');
+    const person = personWithPassportCode(String(params.passportCode));
+    if (!person) return notFound('volunteer profile for that Passport code');
+    const blocked = intakeBlock(found.state, found.posting, person);
+    return blocked ? conflict(blocked) : HttpResponse.json(toIntakePreview(found.state, found.posting, person));
+  }),
+
+  http.post(`${API_BASE_URL}${intakePath(POSTING)}`, async ({ request, params }) => {
+    if (!isOrganiser(request)) return forbidden();
+    const found = findPosting(params.postingId);
+    if (!found) return notFound('posting');
+    const { state, posting } = found;
+    const input = IntakeInputSchema.safeParse(await request.json());
+    if (!input.success) return invalid('Choose at least one task and one time.');
+    const person = personWithPassportCode(input.data.passportCode);
+    if (!person) return notFound('volunteer profile for that Passport code');
+    const blocked = intakeBlock(state, posting, person);
+    if (blocked) return conflict(blocked);
+
+    // Stored in the posting's own order, whatever order the boxes were ticked in.
+    const tasks = posting.tasks.filter((task) => input.data.taskIds.includes(task.id));
+    const slotIds = posting.slots.map((slot) => slot.id).filter((id) => input.data.slotIds.includes(id));
+    const [first, ...others] = tasks;
+    if (!first || tasks.length !== input.data.taskIds.length || slotIds.length !== input.data.slotIds.length) {
+      return notFound('task or time');
+    }
+    const reason = tasks.map((task) => ineligibleReason(state, posting, person, task)).find((r) => r !== null);
+    if (reason) return conflict(`${reason}.`);
+
+    posting.applications[person] = { taskId: first.id, alsoTaskIds: others.map((task) => task.id), slotIds };
+    saveState(state);
+    return HttpResponse.json({ volunteerName: nameOf(state, person) }, { status: 201 });
   }),
 
   http.post(`${API_BASE_URL}${checkInsPath(POSTING)}`, async ({ request, params }) => {

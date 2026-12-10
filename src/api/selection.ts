@@ -1,6 +1,7 @@
 import { get, post, put } from './client';
 import { postingPath } from './postings';
 import { CheckInResultSchema, type CheckInInput } from './schemas/checkIn';
+import { IntakePreviewSchema, IntakeResultSchema, type IntakeInput } from './schemas/intake';
 import { EventMetricsSchema } from './schemas/eventMetrics';
 import {
   LeaderboardSchema,
@@ -39,6 +40,14 @@ export const createOffer = (postingId: string, input: OfferInput) => post(offers
 
 export const sendSuggestedOffers = (postingId: string) =>
   post(suggestedOffersPath(postingId), undefined, SuggestedOffersSchema);
+
+export const intakePath = (postingId: string): string => `${postingPath(postingId)}/intake`;
+
+export const lookUpPassport = (postingId: string, passportCode: string) =>
+  get(`${intakePath(postingId)}/${encodeURIComponent(passportCode.trim().toUpperCase())}`, IntakePreviewSchema);
+
+export const addScannedApplicant = (postingId: string, input: IntakeInput) =>
+  post(intakePath(postingId), input, IntakeResultSchema);
 
 export const checkInByPass = (postingId: string, input: CheckInInput) =>
   post(checkInsPath(postingId), input, CheckInResultSchema);
