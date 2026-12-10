@@ -2,8 +2,6 @@ import { useState, type SubmitEvent } from 'react';
 import { Button, Card, Columns, Option, PageHeader, Pill, Toolbar, selectClass } from '../components/ui';
 import {
   CRITERIA,
-  CRITERION_IDS,
-  DEFAULT_WEIGHTS,
   EVENTS,
   PEOPLE,
   ROLE_IDS,
@@ -25,6 +23,7 @@ import {
   type LeaderboardFilter,
   type LeaderboardRow,
 } from '../lib/logic';
+import { CRITERION_IDS, DEFAULT_WEIGHTS } from '../rules/scoring';
 import { useStore } from '../lib/store';
 
 const TOP_REASON = 'Top of the leaderboard for this task';

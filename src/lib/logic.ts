@@ -2,8 +2,6 @@
 
 import {
   BADGES,
-  CRITERION_IDS,
-  DEFAULT_WEIGHTS,
   EVENT_IDS,
   PEOPLE,
   PERSON_IDS,
@@ -19,13 +17,24 @@ import {
   isSlot,
   pointsFor,
   type BadgeId,
-  type CriterionId,
   type EventId,
   type PersonId,
   type RoleId,
   type SlotId,
   type TaskRequest,
 } from './data';
+import { ineligibleReason as gateReason } from '../rules/eligibility';
+import { metrics as summarise, type Metrics } from '../rules/metrics';
+import { compareRank } from '../rules/ranking';
+import {
+  CRITERION_IDS,
+  DEFAULT_WEIGHTS,
+  criterionScores,
+  matchTotal,
+  type CriterionScores,
+  type Preference,
+  type Weights,
+} from '../rules/scoring';
 
 // ---------- State ----------
 
@@ -73,7 +82,7 @@ export interface AppState {
   rosters: Record<EventId, Roster>;
   records: PassportRecord[];
   games: GameResult[];
-  weights: Record<CriterionId, number>;
+  weights: Weights;
 }
 
 export function initialState(): AppState {
@@ -133,20 +142,6 @@ export const percent = (ratio: number | null): string => (ratio === null ? '–'
 
 // ---------- Metrics ----------
 
-export interface Metrics {
-  events: number;
-  hours: number;
-  committed: number;
-  attended: number;
-  onTime: number;
-  released: number;
-  noShows: number;
-  /** null when there is no history to divide by. */
-  showUp: number | null;
-  punctuality: number | null;
-  gameAvg: number | null;
-}
-
 /** Seeded track plus what has happened in this demo: verified shifts and released spots. */
 export function metrics(state: AppState, person: PersonId): Metrics {
   const { track } = PEOPLE[person];
@@ -160,27 +155,24 @@ export function metrics(state: AppState, person: PersonId): Metrics {
   const released = track.released + liveReleases;
   const committed = track.committed + live.length + liveReleases;
 
-  return {
-    events: attended,
-    hours: mine.reduce((sum, r) => sum + r.hours, 0),
+  return summarise({
     committed,
     attended,
     onTime,
     released,
-    noShows: Math.max(0, committed - attended - released),
-    showUp: committed ? attended / committed : null,
-    punctuality: attended ? onTime / attended : null,
-    gameAvg: games.length ? games.reduce((sum, g) => sum + g.score, 0) / games.length : null,
-  };
+    hours: mine.reduce((sum, r) => sum + r.hours, 0),
+    briefingScores: games.map((g) => g.score),
+  });
 }
 
 // ---------- Eligibility (a gate, not a score) ----------
 
 /** Returns the reason a person cannot take a role, or null if they can. */
 export function ineligibleReason(state: AppState, person: PersonId, role: RoleId): string | null {
-  if (role === 'lead' && !PEOPLE[person].leadExperience) return 'Needs lead experience';
-  if (role === 'buddy' && metrics(state, person).events > 0) return 'Newcomer place';
-  return null;
+  return gateReason(ROLES[role].gate, {
+    leadExperience: PEOPLE[person].leadExperience,
+    events: metrics(state, person).events,
+  });
 }
 
 export function assignmentOf(
@@ -197,57 +189,40 @@ export function assignmentOf(
 
 // ---------- Scoring ----------
 
-const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
-
-/** Each criterion scored 0–1 for one applicant and one task. */
-function criterionScores(state: AppState, event: EventId, person: PersonId, role: RoleId): Record<CriterionId, number> {
-  const m = metrics(state, person);
-  const request = state.rosters[event].requests[person];
-  const who = PEOPLE[person];
-
-  const reliability =
-    m.committed === 0
-      ? 0.6
-      : 0.65 * (m.showUp ?? 0) + 0.25 * (m.punctuality ?? 0) + 0.1 * (1 - m.released / m.committed);
-
-  const chose = request?.role === role ? 0.6 : request && ROLES[request.role].group === ROLES[role].group ? 0.3 : 0;
-  const fit = chose + (who.skills.includes(ROLES[role].skill) ? 0.4 : 0);
-
-  const slots = request?.slots ?? [];
-  const availability = (slots.length / SLOT_IDS.length) * (slots.includes('main') ? 1 : 0.5);
-
-  return {
-    reliability: clamp01(reliability),
-    experience: clamp01(m.events / 5),
-    fit: clamp01(fit),
-    availability: clamp01(availability),
-    briefing: m.gameAvg === null ? 0.5 : clamp01(m.gameAvg / 3),
-    fairness: clamp01(who.daysWaiting / 30),
-  };
+function preference(chosen: RoleId | undefined, role: RoleId): Preference {
+  if (chosen === role) return 'this-task';
+  return chosen && ROLES[chosen].group === ROLES[role].group ? 'same-group' : 'other';
 }
 
 interface Match {
   /** 0–100, rounded. */
   total: number;
-  scores: Record<CriterionId, number>;
+  scores: CriterionScores;
 }
 
 function matchScore(state: AppState, event: EventId, person: PersonId, role: RoleId): Match {
-  const scores = criterionScores(state, event, person, role);
-  let weighted = 0;
-  let weights = 0;
-  for (const c of CRITERION_IDS) {
-    weighted += scores[c] * state.weights[c];
-    weights += state.weights[c];
-  }
-  return { scores, total: weights > 0 ? Math.round((weighted / weights) * 100) : 0 };
+  const request = state.rosters[event].requests[person];
+  const slots = request?.slots ?? [];
+  const scores = criterionScores({
+    metrics: metrics(state, person),
+    preference: preference(request?.role, role),
+    hasSkill: PEOPLE[person].skills.includes(ROLES[role].skill),
+    windowsCovered: slots.length,
+    windowsTotal: SLOT_IDS.length,
+    coversMainWindow: slots.includes('main'),
+    daysWaiting: PEOPLE[person].daysWaiting,
+  });
+  return { scores, total: matchTotal(scores, state.weights) };
 }
 
-/** Higher score first; ties break by days waiting, then by name. */
+const rankKey = ({ person, total }: { person: PersonId; total: number }) => ({
+  total,
+  daysWaiting: PEOPLE[person].daysWaiting,
+  name: PEOPLE[person].name,
+});
+
 const byRank = (a: { person: PersonId; total: number }, b: { person: PersonId; total: number }): number =>
-  b.total - a.total ||
-  PEOPLE[b.person].daysWaiting - PEOPLE[a.person].daysWaiting ||
-  PEOPLE[a.person].name.localeCompare(PEOPLE[b.person].name);
+  compareRank(rankKey(a), rankKey(b));
 
 // ---------- Leaderboard ----------
 
@@ -263,7 +238,7 @@ export interface LeaderboardRow {
   chosen: RoleId;
   slots: SlotId[];
   total: number;
-  scores: Record<CriterionId, number>;
+  scores: CriterionScores;
   metrics: Metrics;
   action: RowAction;
 }
