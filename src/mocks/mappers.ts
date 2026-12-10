@@ -1,5 +1,6 @@
 import type { Briefing, RelayRound } from '../api/schemas/briefing';
 import type { EventMetrics } from '../api/schemas/eventMetrics';
+import type { IntakePreview } from '../api/schemas/intake';
 import type { VolunteerMetrics } from '../api/schemas/metrics';
 import type { Mission, MissionStampResult } from '../api/schemas/mission';
 import type { Participation, Shift } from '../api/schemas/participation';
@@ -26,7 +27,7 @@ import {
   seatsFilled,
   shiftOf,
 } from './selection';
-import { avatarOf, nameOf } from './profile';
+import { avatarOf, nameOf, passportCodeOf } from './profile';
 import type { MockPosting, MockShift, MockState, MockTask } from './state';
 
 const MINUTES_PER_HOUR = 60;
@@ -416,6 +417,21 @@ export function toMissionStampResult(state: MockState, person: PersonId): Missio
   return { points, tier: tierFor(points)?.name ?? null };
 }
 
+export function toIntakePreview(state: MockState, posting: MockPosting, person: PersonId): IntakePreview {
+  return {
+    passportCode: passportCodeOf(person),
+    name: nameOf(state, person),
+    returning: recordsOf(state, person).length > 0,
+    reliability: reliabilityTier(metricsFor(state, person)),
+    tasks: posting.tasks.map((task) => ({
+      id: task.id,
+      title: task.title,
+      ineligibleReason: ineligibleReason(state, posting, person, task),
+    })),
+    slots: posting.slots.map(({ id, label, isMain }) => ({ id, label, isMain })),
+  };
+}
+
 export function toPracticeSummary(state: MockState, person: PersonId) {
   const runs = state.practiceRuns.filter((run) => run.person === person);
   const latest = runs.at(-1);
@@ -437,6 +453,7 @@ export function toPassport(state: MockState, person: PersonId): Passport {
     name: nameOf(state, person),
     avatar: avatarOf(state, person),
     memberNo: PEOPLE[person].memberNo,
+    passportCode: passportCodeOf(person),
     points,
     hours: records.reduce((sum, r) => sum + r.hours, 0),
     tier: tierFor(points)?.name ?? null,

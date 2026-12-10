@@ -16,7 +16,7 @@ import {
   toSnapshot,
   usePassport,
 } from '../features/passport';
-import { EventPass } from '../features/eventPass';
+import { EventPass, PassportQr } from '../features/eventPass';
 import { useParticipation, usePosting, useSelectedPostingId } from '../features/postings';
 import { Loadable } from '../shared/Loadable';
 
@@ -80,6 +80,8 @@ function PassportDetails({ passport }: { passport: PassportData }) {
       </Columns>
 
       <MyEventPass volunteerName={passport.name} />
+
+      <PassportQr name={passport.name} code={passport.passportCode} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Metric label="Tier" value={passport.tier ?? '–'} />

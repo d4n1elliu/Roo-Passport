@@ -258,6 +258,14 @@ describe('Passport', () => {
     expect(await screen.findByRole('heading', { name: 'Lex Chen' })).toBeInTheDocument();
   });
 
+  it('shows the personal Passport code an organiser can scan', async () => {
+    signInAs('maya');
+    renderAt('/volunteer/passport');
+
+    expect(await screen.findByRole('heading', { name: 'Personal Passport QR' })).toBeInTheDocument();
+    expect(screen.getByText('VP-ID-0428')).toBeInTheDocument();
+  });
+
   it('invites a volunteer with no practice runs to try the briefing game', async () => {
     signInAs('maya');
     renderAt('/volunteer/passport');

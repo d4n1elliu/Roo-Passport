@@ -213,6 +213,43 @@ describe('leaderboard', () => {
 });
 
 describe('pass scanner', () => {
+  it('adds a volunteer to the applicants from their personal Passport code', async () => {
+    renderAt('/organiser');
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Pass code' }), 'vp-id-0428');
+    await userEvent.click(screen.getByRole('button', { name: 'Verify pass and check in' }));
+
+    expect(await screen.findByRole('heading', { name: 'Maya Patel' })).toBeInTheDocument();
+    expect(screen.getByText('Newcomer · Reliability: New')).toBeInTheDocument();
+    const tasks = within(screen.getByRole('group', { name: /Tasks they would take/ }));
+    expect(tasks.getByRole('checkbox', { name: /Check-in lead/ })).toBeDisabled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm and add applicant' }));
+    expect(await screen.findByText('Choose at least one task.')).toBeInTheDocument();
+
+    await userEvent.click(tasks.getByRole('checkbox', { name: /Check-in buddy/ }));
+    await userEvent.click(tasks.getByRole('checkbox', { name: /Event floor support/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm and add applicant' }));
+
+    expect(await screen.findByText('Maya Patel was added to the applicant list.')).toBeInTheDocument();
+    expect(await screen.findByText('6 applicants in the pool')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Confirm and add applicant' })).not.toBeInTheDocument();
+    expect(await screen.findByText(/^Chose Check-in buddy, Event floor support ·/)).toBeInTheDocument();
+  });
+
+  it('refuses a Passport code nobody has, and one whose volunteer has already applied', async () => {
+    renderAt('/organiser');
+    const code = await screen.findByRole('textbox', { name: 'Pass code' });
+
+    await userEvent.type(code, 'VP-ID-9999');
+    await userEvent.click(screen.getByRole('button', { name: 'Verify pass and check in' }));
+    expect(await screen.findByText(/volunteer profile for that Passport code does not exist/)).toBeInTheDocument();
+
+    await userEvent.clear(code);
+    await userEvent.type(code, 'VP-ID-0107');
+    await userEvent.click(screen.getByRole('button', { name: 'Verify pass and check in' }));
+    expect(await screen.findByText("Alex Chen is already on this event's applicant list.")).toBeInTheDocument();
+  });
+
   const passCodeOf = (person: string): string => {
     const shift = loadState()
       .postings.flatMap((posting) => posting.shifts)

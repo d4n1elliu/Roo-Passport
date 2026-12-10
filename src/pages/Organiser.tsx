@@ -24,7 +24,7 @@ export function Organiser() {
               <CoverageCard roster={loaded} />
               <CriteriaCard postingId={postingId} />
             </Columns>
-            <CheckInScanner postingId={postingId} />
+            <CheckInScanner postingId={postingId} eventName={loaded.eventName} />
             <Leaderboard postingId={postingId} tasks={loaded.tasks} />
             <EventMetricsCard postingId={postingId} />
           </div>

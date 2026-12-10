@@ -255,6 +255,28 @@ Sets or clears the running-late flag.
 
 **Response `200`**: `Shift`. **Response `409`** unless the shift is confirmed.
 
+### `GET /postings/{postingId}/intake/{passportCode}`
+
+Organisers only. Looks up the volunteer behind a personal Passport code (`VP-ID-…`, the Passport's `passportCode`), so
+the organiser can review them before adding them to this posting's applicants.
+
+**Response `200`**: `{ passportCode, name, returning, reliability, tasks, slots }`. `tasks` is
+`{ id, title, ineligibleReason }[]` for this volunteer and `slots` is `{ id, label, isMain }[]`.
+
+**Response `404`** when no volunteer has that code. **Response `409`** when the volunteer has already applied, holds a
+shift, or released their spot at this posting.
+
+### `POST /postings/{postingId}/intake`
+
+Organisers only. Adds the scanned volunteer to the posting's applicants.
+
+**Request**: `{ "passportCode": string, "taskIds": string[], "slotIds": string[] }`, at least one of each. The first
+task in the posting's own order becomes the application's `taskId` and the rest its `alsoTaskIds`.
+
+**Response `201`**: `{ "volunteerName": string }`
+
+**Response `404`** and **`409`** as for the lookup, and `409` when the volunteer is not eligible for a chosen task.
+
 ### `POST /postings/{postingId}/check-ins`
 
 Organisers only. Checks in the volunteer whose event pass carries the code, however it was read: by camera, from an
@@ -530,6 +552,7 @@ The signed-in volunteer's portable record. Volunteers only.
 | -------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`         | string                 |                                                                                                                                                                                        |
 | `avatar`       | string                 | Which colours the volunteer's pixel character wears: `coral`, `teal`, `yellow`, `blue`, `orange` or `pink`. The client draws an unknown value in teal.                                 |
+| `passportCode` | string                 | The volunteer's own code, starting `VP-ID-`. An organiser scans it to add them to an event's applicants                                                                                |
 | `memberNo`     | string                 |                                                                                                                                                                                        |
 | `points`       | number                 |                                                                                                                                                                                        |
 | `hours`        | number                 |                                                                                                                                                                                        |
