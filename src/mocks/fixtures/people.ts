@@ -1,8 +1,6 @@
-import { guard } from './guard';
-
 export const PERSON_IDS = ['maya', 'alex', 'sam', 'ellie', 'jordan', 'aria'] as const;
 export type PersonId = (typeof PERSON_IDS)[number];
-export const isPerson = guard(PERSON_IDS);
+export const isPerson = (value: unknown): value is PersonId => PERSON_IDS.some((id) => id === value);
 
 interface Track {
   committed: number;

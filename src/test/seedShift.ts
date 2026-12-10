@@ -1,0 +1,19 @@
+import type { ShiftStatus } from '../api/schemas/participation';
+import type { PersonId } from '../mocks/fixtures/people';
+import type { SeedTaskId } from '../mocks/fixtures/postings';
+import { offer } from '../mocks/selection';
+import { loadState, saveState } from '../mocks/state';
+
+export const SEED_POSTING_ID = 'ai-night';
+
+/** Saves a roster in which this volunteer holds a shift at Community AI Night, applying for it first if needed. */
+export function seedShift(person: PersonId, taskId: SeedTaskId, status: ShiftStatus = 'offered'): void {
+  const state = loadState();
+  const posting = state.postings.find((p) => p.id === SEED_POSTING_ID);
+  const task = posting?.tasks.find((t) => t.id === taskId);
+  if (!posting || !task) throw new Error('The seed posting is missing.');
+
+  posting.applications[person] ??= { taskId, slotIds: ['main'] };
+  posting.shifts.push({ ...offer(state, posting, task, person, 'Top-ranked applicant'), status });
+  saveState(state);
+}

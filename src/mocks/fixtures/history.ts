@@ -1,12 +1,12 @@
 import type { PersonId } from './people';
-import type { RoleId } from './postings';
+import type { SeedTaskId } from './postings';
 
 interface SeedRecord {
   person: PersonId;
   eventName: string;
   /** ISO date. */
   date: string;
-  role: RoleId;
+  task: SeedTaskId;
   hours: number;
   onTime: boolean;
   mentored: boolean;
@@ -24,12 +24,12 @@ const PAST = {
 const past = (
   person: PersonId,
   event: keyof typeof PAST,
-  role: RoleId,
+  task: SeedTaskId,
   flags: { onTime?: boolean; mentored?: boolean; feedback?: boolean } = {},
 ): SeedRecord => ({
   person,
   ...PAST[event],
-  role,
+  task,
   onTime: flags.onTime ?? true,
   mentored: flags.mentored ?? false,
   feedback: flags.feedback ?? false,
@@ -53,11 +53,11 @@ export const SEED_RECORDS: SeedRecord[] = [
 ];
 
 /** First-try briefing scores (out of 3) from past events. */
-export const SEED_GAMES: { person: PersonId; eventName: string; role: RoleId; score: number }[] = [
-  { person: 'alex', eventName: PAST.clinic.eventName, role: 'lead', score: 3 },
-  { person: 'alex', eventName: PAST.demo.eventName, role: 'lead', score: 3 },
-  { person: 'ellie', eventName: PAST.demo.eventName, role: 'floor', score: 2 },
-  { person: 'jordan', eventName: PAST.study.eventName, role: 'floor', score: 1 },
-  { person: 'aria', eventName: PAST.demo.eventName, role: 'floor', score: 3 },
-  { person: 'aria', eventName: PAST.study.eventName, role: 'floor', score: 2 },
+export const SEED_GAMES: { person: PersonId; eventName: string; task: SeedTaskId; score: number }[] = [
+  { person: 'alex', eventName: PAST.clinic.eventName, task: 'lead', score: 3 },
+  { person: 'alex', eventName: PAST.demo.eventName, task: 'lead', score: 3 },
+  { person: 'ellie', eventName: PAST.demo.eventName, task: 'floor', score: 2 },
+  { person: 'jordan', eventName: PAST.study.eventName, task: 'floor', score: 1 },
+  { person: 'aria', eventName: PAST.demo.eventName, task: 'floor', score: 3 },
+  { person: 'aria', eventName: PAST.study.eventName, task: 'floor', score: 2 },
 ];

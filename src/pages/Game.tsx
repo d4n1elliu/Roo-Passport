@@ -15,15 +15,15 @@ export function Game() {
     <>
       <PageHeader
         title="Briefing game"
-        lead="Three quick scenarios for your role. Get one wrong and you get coaching and another go. Finishing confirms your shift."
+        lead="Quick scenarios for your task. Get one wrong and you get coaching and another go. Finishing confirms your shift."
       />
       <div className="grid gap-4">
         <Loadable query={participation} loading="Loading your shift…" failure="Could not load your shift.">
           {({ shift }) =>
             shift?.status === 'offered' ? (
               <BriefingGame postingId={postingId} shiftId={shift.id} />
-            ) : shift && shift.briefingScore !== null ? (
-              <BriefingComplete postingId={postingId} roleId={shift.roleId} score={shift.briefingScore} />
+            ) : shift ? (
+              <BriefingComplete postingId={postingId} taskId={shift.taskId} score={shift.briefingScore} />
             ) : (
               <Card title="No briefing waiting">
                 <p className="text-muted">
@@ -48,15 +48,21 @@ export function Game() {
   );
 }
 
-function BriefingComplete({ postingId, roleId, score }: { postingId: string; roleId: string; score: number }) {
+function BriefingComplete({ postingId, taskId, score }: { postingId: string; taskId: string; score: number | null }) {
   const { data: posting } = usePosting(postingId);
-  const role = posting?.roles.find((r) => r.id === roleId);
+  const task = posting?.tasks.find((r) => r.id === taskId);
 
   return (
     <Card title="Briefing complete" aside={<Pill tone="success">Shift confirmed</Pill>}>
       <p>
-        You got <strong>{score}</strong> {score === 1 ? 'scenario' : 'scenarios'} right on the first try
-        {role && posting ? ` for ${role.title} at ${posting.eventName}` : ''}.
+        {score === null ? (
+          'You have read the briefing'
+        ) : (
+          <>
+            You got <strong>{score}</strong> {score === 1 ? 'scenario' : 'scenarios'} right on the first try
+          </>
+        )}
+        {task && posting ? ` for ${task.title} at ${posting.eventName}` : ''}.
       </p>
       <Toolbar className="mt-4">
         <ButtonLink variant="primary" to={PATHS.volunteer}>

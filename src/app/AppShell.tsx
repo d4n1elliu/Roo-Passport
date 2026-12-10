@@ -15,7 +15,10 @@ const NAV: Record<Role, { to: string; label: string; icon: string }[]> = {
     { to: PATHS.awards, label: 'Awards', icon: '☆' },
     { to: PATHS.passport, label: 'Passport', icon: '▤' },
   ],
-  organiser: [{ to: PATHS.organiser, label: 'Organiser', icon: '⊞' }],
+  organiser: [
+    { to: PATHS.organiser, label: 'Organiser', icon: '⊞' },
+    { to: PATHS.hiring, label: 'Hiring', icon: '＋' },
+  ],
 };
 
 const ROLE_LABEL: Record<Role, string> = { volunteer: 'Volunteer', organiser: 'Organiser' };

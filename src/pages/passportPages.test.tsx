@@ -1,19 +1,9 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import { offer } from '../mocks/selection';
-import { loadState, saveState } from '../mocks/state';
 import { renderAt } from '../test/renderAt';
+import { seedShift } from '../test/seedShift';
 import { signInAs } from '../test/signInAs';
-
-const EVENT = 'ai-night';
-
-function offerMayaTheBuddyShift(): void {
-  const state = loadState();
-  state.rosters[EVENT].requests.maya = { role: 'buddy', slots: ['main'], briefingAck: true };
-  state.rosters[EVENT].assignments.buddy = offer(state, EVENT, 'buddy', 'maya', 'Top-ranked applicant');
-  saveState(state);
-}
 
 afterEach(() => {
   localStorage.clear();
@@ -28,7 +18,7 @@ describe('Briefing game', () => {
   });
 
   it('coaches after a wrong answer, then confirms the shift when all three are done', async () => {
-    offerMayaTheBuddyShift();
+    seedShift('maya', 'buddy');
     signInAs('maya');
     renderAt('/volunteer/briefing');
 

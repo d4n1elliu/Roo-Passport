@@ -34,7 +34,7 @@ export function toSnapshot(passport: Passport, issued: string): Snapshot {
     shifts: passport.records.map((record) => ({
       event: record.eventName,
       date: formatEventDate(record.date),
-      role: record.roleTitle,
+      role: record.taskTitle,
       points: record.points,
     })),
   };

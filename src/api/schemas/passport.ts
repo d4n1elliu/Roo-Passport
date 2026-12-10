@@ -6,7 +6,7 @@ const PassportRecordSchema = z.object({
   eventName: z.string(),
   /** null when the event has not published a date. */
   date: z.iso.date().nullable(),
-  roleTitle: z.string(),
+  taskTitle: z.string(),
   hours: z.number(),
   points: z.number(),
   onTime: z.boolean(),
@@ -18,7 +18,7 @@ export type PassportRecord = z.infer<typeof PassportRecordSchema>;
 
 const BriefingRecordSchema = z.object({
   eventName: z.string(),
-  roleTitle: z.string(),
+  taskTitle: z.string(),
   score: z.number(),
   /** The best possible score. */
   outOf: z.number(),

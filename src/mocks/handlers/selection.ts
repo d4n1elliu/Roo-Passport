@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw/http';
-import { OfferInputSchema, WeightsSchema } from '../../api/schemas/selection';
+import { OfferInputSchema } from '../../api/schemas/selection';
+import { WeightsSchema } from '../../api/schemas/weights';
 import {
   SCORE_AGAINST_PARAM,
   leaderboardPath,
@@ -11,72 +12,78 @@ import {
 import { API_BASE_URL } from '../../config';
 import { conflict, forbidden, invalid, isOrganiser, notFound } from '../auth';
 import { PEOPLE, isPerson } from '../fixtures/people';
-import { ROLE_IDS, ROLES, isEvent, isRole } from '../fixtures/postings';
 import { toLeaderboard, toRoster } from '../mappers';
-import { candidates, offer } from '../selection';
-import { loadState, saveState, type Assignment } from '../state';
+import { candidates, hasOpenSeat, offer } from '../selection';
+import { loadState, saveState, type MockShift, type MockTask } from '../state';
 
 const POSTING = ':postingId';
 const TOP_REASON = 'Top of the leaderboard for this task';
 const PICKED_REASON = 'Chosen by the organiser from the leaderboard';
 
-const toOffer = (roleId: (typeof ROLE_IDS)[number], made: Assignment) => ({
-  roleTitle: ROLES[roleId].title,
+const toOffer = (task: MockTask, made: MockShift) => ({
+  taskTitle: task.title,
   volunteerName: PEOPLE[made.person].name,
   score: made.score,
 });
 
+/** The organiser's posting from the address, with the state it belongs to, or null if there is no such posting. */
+function findPosting(postingId: unknown) {
+  const state = loadState();
+  const posting = state.postings.find((p) => p.id === postingId);
+  return posting ? { state, posting } : null;
+}
+
 export const selectionHandlers = [
   http.get(`${API_BASE_URL}${rosterPath(POSTING)}`, ({ request, params }) => {
     if (!isOrganiser(request)) return forbidden();
-    const { postingId } = params;
-    return isEvent(postingId) ? HttpResponse.json(toRoster(loadState(), postingId)) : notFound('posting');
+    const found = findPosting(params.postingId);
+    return found ? HttpResponse.json(toRoster(found.state, found.posting)) : notFound('posting');
   }),
 
   http.get(`${API_BASE_URL}${weightsPath(POSTING)}`, ({ request, params }) => {
     if (!isOrganiser(request)) return forbidden();
-    const { postingId } = params;
-    return isEvent(postingId) ? HttpResponse.json(loadState().rosters[postingId].weights) : notFound('posting');
+    const found = findPosting(params.postingId);
+    return found ? HttpResponse.json(found.posting.weights) : notFound('posting');
   }),
 
   http.put(`${API_BASE_URL}${weightsPath(POSTING)}`, async ({ request, params }) => {
     if (!isOrganiser(request)) return forbidden();
-    const { postingId } = params;
-    if (!isEvent(postingId)) return notFound('posting');
+    const found = findPosting(params.postingId);
+    if (!found) return notFound('posting');
     const weights = WeightsSchema.safeParse(await request.json());
     if (!weights.success) return invalid('Each weight must be a whole number from 0 to 50.');
 
-    const state = loadState();
-    state.rosters[postingId].weights = weights.data;
-    saveState(state);
+    found.posting.weights = weights.data;
+    saveState(found.state);
     return HttpResponse.json(weights.data);
   }),
 
   http.get(`${API_BASE_URL}${leaderboardPath(POSTING)}`, ({ request, params }) => {
     if (!isOrganiser(request)) return forbidden();
-    const { postingId } = params;
-    if (!isEvent(postingId)) return notFound('posting');
-    const scoreAgainst = new URL(request.url).searchParams.get(SCORE_AGAINST_PARAM);
-    if (scoreAgainst !== null && !isRole(scoreAgainst)) return notFound('role');
-    return HttpResponse.json(toLeaderboard(loadState(), postingId, scoreAgainst));
+    const found = findPosting(params.postingId);
+    if (!found) return notFound('posting');
+    const taskId = new URL(request.url).searchParams.get(SCORE_AGAINST_PARAM);
+    const task = found.posting.tasks.find((t) => t.id === taskId);
+    if (taskId !== null && !task) return notFound('task');
+    return HttpResponse.json(toLeaderboard(found.state, found.posting, task ?? null));
   }),
 
   http.post(`${API_BASE_URL}${suggestedOffersPath(POSTING)}`, ({ request, params }) => {
     if (!isOrganiser(request)) return forbidden();
-    const { postingId } = params;
-    if (!isEvent(postingId)) return notFound('posting');
+    const found = findPosting(params.postingId);
+    if (!found) return notFound('posting');
+    const { state, posting } = found;
 
-    const state = loadState();
-    const roster = state.rosters[postingId];
     const offers = [];
-    for (const role of ROLE_IDS) {
-      if (roster.assignments[role]) continue;
-      // Re-ranked after each offer, so nobody is offered two shifts.
-      const top = candidates(state, postingId, role)[0];
-      if (!top) continue;
-      const made = offer(state, postingId, role, top.person, TOP_REASON);
-      roster.assignments[role] = made;
-      offers.push(toOffer(role, made));
+    for (const task of posting.tasks) {
+      while (hasOpenSeat(posting, task)) {
+        // Re-ranked after each offer, so nobody is offered two shifts.
+        const top = candidates(state, posting, task)[0];
+        if (!top) break;
+        const made = offer(state, posting, task, top.person, TOP_REASON);
+        posting.shifts.push(made);
+        offers.push(toOffer(task, made));
+      }
     }
     saveState(state);
     return HttpResponse.json({ offers });
@@ -84,23 +91,23 @@ export const selectionHandlers = [
 
   http.post(`${API_BASE_URL}${offersPath(POSTING)}`, async ({ request, params }) => {
     if (!isOrganiser(request)) return forbidden();
-    const { postingId } = params;
-    if (!isEvent(postingId)) return notFound('posting');
+    const found = findPosting(params.postingId);
+    if (!found) return notFound('posting');
+    const { state, posting } = found;
     const input = OfferInputSchema.safeParse(await request.json());
-    if (!input.success) return invalid('Say which role to offer and to whom.');
-    const { roleId, volunteerId } = input.data;
-    if (!isRole(roleId) || !isPerson(volunteerId)) return notFound('role or volunteer');
+    if (!input.success) return invalid('Say which task to offer and to whom.');
+    const { taskId, volunteerId } = input.data;
+    const task = posting.tasks.find((t) => t.id === taskId);
+    if (!task || !isPerson(volunteerId)) return notFound('task or volunteer');
 
-    const state = loadState();
-    const roster = state.rosters[postingId];
-    const ranked = candidates(state, postingId, roleId);
-    if (roster.assignments[roleId] || !ranked.some((candidate) => candidate.person === volunteerId)) {
-      return conflict(`${PEOPLE[volunteerId].name} can no longer be offered ${ROLES[roleId].title}.`);
+    const ranked = candidates(state, posting, task);
+    if (!hasOpenSeat(posting, task) || !ranked.some((candidate) => candidate.person === volunteerId)) {
+      return conflict(`${PEOPLE[volunteerId].name} can no longer be offered ${task.title}.`);
     }
     const why = ranked[0]?.person === volunteerId ? TOP_REASON : PICKED_REASON;
-    const made = offer(state, postingId, roleId, volunteerId, why);
-    roster.assignments[roleId] = made;
+    const made = offer(state, posting, task, volunteerId, why);
+    posting.shifts.push(made);
     saveState(state);
-    return HttpResponse.json(toOffer(roleId, made), { status: 201 });
+    return HttpResponse.json(toOffer(task, made), { status: 201 });
   }),
 ];

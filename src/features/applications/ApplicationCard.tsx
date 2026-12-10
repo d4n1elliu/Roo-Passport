@@ -1,33 +1,34 @@
 import type { Application } from '../../api/schemas/participation';
-import type { Posting, PostingRole } from '../../api/schemas/posting';
+import type { Posting, PostingTask } from '../../api/schemas/posting';
 import { Button, Card, Pill, Toolbar } from '../../components/ui';
 import { useAnnounce } from '../../shared/announcer';
+import { isFull } from '../postings';
 import { formatTime, formatTimeRange } from '../../shared/lib/formatDate';
 import { useWithdraw } from './useApplication';
 
 export function ApplicationCard({
   posting,
-  role,
+  task,
   application,
 }: {
   posting: Posting;
-  role: PostingRole;
+  task: PostingTask;
   application: Application;
 }) {
   const announce = useAnnounce();
   const withdraw = useWithdraw(posting.id, () => {
-    announce(`Application for ${role.title} withdrawn. Choose another task.`);
+    announce(`Application for ${task.title} withdrawn. Choose another task.`);
   });
   const slots = posting.slots.filter((slot) => application.slotIds.includes(slot.id));
 
   return (
     <Card
       title="Your application"
-      aside={<Pill tone="pending">{role.filled ? 'On the waitlist' : 'In the applicant pool'}</Pill>}
+      aside={<Pill tone="pending">{isFull(task) ? 'On the waitlist' : 'In the applicant pool'}</Pill>}
     >
-      <h3 className="font-semibold">{role.title}</h3>
+      <h3 className="font-semibold">{task.title}</h3>
       <p className="mt-1 text-sm text-muted">
-        Meet at {formatTime(posting.meetTime)}, {role.meetingPlace}. The organiser will send offers soon.
+        Meet at {formatTime(posting.meetTime)}, {task.meetingPlace}. The organiser will send offers soon.
       </p>
       <ul className="mt-3 flex flex-wrap gap-2" aria-label="Your availability">
         {slots.map((slot) => (

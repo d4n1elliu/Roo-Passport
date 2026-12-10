@@ -40,7 +40,7 @@ export function Volunteer() {
 function PostingSection({ postingId }: { postingId: string }) {
   const posting = usePosting(postingId);
   const participation = useParticipation(postingId);
-  const [selectedRoleId, setSelectedRoleId] = useState<string | null>(null);
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
 
   if (posting.isPending || participation.isPending) {
     return (
@@ -66,23 +66,23 @@ function PostingSection({ postingId }: { postingId: string }) {
   }
 
   const { application, shift, released } = participation.data;
-  const roleFor = (roleId: string | null | undefined) => posting.data.roles.find((role) => role.id === roleId);
-  const shiftRole = roleFor(shift?.roleId);
-  const appliedRole = roleFor(application?.roleId);
-  const selectedRole = roleFor(selectedRoleId);
+  const taskFor = (taskId: string | null | undefined) => posting.data.tasks.find((task) => task.id === taskId);
+  const shiftTask = taskFor(shift?.taskId);
+  const appliedTask = taskFor(application?.taskId);
+  const selectedTask = taskFor(selectedTaskId);
   const offeredSlots = posting.data.slots.filter((slot) => application?.slotIds.includes(slot.id));
 
   return (
     <>
       <PostingOverview posting={posting.data} />
 
-      {shift && shiftRole ? (
+      {shift && shiftTask ? (
         <ShiftCard
           postingId={postingId}
           shift={shift}
-          roleTitle={shiftRole.title}
+          taskTitle={shiftTask.title}
           facts={[
-            ['Meet', `${formatTime(posting.data.meetTime)}, ${shiftRole.meetingPlace}`],
+            ['Meet', `${formatTime(posting.data.meetTime)}, ${shiftTask.meetingPlace}`],
             ['Main shift', mainShiftHours(posting.data)],
             ...(offeredSlots.length > 0
               ? ([['You offered', offeredSlots.map((slot) => slot.label).join(', ')]] satisfies [string, string][])
@@ -109,21 +109,21 @@ function PostingSection({ postingId }: { postingId: string }) {
             on the waitlist. You can still pick a task at another event from the demo event picker.
           </p>
         </Card>
-      ) : application && appliedRole ? (
-        <ApplicationCard posting={posting.data} role={appliedRole} application={application} />
-      ) : selectedRole ? (
+      ) : application && appliedTask ? (
+        <ApplicationCard posting={posting.data} task={appliedTask} application={application} />
+      ) : selectedTask ? (
         <ApplyForm
           posting={posting.data}
-          role={selectedRole}
+          task={selectedTask}
           onDone={() => {
-            setSelectedRoleId(null);
+            setSelectedTaskId(null);
           }}
           onBack={() => {
-            setSelectedRoleId(null);
+            setSelectedTaskId(null);
           }}
         />
       ) : (
-        <TaskBoard posting={posting.data} onSelect={setSelectedRoleId} />
+        <TaskBoard posting={posting.data} onSelect={setSelectedTaskId} />
       )}
     </>
   );

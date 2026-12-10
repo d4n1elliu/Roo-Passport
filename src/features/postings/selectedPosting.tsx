@@ -76,13 +76,16 @@ function useSelectedPosting(): SelectedPosting {
 
 export const useSelectedPostingId = (): string => useSelectedPosting().postingId;
 
+/** Returns the function that switches the pages to another posting. */
+export const useSelectPosting = (): ((postingId: string) => void) => useSelectedPosting().select;
+
 export function PostingPicker() {
   const { postingId, postings, select } = useSelectedPosting();
   const announce = useAnnounce();
 
   return (
     <label className="grid min-w-0 gap-1">
-      <span className="text-xs font-medium text-muted">Demo event</span>
+      <span className="text-xs font-medium text-muted">Event</span>
       <select
         className={selectClass}
         value={postingId}

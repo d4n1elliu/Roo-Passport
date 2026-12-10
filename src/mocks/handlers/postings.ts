@@ -1,76 +1,86 @@
 import { http, HttpResponse } from 'msw/http';
 import { POSTINGS_PATH, applicationsPath, myApplicationPath, participationPath, postingPath } from '../../api/postings';
 import { ApplicationInputSchema, type Application } from '../../api/schemas/participation';
-import type { PostingSummary } from '../../api/schemas/posting';
+import { NewPostingSchema, type PostingSummary } from '../../api/schemas/posting';
 import { API_BASE_URL } from '../../config';
-import { accountFor, conflict, forbidden, invalid, notFound, unauthorized, volunteerFor } from '../auth';
-import { EVENT_IDS, EVENTS, SLOT_IDS, isEvent, isRole, isSlot } from '../fixtures/postings';
-import { toParticipation, toPosting } from '../mappers';
-import { assignmentOf, ineligibleReason } from '../selection';
-import { loadState, saveState } from '../state';
+import { accountFor, conflict, forbidden, invalid, isOrganiser, notFound, unauthorized, volunteerFor } from '../auth';
+import { toMockPosting, toParticipation, toPosting } from '../mappers';
+import { ineligibleReason, shiftOf } from '../selection';
+import { loadState, saveState, type MockPosting } from '../state';
 
 const POSTING = ':postingId';
+
+const toSummary = ({ id, eventName }: MockPosting): PostingSummary => ({ id, eventName });
 
 export const postingHandlers = [
   http.get(`${API_BASE_URL}${POSTINGS_PATH}`, ({ request }) => {
     if (!accountFor(request)) return unauthorized();
-    const summaries: PostingSummary[] = EVENT_IDS.map((id) => ({ id, eventName: EVENTS[id].name }));
-    return HttpResponse.json(summaries);
+    return HttpResponse.json(loadState().postings.map(toSummary));
+  }),
+
+  http.post(`${API_BASE_URL}${POSTINGS_PATH}`, async ({ request }) => {
+    if (!isOrganiser(request)) return forbidden();
+    const input = NewPostingSchema.safeParse(await request.json());
+    if (!input.success) return invalid('Check the event details, roles and tasks.');
+
+    const state = loadState();
+    const posting = toMockPosting(input.data);
+    state.postings.push(posting);
+    saveState(state);
+    return HttpResponse.json(toSummary(posting), { status: 201 });
   }),
 
   http.get(`${API_BASE_URL}${postingPath(POSTING)}`, ({ request, params }) => {
     const person = volunteerFor(request);
     if (!person) return forbidden();
-    const { postingId } = params;
-    if (!isEvent(postingId)) return notFound('posting');
-    return HttpResponse.json(toPosting(loadState(), postingId, person));
+    const state = loadState();
+    const posting = state.postings.find((p) => p.id === params.postingId);
+    return posting ? HttpResponse.json(toPosting(state, posting, person)) : notFound('posting');
   }),
 
   http.get(`${API_BASE_URL}${participationPath(POSTING)}`, ({ request, params }) => {
     const person = volunteerFor(request);
     if (!person) return forbidden();
-    const { postingId } = params;
-    if (!isEvent(postingId)) return notFound('posting');
-    return HttpResponse.json(toParticipation(loadState(), postingId, person));
+    const state = loadState();
+    const posting = state.postings.find((p) => p.id === params.postingId);
+    return posting ? HttpResponse.json(toParticipation(state, posting, person)) : notFound('posting');
   }),
 
   http.post(`${API_BASE_URL}${applicationsPath(POSTING)}`, async ({ request, params }) => {
     const person = volunteerFor(request);
     if (!person) return forbidden();
-    const { postingId } = params;
-    if (!isEvent(postingId)) return notFound('posting');
+    const state = loadState();
+    const posting = state.postings.find((p) => p.id === params.postingId);
+    if (!posting) return notFound('posting');
 
     const input = ApplicationInputSchema.safeParse(await request.json());
     if (!input.success) return invalid('Check the task, briefing box and availability.');
-    const { roleId, slotIds } = input.data;
-    if (!isRole(roleId) || !slotIds.every(isSlot)) return notFound('task or time');
+    const task = posting.tasks.find((t) => t.id === input.data.taskId);
+    // Stored in the posting's own order, whatever order the boxes were ticked in.
+    const slotIds = posting.slots.map((slot) => slot.id).filter((id) => input.data.slotIds.includes(id));
+    if (!task || slotIds.length !== input.data.slotIds.length) return notFound('task or time');
 
-    const state = loadState();
-    const roster = state.rosters[postingId];
-    if (roster.released.includes(person)) return conflict('You released your spot at this event.');
-    if (roster.requests[person] || assignmentOf(state, postingId, person)) {
+    if (posting.released.includes(person)) return conflict('You released your spot at this event.');
+    if (posting.applications[person] || shiftOf(posting, person)) {
       return conflict('You have already applied for this event.');
     }
-    const blocked = ineligibleReason(state, person, roleId);
+    const blocked = ineligibleReason(state, person, task);
     if (blocked) return conflict(`${blocked}.`);
 
-    // Stored in the event's own order, whatever order the boxes were ticked in.
-    const slots = SLOT_IDS.filter((slot) => slotIds.includes(slot));
-    roster.requests[person] = { role: roleId, slots, briefingAck: true };
+    const application: Application = { taskId: task.id, slotIds };
+    posting.applications[person] = application;
     saveState(state);
-
-    const application: Application = { roleId, slotIds: slots };
     return HttpResponse.json(application, { status: 201 });
   }),
 
   http.delete(`${API_BASE_URL}${myApplicationPath(POSTING)}`, ({ request, params }) => {
     const person = volunteerFor(request);
     if (!person) return forbidden();
-    const { postingId } = params;
-    if (!isEvent(postingId)) return notFound('posting');
-
     const state = loadState();
-    delete state.rosters[postingId].requests[person];
+    const posting = state.postings.find((p) => p.id === params.postingId);
+    if (!posting) return notFound('posting');
+
+    delete posting.applications[person];
     saveState(state);
     return new HttpResponse(null, { status: 204 });
   }),

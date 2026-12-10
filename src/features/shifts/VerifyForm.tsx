@@ -12,11 +12,11 @@ import { useAnnounce } from '../../shared/announcer';
 export function VerifyForm({
   postingId,
   shift,
-  roleTitle,
+  taskTitle,
 }: {
   postingId: string;
   shift: RosterShift;
-  roleTitle: string;
+  taskTitle: string;
 }) {
   const queryClient = useQueryClient();
   const announce = useAnnounce();
@@ -36,7 +36,7 @@ export function VerifyForm({
     mutationFn: (input: VerificationInput) => verifyShift(shift.id, input),
     onSuccess: ({ pointsAwarded }) => {
       announce(
-        `${shift.volunteerName}'s ${roleTitle} shift verified: +${pointsAwarded} points added to their Passport.`,
+        `${shift.volunteerName}'s ${taskTitle} shift verified: +${pointsAwarded} points added to their Passport.`,
       );
       return queryClient.invalidateQueries({ queryKey: queryKeys.posting(postingId) });
     },

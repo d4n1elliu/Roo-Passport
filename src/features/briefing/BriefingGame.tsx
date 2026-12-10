@@ -13,24 +13,32 @@ export function BriefingGame({ postingId, shiftId }: { postingId: string; shiftI
 
   return (
     <Loadable query={briefing} loading="Loading your briefing…" failure="Could not load your briefing.">
-      {(loaded) => <Play postingId={postingId} shiftId={shiftId} briefing={loaded} />}
+      {(loaded) =>
+        loaded.scenarios.length > 0 ? (
+          <Play postingId={postingId} shiftId={shiftId} briefing={loaded} />
+        ) : (
+          <ReadAndConfirm postingId={postingId} shiftId={shiftId} briefing={loaded} />
+        )
+      }
     </Loadable>
   );
 }
 
-function Play({ postingId, shiftId, briefing }: { postingId: string; shiftId: string; briefing: Briefing }) {
-  const { roleTitle, scenarios } = briefing;
+interface BriefingProps {
+  postingId: string;
+  shiftId: string;
+  briefing: Briefing;
+}
+
+/** Records the result, which confirms the shift. `message` is announced once it is saved. */
+function useFinishBriefing(postingId: string, shiftId: string) {
   const queryClient = useQueryClient();
   const announce = useAnnounce();
-  const [step, setStep] = useState(0);
-  const [choice, setChoice] = useState<number | null>(null);
-  const [outcome, setOutcome] = useState<'idle' | 'wrong' | 'right'>('idle');
-  const [missed, setMissed] = useState<number[]>([]);
 
-  const finish = useMutation({
-    mutationFn: (score: number) => completeBriefing(shiftId, score),
-    onSuccess: (_shift, score) => {
-      announce(`Briefing done: ${score}/${scenarios.length} first try. Your ${roleTitle} shift is confirmed.`);
+  return useMutation({
+    mutationFn: ({ score }: { score: number; message: string }) => completeBriefing(shiftId, score),
+    onSuccess: (_shift, { message }) => {
+      announce(message);
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.posting(postingId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.myPassport }),
@@ -41,6 +49,43 @@ function Play({ postingId, shiftId, briefing }: { postingId: string; shiftId: st
       announce(error.message);
     },
   });
+}
+
+/** The briefing for a task with no scenarios: the volunteer reads what they will do and confirms. */
+function ReadAndConfirm({ postingId, shiftId, briefing }: BriefingProps) {
+  const { taskTitle, duties } = briefing;
+  const finish = useFinishBriefing(postingId, shiftId);
+
+  return (
+    <Card title={`${taskTitle} briefing`}>
+      <p className="text-muted">This is what you will be doing. Confirming means you have read it.</p>
+      <ul className="mt-3 grid list-disc gap-1 pl-5">
+        {duties.map((duty) => (
+          <li key={duty}>{duty}</li>
+        ))}
+      </ul>
+      <Toolbar className="mt-4">
+        <Button
+          variant="primary"
+          disabled={finish.isPending}
+          onClick={() => {
+            finish.mutate({ score: 0, message: `Briefing read. Your ${taskTitle} shift is confirmed.` });
+          }}
+        >
+          I have read this, confirm my shift
+        </Button>
+      </Toolbar>
+    </Card>
+  );
+}
+
+function Play({ postingId, shiftId, briefing }: BriefingProps) {
+  const { taskTitle, scenarios } = briefing;
+  const finish = useFinishBriefing(postingId, shiftId);
+  const [step, setStep] = useState(0);
+  const [choice, setChoice] = useState<number | null>(null);
+  const [outcome, setOutcome] = useState<'idle' | 'wrong' | 'right'>('idle');
+  const [missed, setMissed] = useState<number[]>([]);
 
   const scenario = scenarios[step];
   const last = step === scenarios.length - 1;
@@ -50,7 +95,11 @@ function Play({ postingId, shiftId, briefing }: { postingId: string; shiftId: st
     e.preventDefault();
     if (outcome === 'right') {
       if (last) {
-        finish.mutate(scenarios.length - missed.length);
+        const score = scenarios.length - missed.length;
+        finish.mutate({
+          score,
+          message: `Briefing done: ${score}/${scenarios.length} first try. Your ${taskTitle} shift is confirmed.`,
+        });
         return;
       }
       setStep(step + 1);
@@ -69,7 +118,7 @@ function Play({ postingId, shiftId, briefing }: { postingId: string; shiftId: st
 
   return (
     <Card
-      title={`${roleTitle} briefing`}
+      title={`${taskTitle} briefing`}
       aside={
         <Pill tone="accent">
           Scenario {step + 1} of {scenarios.length}

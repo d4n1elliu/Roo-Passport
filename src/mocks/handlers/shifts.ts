@@ -7,53 +7,52 @@ import { API_BASE_URL } from '../../config';
 import { pointsFor } from '../../rules/points';
 import { conflict, forbidden, invalid, isOrganiser, notFound, volunteerFor } from '../auth';
 import { PEOPLE, type PersonId } from '../fixtures/people';
-import { EVENTS, ROLES, type EventId, type RoleId } from '../fixtures/postings';
-import { SCENARIOS } from '../fixtures/scenarios';
-import { parseShiftId, toShift } from '../mappers';
+import { toShift } from '../mappers';
 import { candidates, offer } from '../selection';
-import { loadState, saveState, type Assignment, type MockState } from '../state';
+import { loadState, saveState, type MockPosting, type MockShift, type MockState, type MockTask } from '../state';
 
 const SHIFT = ':shiftId';
 const REPLACEMENT_REASON = 'Next on the waitlist after a release';
 
 interface FoundShift {
   state: MockState;
-  event: EventId;
-  role: RoleId;
-  assignment: Assignment;
+  posting: MockPosting;
+  task: MockTask;
+  shift: MockShift;
 }
 
 function findShift(shiftId: unknown): FoundShift | null {
-  const key = parseShiftId(shiftId);
-  if (!key) return null;
   const state = loadState();
-  const assignment = state.rosters[key.event].assignments[key.role];
-  return assignment ? { state, ...key, assignment } : null;
+  for (const posting of state.postings) {
+    const shift = posting.shifts.find((s) => s.id === shiftId);
+    const task = posting.tasks.find((t) => t.id === shift?.taskId);
+    if (shift && task) return { state, posting, task, shift };
+  }
+  return null;
 }
 
 /** The shift behind an id, but only when it belongs to this volunteer. */
 function ownShift(shiftId: unknown, person: PersonId): FoundShift | null {
-  const shift = findShift(shiftId);
-  return shift?.assignment.person === person ? shift : null;
+  const found = findShift(shiftId);
+  return found?.shift.person === person ? found : null;
 }
 
 export const shiftHandlers = [
   http.post(`${API_BASE_URL}${releasePath(SHIFT)}`, ({ request, params }) => {
     const person = volunteerFor(request);
     if (!person) return forbidden();
-    const shift = ownShift(params.shiftId, person);
-    if (!shift) return notFound('shift');
-    const { state, event, role, assignment } = shift;
-    if (assignment.status === 'checked-in' || assignment.status === 'verified') {
+    const found = ownShift(params.shiftId, person);
+    if (!found) return notFound('shift');
+    const { state, posting, task, shift } = found;
+    if (shift.status === 'checked-in' || shift.status === 'verified') {
       return conflict('A shift cannot be released after check-in.');
     }
 
-    const roster = state.rosters[event];
-    delete roster.assignments[role];
-    roster.released.push(person);
+    posting.shifts = posting.shifts.filter((s) => s.id !== shift.id);
+    posting.released.push(person);
     // Ranked after the release is recorded, so the leaver is out of the pool.
-    const next = candidates(state, event, role)[0];
-    if (next) roster.assignments[role] = offer(state, event, role, next.person, REPLACEMENT_REASON);
+    const next = candidates(state, posting, task)[0];
+    if (next) posting.shifts.push(offer(state, posting, task, next.person, REPLACEMENT_REASON));
     saveState(state);
 
     const result: ReleaseResult = { replacedBy: next ? PEOPLE[next.person].name : null };
@@ -63,75 +62,88 @@ export const shiftHandlers = [
   http.post(`${API_BASE_URL}${checkInPath(SHIFT)}`, ({ request, params }) => {
     const person = volunteerFor(request);
     if (!person) return forbidden();
-    const shift = ownShift(params.shiftId, person);
-    if (!shift) return notFound('shift');
-    const { state, event, role, assignment } = shift;
-    if (assignment.status !== 'confirmed') return conflict('Only a confirmed shift can be checked in.');
+    const found = ownShift(params.shiftId, person);
+    if (!found) return notFound('shift');
+    const { state, posting, shift } = found;
+    if (shift.status !== 'confirmed') return conflict('Only a confirmed shift can be checked in.');
 
-    assignment.status = 'checked-in';
+    shift.status = 'checked-in';
     saveState(state);
-    return HttpResponse.json(toShift(state, event, role, assignment));
+    return HttpResponse.json(toShift(state, posting, shift));
   }),
 
   http.put(`${API_BASE_URL}${latePath(SHIFT)}`, async ({ request, params }) => {
     const person = volunteerFor(request);
     if (!person) return forbidden();
-    const shift = ownShift(params.shiftId, person);
-    if (!shift) return notFound('shift');
-    const { state, event, role, assignment } = shift;
+    const found = ownShift(params.shiftId, person);
+    if (!found) return notFound('shift');
+    const { state, posting, shift } = found;
     const input = LateInputSchema.safeParse(await request.json());
     if (!input.success) return invalid('Say whether you are running late.');
-    if (assignment.status !== 'confirmed') return conflict('Only a confirmed shift can be flagged as late.');
+    if (shift.status !== 'confirmed') return conflict('Only a confirmed shift can be flagged as late.');
 
-    assignment.late = input.data.late;
+    shift.late = input.data.late;
     saveState(state);
-    return HttpResponse.json(toShift(state, event, role, assignment));
+    return HttpResponse.json(toShift(state, posting, shift));
   }),
 
   http.get(`${API_BASE_URL}${briefingPath(SHIFT)}`, ({ request, params }) => {
     const person = volunteerFor(request);
     if (!person) return forbidden();
-    const shift = ownShift(params.shiftId, person);
-    if (!shift) return notFound('shift');
+    const found = ownShift(params.shiftId, person);
+    if (!found) return notFound('shift');
 
-    const briefing: Briefing = { roleTitle: ROLES[shift.role].title, scenarios: SCENARIOS[shift.role] };
+    const { title, duties, scenarios } = found.task;
+    const briefing: Briefing = { taskTitle: title, duties, scenarios };
     return HttpResponse.json(briefing);
   }),
 
   http.post(`${API_BASE_URL}${briefingPath(SHIFT)}`, async ({ request, params }) => {
     const person = volunteerFor(request);
     if (!person) return forbidden();
-    const shift = ownShift(params.shiftId, person);
-    if (!shift) return notFound('shift');
-    const { state, event, role, assignment } = shift;
+    const found = ownShift(params.shiftId, person);
+    if (!found) return notFound('shift');
+    const { state, posting, task, shift } = found;
+    const outOf = task.scenarios.length;
     const input = BriefingResultInputSchema.safeParse(await request.json());
-    if (!input.success || input.data.score > SCENARIOS[role].length) return invalid('That score is not possible.');
-    if (assignment.status !== 'offered') return conflict('This briefing has already been completed.');
+    if (!input.success || input.data.score > outOf) return invalid('That score is not possible.');
+    if (shift.status !== 'offered') return conflict('This briefing has already been completed.');
 
-    assignment.status = 'confirmed';
-    state.briefings.push({ person, event, eventName: EVENTS[event].name, role, score: input.data.score });
+    shift.status = 'confirmed';
+    // A briefing with no scenarios has no score, so it leaves no result to average or reward.
+    if (outOf > 0) {
+      state.briefings.push({
+        person,
+        postingId: posting.id,
+        eventName: posting.eventName,
+        taskTitle: task.title,
+        score: input.data.score,
+        outOf,
+      });
+    }
     saveState(state);
-    return HttpResponse.json(toShift(state, event, role, assignment));
+    return HttpResponse.json(toShift(state, posting, shift));
   }),
 
   http.post(`${API_BASE_URL}${verificationPath(SHIFT)}`, async ({ request, params }) => {
     if (!isOrganiser(request)) return forbidden();
-    const shift = findShift(params.shiftId);
-    if (!shift) return notFound('shift');
-    const { state, event, role, assignment } = shift;
+    const found = findShift(params.shiftId);
+    if (!found) return notFound('shift');
+    const { state, posting, task, shift } = found;
     const input = VerificationInputSchema.safeParse(await request.json());
     if (!input.success) return invalid('Say what applied to this shift.');
-    if (assignment.status !== 'checked-in') return conflict('This shift can no longer be verified.');
+    if (shift.status !== 'checked-in') return conflict('This shift can no longer be verified.');
 
-    assignment.status = 'verified';
+    shift.status = 'verified';
     const points = pointsFor(input.data);
     state.records.push({
-      person: assignment.person,
-      event,
-      eventName: EVENTS[event].name,
-      date: EVENTS[event].date,
-      role,
-      hours: EVENTS[event].hours,
+      person: shift.person,
+      postingId: posting.id,
+      eventName: posting.eventName,
+      date: posting.date,
+      taskTitle: task.title,
+      skill: task.skill,
+      hours: posting.hours,
       points,
       ...input.data,
     });

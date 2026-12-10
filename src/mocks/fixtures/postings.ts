@@ -1,27 +1,16 @@
-import type { Gate } from '../../rules/eligibility';
-import { guard } from './guard';
+import type { Gate } from '../../api/schemas/posting';
+import { DEFAULT_WEIGHTS } from '../../rules/scoring';
+import type { MockApplication, MockPosting } from '../state';
 import type { PersonId } from './people';
+import { SCENARIOS } from './scenarios';
 
-export const EVENT_IDS = ['ai-night', 'skills-workshop', 'sydney-festival', 'vivid-sydney', 'city2surf'] as const;
-export type EventId = (typeof EVENT_IDS)[number];
-export const isEvent = guard(EVENT_IDS);
+const CHECK_IN = 'Check-in';
+const FLOOR = 'Floor';
 
-export const ROLE_IDS = ['lead', 'buddy', 'floor'] as const;
-export type RoleId = (typeof ROLE_IDS)[number];
-export const isRole = guard(ROLE_IDS);
+const SEED_TASK_IDS = ['lead', 'buddy', 'floor'] as const;
+export type SeedTaskId = (typeof SEED_TASK_IDS)[number];
 
-export const SLOT_IDS = ['setup', 'main', 'packdown'] as const;
-export type SlotId = (typeof SLOT_IDS)[number];
-export const isSlot = guard(SLOT_IDS);
-
-export const SLOTS: Record<SlotId, { label: string }> = {
-  setup: { label: 'Setup' },
-  main: { label: 'Main event' },
-  packdown: { label: 'Pack-down' },
-};
-
-interface EventInfo {
-  id: EventId;
+interface SeedEvent {
   name: string;
   host: string;
   /** ISO date, or null when the organiser's own listing is the only source for it. */
@@ -33,12 +22,11 @@ interface EventInfo {
   checkIn: string;
   floor: string;
   hours: number;
-  slots: Record<SlotId, { startTime: string; endTime: string }>;
+  slots: Record<'setup' | 'main' | 'packdown', { startTime: string; endTime: string }>;
 }
 
-export const EVENTS: Record<EventId, EventInfo> = {
+const SEED_EVENTS: Record<string, SeedEvent> = {
   'ai-night': {
-    id: 'ai-night',
     name: 'Community AI Night',
     host: 'MLAI',
     date: '2026-12-17',
@@ -53,7 +41,6 @@ export const EVENTS: Record<EventId, EventInfo> = {
     },
   },
   'skills-workshop': {
-    id: 'skills-workshop',
     name: 'AI Skills Workshop',
     host: 'MLAI',
     date: '2027-01-16',
@@ -68,7 +55,6 @@ export const EVENTS: Record<EventId, EventInfo> = {
     },
   },
   'sydney-festival': {
-    id: 'sydney-festival',
     name: 'Sydney Festival',
     host: 'Sydney Festival',
     date: null,
@@ -84,7 +70,6 @@ export const EVENTS: Record<EventId, EventInfo> = {
     },
   },
   'vivid-sydney': {
-    id: 'vivid-sydney',
     name: 'Vivid Sydney',
     host: 'Vivid Sydney',
     date: null,
@@ -100,7 +85,6 @@ export const EVENTS: Record<EventId, EventInfo> = {
     },
   },
   city2surf: {
-    id: 'city2surf',
     name: 'City2Surf',
     host: 'City2Surf',
     date: null,
@@ -117,28 +101,22 @@ export const EVENTS: Record<EventId, EventInfo> = {
   },
 };
 
-type RoleGroup = 'Check-in' | 'Floor';
-
-interface Role {
-  id: RoleId;
+interface SeedTask {
+  roleName: string;
   title: string;
-  group: RoleGroup;
   skill: string;
   summary: string;
   gate: Gate;
-  requirement: string;
-  duties: [string, string, string];
+  duties: string[];
 }
 
-export const ROLES: Record<RoleId, Role> = {
+export const SEED_TASKS: Record<SeedTaskId, SeedTask> = {
   lead: {
-    id: 'lead',
     title: 'Check-in lead',
-    group: 'Check-in',
+    roleName: CHECK_IN,
     skill: 'Team coordination',
     summary: 'Run the front desk, keep the queue moving and look after the check-in buddy.',
     gate: 'lead-experience',
-    requirement: 'Needs lead experience',
     duties: [
       'Open the check-in desk and test the guest list before doors.',
       'Pair up with the check-in buddy and show them the ropes.',
@@ -146,13 +124,11 @@ export const ROLES: Record<RoleId, Role> = {
     ],
   },
   buddy: {
-    id: 'buddy',
     title: 'Check-in buddy',
-    group: 'Check-in',
+    roleName: CHECK_IN,
     skill: 'Guest welcome',
     summary: 'A supported first shift: greet guests and hand out name tags alongside the lead.',
     gate: 'first-timer',
-    requirement: 'Reserved for first-time volunteers',
     duties: [
       'Greet every guest and find their name on the list.',
       'Hand out name tags and point people to the main room.',
@@ -160,13 +136,11 @@ export const ROLES: Record<RoleId, Role> = {
     ],
   },
   floor: {
-    id: 'floor',
     title: 'Event floor support',
-    group: 'Floor',
+    roleName: FLOOR,
     skill: 'Event operations',
     summary: 'Keep the room running: seating, microphones, catering and a tidy pack-down.',
     gate: 'open',
-    requirement: 'Open to all volunteers',
     duties: [
       'Set out chairs and signage, and keep walkways clear.',
       'Run the roaming microphone during Q&A.',
@@ -175,21 +149,39 @@ export const ROLES: Record<RoleId, Role> = {
   },
 };
 
-/** Where a role meets, for a given event. */
-export const meetingPlace = (event: EventInfo, role: Role): string =>
-  role.group === 'Check-in' ? event.checkIn : event.floor;
-
-export interface TaskRequest {
-  role: RoleId;
-  slots: SlotId[];
-  briefingAck: true;
-}
-
 /** Everyone except Maya has already applied, so the organiser view is populated from the start. */
-export const SEED_REQUESTS: Partial<Record<PersonId, TaskRequest>> = {
-  alex: { role: 'lead', slots: ['setup', 'main', 'packdown'], briefingAck: true },
-  sam: { role: 'buddy', slots: ['main'], briefingAck: true },
-  ellie: { role: 'floor', slots: ['main', 'packdown'], briefingAck: true },
-  jordan: { role: 'floor', slots: ['setup', 'main', 'packdown'], briefingAck: true },
-  aria: { role: 'floor', slots: ['setup', 'main', 'packdown'], briefingAck: true },
+const SEED_APPLICATIONS: Partial<Record<PersonId, MockApplication>> = {
+  alex: { taskId: 'lead', slotIds: ['setup', 'main', 'packdown'] },
+  sam: { taskId: 'buddy', slotIds: ['main'] },
+  ellie: { taskId: 'floor', slotIds: ['main', 'packdown'] },
+  jordan: { taskId: 'floor', slotIds: ['setup', 'main', 'packdown'] },
+  aria: { taskId: 'floor', slotIds: ['setup', 'main', 'packdown'] },
 };
+
+/** The postings the demo starts with: every seed event offers the same three tasks, one seat each. */
+export const seedPostings = (): MockPosting[] =>
+  Object.entries(SEED_EVENTS).map(([id, event]) => ({
+    id,
+    eventName: event.name,
+    host: event.host,
+    date: event.date,
+    listingUrl: event.listingUrl ?? null,
+    meetTime: event.meetTime,
+    hours: event.hours,
+    slots: [
+      { id: 'setup', label: 'Setup', ...event.slots.setup, isMain: false },
+      { id: 'main', label: 'Main event', ...event.slots.main, isMain: true },
+      { id: 'packdown', label: 'Pack-down', ...event.slots.packdown, isMain: false },
+    ],
+    tasks: SEED_TASK_IDS.map((taskId) => ({
+      id: taskId,
+      ...SEED_TASKS[taskId],
+      meetingPlace: SEED_TASKS[taskId].roleName === CHECK_IN ? event.checkIn : event.floor,
+      seats: 1,
+      scenarios: SCENARIOS[taskId],
+    })),
+    weights: { ...DEFAULT_WEIGHTS },
+    applications: structuredClone(SEED_APPLICATIONS),
+    shifts: [],
+    released: [],
+  }));

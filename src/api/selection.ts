@@ -5,10 +5,9 @@ import {
   OfferSchema,
   RosterSchema,
   SuggestedOffersSchema,
-  WeightsSchema,
   type OfferInput,
-  type Weights,
 } from './schemas/selection';
+import { WeightsSchema, type Weights } from './schemas/weights';
 
 export const SCORE_AGAINST_PARAM = 'scoreAgainst';
 
@@ -24,7 +23,7 @@ export const getWeights = (postingId: string) => get(weightsPath(postingId), Wei
 
 export const saveWeights = (postingId: string, weights: Weights) => put(weightsPath(postingId), weights, WeightsSchema);
 
-/** Scores every applicant against one role, or against the role each of them chose when none is given. */
+/** Scores every applicant against one task, or against the task each of them chose when none is given. */
 export function getLeaderboard(postingId: string, scoreAgainst: string | null) {
   const query = scoreAgainst === null ? '' : `?${new URLSearchParams({ [SCORE_AGAINST_PARAM]: scoreAgainst })}`;
   return get(`${leaderboardPath(postingId)}${query}`, LeaderboardSchema);

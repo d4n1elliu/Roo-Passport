@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../api/queryKeys';
-import type { OfferInput, Weights } from '../../api/schemas/selection';
+import type { OfferInput } from '../../api/schemas/selection';
+import type { Weights } from '../../api/schemas/weights';
 import {
   createOffer,
   getLeaderboard,
@@ -26,7 +27,7 @@ export const useLeaderboard = (postingId: string, scoreAgainst: string | null) =
     placeholderData: keepPreviousData,
   });
 
-/** Offers a role to one volunteer the organiser picked. */
+/** Offers a task to one volunteer the organiser picked. */
 export function useOffer(postingId: string) {
   const queryClient = useQueryClient();
   const announce = useAnnounce();
@@ -34,8 +35,8 @@ export function useOffer(postingId: string) {
 
   return useMutation({
     mutationFn: (input: OfferInput) => createOffer(postingId, input),
-    onSuccess: ({ roleTitle, volunteerName, score }) => {
-      announce(`${roleTitle} offered to ${volunteerName} (${score}/100 match).`);
+    onSuccess: ({ taskTitle, volunteerName, score }) => {
+      announce(`${taskTitle} offered to ${volunteerName} (${score}/100 match).`);
       return refresh();
     },
     // A refusal usually means the roster moved on, so it is refreshed as well as explained.
@@ -46,7 +47,7 @@ export function useOffer(postingId: string) {
   });
 }
 
-/** Offers every open role to its top-ranked eligible applicant. */
+/** Offers every open task to its top-ranked eligible applicant. */
 export function useSuggestedOffers(postingId: string) {
   const queryClient = useQueryClient();
   const announce = useAnnounce();
@@ -54,7 +55,7 @@ export function useSuggestedOffers(postingId: string) {
   return useMutation({
     mutationFn: () => sendSuggestedOffers(postingId),
     onSuccess: ({ offers }) => {
-      const sent = offers.map((offer) => `${offer.roleTitle} to ${offer.volunteerName}`);
+      const sent = offers.map((offer) => `${offer.taskTitle} to ${offer.volunteerName}`);
       announce(sent.length ? `Offers sent: ${sent.join(', ')}.` : 'No open shift has an eligible applicant yet.');
       return queryClient.invalidateQueries({ queryKey: queryKeys.posting(postingId) });
     },

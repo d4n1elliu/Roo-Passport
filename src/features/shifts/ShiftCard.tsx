@@ -7,20 +7,20 @@ import { useShiftActions } from './useShiftActions';
 export function ShiftCard({
   postingId,
   shift,
-  roleTitle,
+  taskTitle,
   facts,
   briefingLink,
   verifiedLinks,
 }: {
   postingId: string;
   shift: Shift;
-  roleTitle: string;
+  taskTitle: string;
   /** Where and when to turn up, as label and value pairs. */
   facts: [label: string, value: ReactNode][];
   briefingLink: ReactNode;
   verifiedLinks: ReactNode;
 }) {
-  const { release, checkIn, setLate } = useShiftActions(postingId, shift.id, roleTitle);
+  const { release, checkIn, setLate } = useShiftActions(postingId, shift.id, taskTitle);
   const status = SHIFT_STATUS[shift.status];
   const busy = release.isPending || checkIn.isPending || setLate.isPending;
 
@@ -38,7 +38,7 @@ export function ShiftCard({
 
   return (
     <Card title="Your shift" aside={<Pill tone={status.tone}>{status.label}</Pill>}>
-      <h3 className="font-semibold">{roleTitle}</h3>
+      <h3 className="font-semibold">{taskTitle}</h3>
       <div className="mt-2">
         <Facts items={facts} />
       </div>

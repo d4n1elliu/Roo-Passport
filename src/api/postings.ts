@@ -6,7 +6,13 @@ import {
   type ApplicationInput,
   type Participation,
 } from './schemas/participation';
-import { PostingSchema, PostingSummarySchema, type Posting, type PostingSummary } from './schemas/posting';
+import {
+  PostingSchema,
+  PostingSummarySchema,
+  type NewPosting,
+  type Posting,
+  type PostingSummary,
+} from './schemas/posting';
 
 export const POSTINGS_PATH = '/postings';
 export const postingPath = (postingId: string): string => `${POSTINGS_PATH}/${postingId}`;
@@ -15,6 +21,9 @@ export const applicationsPath = (postingId: string): string => `${postingPath(po
 export const myApplicationPath = (postingId: string): string => `${applicationsPath(postingId)}/mine`;
 
 export const listPostings = (): Promise<PostingSummary[]> => get(POSTINGS_PATH, PostingSummarySchema.array());
+
+export const createPosting = (input: NewPosting): Promise<PostingSummary> =>
+  post(POSTINGS_PATH, input, PostingSummarySchema);
 
 export const getPosting = (postingId: string): Promise<Posting> => get(postingPath(postingId), PostingSchema);
 

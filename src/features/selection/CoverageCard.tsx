@@ -1,37 +1,39 @@
 import { useState } from 'react';
-import type { Roster, RosterRole } from '../../api/schemas/selection';
+import type { Roster, RosterShift, RosterTask } from '../../api/schemas/selection';
 import { Button, Card, Pill, Toolbar, selectClass } from '../../components/ui';
+import { GATE_TEXT } from '../postings';
 import { SHIFT_STATUS, VerifyForm } from '../shifts';
 import { useOffer, useSuggestedOffers } from './useSelection';
 
 const WAITING_FOR: Partial<Record<keyof typeof SHIFT_STATUS, string>> = {
-  offered: 'Waiting for the volunteer to finish the briefing game.',
+  offered: 'Waiting for the volunteer to finish the briefing.',
   confirmed: 'Confirmed. Waiting for check-in on the day.',
 };
 
-/** Who holds each role, with the controls to offer the open ones and verify the checked-in ones. */
+/** Who holds each seat, with the controls to offer the open ones and verify the checked-in ones. */
 export function CoverageCard({ roster }: { roster: Roster }) {
   const suggest = useSuggestedOffers(roster.postingId);
-  const openCount = roster.roles.filter((role) => !role.shift).length;
+  const seats = roster.tasks.reduce((sum, task) => sum + task.seats, 0);
+  const filled = roster.tasks.reduce((sum, task) => sum + task.shifts.length, 0);
 
   return (
     <Card
       title="Shift coverage"
       aside={
-        <Pill tone={openCount ? 'pending' : 'success'}>
-          {roster.roles.length - openCount} of {roster.roles.length} filled
+        <Pill tone={filled < seats ? 'pending' : 'success'}>
+          {filled} of {seats} filled
         </Pill>
       }
     >
       <ul className="grid gap-3">
-        {roster.roles.map((role) => (
-          <RoleRow key={role.id} postingId={roster.postingId} role={role} />
+        {roster.tasks.map((task) => (
+          <TaskRow key={task.id} postingId={roster.postingId} task={task} />
         ))}
       </ul>
       <Toolbar className="mt-4">
         <Button
           variant="primary"
-          disabled={openCount === 0 || suggest.isPending}
+          disabled={filled >= seats || suggest.isPending}
           onClick={() => {
             suggest.mutate();
           }}
@@ -46,57 +48,73 @@ export function CoverageCard({ roster }: { roster: Roster }) {
   );
 }
 
-function RoleRow({ postingId, role }: { postingId: string; role: RosterRole }) {
-  const { shift } = role;
+function seatsLabel(seats: number, open: number): string {
+  if (open === 0) return seats === 1 ? 'Filled' : `All ${seats} filled`;
+  return seats === 1 ? 'Open' : `${open} of ${seats} open`;
+}
+
+function TaskRow({ postingId, task }: { postingId: string; task: RosterTask }) {
+  const open = task.seats - task.shifts.length;
 
   return (
     <li className="rounded-lg border border-line p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">{role.title}</h3>
-        {shift ? (
-          <span className="flex flex-wrap items-center gap-1.5">
-            {shift.late && shift.status === 'confirmed' && <Pill tone="pending">Running late</Pill>}
-            <Pill tone={SHIFT_STATUS[shift.status].tone}>
-              {shift.volunteerName} · {SHIFT_STATUS[shift.status].label}
-            </Pill>
-          </span>
-        ) : (
-          <Pill tone="pending">Open</Pill>
-        )}
+        <h3 className="font-semibold">{task.title}</h3>
+        <Pill tone={open > 0 ? 'pending' : 'success'}>{seatsLabel(task.seats, open)}</Pill>
       </div>
 
-      {shift ? (
-        <>
-          <p className="mt-1 text-sm text-muted">{shift.offerReason}</p>
-          {WAITING_FOR[shift.status] && <p className="mt-1 text-xs text-muted">{WAITING_FOR[shift.status]}</p>}
-          {shift.status === 'checked-in' && <VerifyForm postingId={postingId} shift={shift} roleTitle={role.title} />}
-        </>
-      ) : (
-        <OfferForm postingId={postingId} role={role} />
+      {task.shifts.length > 0 && (
+        <ul className="mt-2 grid gap-2">
+          {task.shifts.map((shift) => (
+            <ShiftRow key={shift.id} postingId={postingId} shift={shift} taskTitle={task.title} />
+          ))}
+        </ul>
       )}
+
+      {open > 0 && <OfferForm postingId={postingId} task={task} />}
     </li>
   );
 }
 
-function OfferForm({ postingId, role }: { postingId: string; role: RosterRole }) {
+function ShiftRow({ postingId, shift, taskTitle }: { postingId: string; shift: RosterShift; taskTitle: string }) {
+  const status = SHIFT_STATUS[shift.status];
+
+  return (
+    <li>
+      <Pill tone={status.tone}>
+        {shift.volunteerName} · {status.label}
+      </Pill>
+      {shift.late && shift.status === 'confirmed' && (
+        <span className="ml-1.5">
+          <Pill tone="pending">Running late</Pill>
+        </span>
+      )}
+      <p className="mt-1 text-sm text-muted">{shift.offerReason}</p>
+      {WAITING_FOR[shift.status] && <p className="mt-1 text-xs text-muted">{WAITING_FOR[shift.status]}</p>}
+      {shift.status === 'checked-in' && <VerifyForm postingId={postingId} shift={shift} taskTitle={taskTitle} />}
+    </li>
+  );
+}
+
+function OfferForm({ postingId, task }: { postingId: string; task: RosterTask }) {
   const offer = useOffer(postingId);
   const [pickedId, setPickedId] = useState<string | null>(null);
   // Fall back to the top candidate when nothing is picked or the pick is no longer available.
-  const selected = role.candidates.find((candidate) => candidate.volunteerId === pickedId) ?? role.candidates[0];
-  const selectId = `offer-${role.id}`;
+  const selected = task.candidates.find((candidate) => candidate.volunteerId === pickedId) ?? task.candidates[0];
+  const selectId = `offer-${task.id}`;
 
-  if (!selected) return <p className="mt-1 text-sm text-muted">No eligible applicants yet. {role.requirement}.</p>;
+  if (!selected) return <p className="mt-1 text-sm text-muted">No eligible applicants yet. {GATE_TEXT[task.gate]}.</p>;
 
   return (
     <form
       className="mt-2 flex flex-wrap items-end gap-2"
       onSubmit={(e) => {
         e.preventDefault();
-        offer.mutate({ roleId: role.id, volunteerId: selected.volunteerId });
+        offer.mutate({ taskId: task.id, volunteerId: selected.volunteerId });
       }}
     >
       <label htmlFor={selectId} className="sr-only">
-        Offer {role.title} to
+        Offer {task.title} to
       </label>
       <select
         id={selectId}
@@ -106,7 +124,7 @@ function OfferForm({ postingId, role }: { postingId: string; role: RosterRole })
           setPickedId(e.target.value);
         }}
       >
-        {role.candidates.map((candidate) => (
+        {task.candidates.map((candidate) => (
           <option key={candidate.volunteerId} value={candidate.volunteerId}>
             {candidate.name} · {candidate.total}/100 match
           </option>
