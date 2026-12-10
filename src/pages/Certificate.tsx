@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router';
 import { Card, PAGE_TITLE, Pill } from '../components/ui';
 import { LinkedInCard, decodeCertificate } from '../features/passport';
 import { formatEventDate } from '../shared/lib/formatDate';
+import { PageMeta } from '../shared/PageMeta';
 
 const ISSUER = 'Volunteer Passport';
 
@@ -13,6 +14,10 @@ export function Certificate() {
   return (
     <main className="mx-auto grid min-h-screen max-w-2xl content-start gap-4 px-4 py-8">
       <header className="flex flex-wrap items-center justify-between gap-2">
+        <PageMeta
+          title="Volunteer certificate"
+          description="A certificate for a volunteer shift verified by the event organiser."
+        />
         <h1 className={PAGE_TITLE}>Volunteer certificate</h1>
         <Pill tone="accent">Read-only</Pill>
       </header>

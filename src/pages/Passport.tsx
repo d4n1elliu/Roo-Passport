@@ -21,12 +21,14 @@ import {
 import { EventPass, PassportQr } from '../features/eventPass';
 import { useParticipation, usePosting, useSelectedPostingId } from '../features/postings';
 import { Loadable } from '../shared/Loadable';
+import { PageMeta } from '../shared/PageMeta';
 
 export function Passport() {
   const passport = usePassport();
 
   return (
     <>
+      <PageMeta title="Passport" description="Your portable record of verified shifts, points, badges and skills." />
       <PageHeader
         title="Passport"
         lead="One portable record of verified shifts, points, badges and skills that travels with you from event to event."

@@ -15,6 +15,7 @@ import {
 } from '../features/postings';
 import { ShiftCard } from '../features/shifts';
 import { formatTime } from '../shared/lib/formatDate';
+import { PageMeta } from '../shared/PageMeta';
 
 export function Volunteer() {
   const user = useUser();
@@ -22,6 +23,10 @@ export function Volunteer() {
 
   return (
     <>
+      <PageMeta
+        title="Volunteer"
+        description="Choose a task at a community event, follow your shift and see your track record."
+      />
       <PageHeader title={`Hi ${user.name.split(' ')[0]}`} lead="Pick a task and tell us when you are free." />
 
       <div className="grid gap-4">
