@@ -200,7 +200,6 @@ function FieldLayout({
   );
 }
 
-/** A labelled input with its hint and validation message shown with it and announced with the field. */
 export function TextField({ label, hint, error, ...props }: ComponentProps<'input'> & FieldProps) {
   const ids = useFieldIds({ label, hint, error });
   return (
@@ -236,7 +235,6 @@ export function LoadingMessage({ children }: { children: ReactNode }) {
   );
 }
 
-/** What went wrong, with a button to make the same request again. */
 export function ErrorMessage({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
@@ -258,7 +256,6 @@ export function Metric({ label, value, hint }: { label: string; value: ReactNode
   );
 }
 
-/** Label + value pairs, used for task and shift details. */
 export function Facts({ items }: { items: [label: string, value: ReactNode][] }) {
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">

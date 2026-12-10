@@ -24,7 +24,6 @@ const VolunteerActivitySchema = z.object({
 
 export type VolunteerActivity = z.infer<typeof VolunteerActivitySchema>;
 
-/** What happened at one posting: the totals, and what each volunteer with a shift did. */
 export const EventMetricsSchema = z.object({
   applicants: z.number(),
   seats: z.number(),
@@ -39,7 +38,6 @@ export const EventMetricsSchema = z.object({
   points: z.number(),
   /** One entry per filled seat, in task order. */
   volunteers: z.array(VolunteerActivitySchema),
-  /** Names of volunteers who released their spot. */
   released: z.array(z.string()),
   /** Names of volunteers an organiser recorded as missing a confirmed shift. */
   noShows: z.array(z.string()),

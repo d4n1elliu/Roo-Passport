@@ -1,7 +1,6 @@
 import { PassScanner } from './PassScanner';
 import { useCheckIn } from './useCheckIn';
 
-/** The pass scanner on a posting's roster: an accepted pass checks its volunteer in. */
 export function CheckInScanner({ postingId }: { postingId: string }) {
   const checkIn = useCheckIn(postingId);
 

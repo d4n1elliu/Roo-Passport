@@ -21,7 +21,6 @@ function Coverage({ covered }: { covered: boolean }) {
   );
 }
 
-/** The organiser's side of the scenario: who covers check-in, the decisions waiting on them, and what has happened. */
 export function MissionDashboard({
   mission,
   state,
