@@ -59,10 +59,12 @@ to `localStorage`. The frontend never reads that storage or the fixtures itself.
 demo accounts and their shared password live in `src/mocks/fixtures/accounts.ts`, and real sign-in comes with the
 backend.
 
-| Setting             | Default | What it does                                                    |
-| ------------------- | ------- | --------------------------------------------------------------- |
-| `VITE_API_BASE_URL` | `/api`  | Where requests are sent. Use a full URL for a real backend.     |
-| `VITE_API_MOCK`     | `true`  | `true` starts the mock. `false` sends requests to the base URL. |
+| Setting                            | Default | What it does                                                                              |
+| ---------------------------------- | ------- | ----------------------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`                | `/api`  | Where requests are sent. Use a full URL for a real backend.                               |
+| `VITE_API_MOCK`                    | `true`  | `true` starts the mock. `false` sends requests to the base URL.                           |
+| `VITE_SITE_URL`                    | empty   | Optional. The site's public address, used for the link preview image.                     |
+| `VITE_LINKEDIN_ADD_TO_PROFILE_URL` | empty   | Optional. The issuing organisation's LinkedIn Add to Profile link, shown on certificates. |
 
 To switch to a real API, point `VITE_API_BASE_URL` at it and set `VITE_API_MOCK=false`. No frontend code changes. The
 contract the mock implements is in [`docs/api-contract.md`](docs/api-contract.md).

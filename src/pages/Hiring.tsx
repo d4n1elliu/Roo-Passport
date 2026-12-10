@@ -4,6 +4,7 @@ import { PageHeader } from '../components/ui';
 import { PostingForm } from '../features/hiring';
 import { useSelectPosting } from '../features/postings';
 import { useAnnounce } from '../shared/announcer';
+import { PageMeta } from '../shared/PageMeta';
 
 export function Hiring() {
   const navigate = useNavigate();
@@ -12,6 +13,10 @@ export function Hiring() {
 
   return (
     <>
+      <PageMeta
+        title="Hiring"
+        description="Create a volunteer posting with its tasks, places and selection criteria."
+      />
       <PageHeader
         title="Hiring"
         lead="Open an event for volunteers. Say what needs doing, how many people each task needs, and how applicants should be ranked."

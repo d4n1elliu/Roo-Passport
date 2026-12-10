@@ -5,6 +5,7 @@ import { useSelectedPostingId } from '../features/postings';
 import { CoverageCard, CriteriaCard, Leaderboard, useRoster } from '../features/selection';
 import { formatEventDate } from '../shared/lib/formatDate';
 import { Loadable } from '../shared/Loadable';
+import { PageMeta } from '../shared/PageMeta';
 
 export function Organiser() {
   const postingId = useSelectedPostingId();
@@ -13,6 +14,10 @@ export function Organiser() {
 
   return (
     <>
+      <PageMeta
+        title="Organiser"
+        description="Shift coverage, selection criteria, the volunteer leaderboard and event metrics."
+      />
       <PageHeader
         title="Organiser"
         lead={`${event}Offers follow the leaderboard, and every volunteer can see why they were chosen.`}

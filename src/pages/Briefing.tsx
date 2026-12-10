@@ -5,6 +5,7 @@ import { ShiftBriefing } from '../features/briefing';
 import { BriefingHistory, usePassport } from '../features/passport';
 import { useParticipation, usePosting, useSelectedPostingId } from '../features/postings';
 import { Loadable } from '../shared/Loadable';
+import { PageMeta } from '../shared/PageMeta';
 
 export function Briefing() {
   const postingId = useSelectedPostingId();
@@ -14,6 +15,7 @@ export function Briefing() {
 
   return (
     <>
+      <PageMeta title="Briefing" description="Play the briefing quiz and Skills Relay to confirm your shift." />
       <PageHeader
         title="Briefing"
         lead="A short quiz on your task, then the skills relay: drag each card to where it belongs. Finishing both confirms your shift."

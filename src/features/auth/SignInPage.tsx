@@ -5,6 +5,7 @@ import { Brand } from '../../components/Brand';
 import { Button, Card, PAGE_TITLE, Pill, TextField } from '../../components/ui';
 import { useDemoAccounts } from './useDemoAccounts';
 import { useSignIn } from './useSession';
+import { PageMeta } from '../../shared/PageMeta';
 
 const ROLE_LABEL: Record<Role, string> = { volunteer: 'Volunteer', organiser: 'Organiser' };
 
@@ -24,6 +25,7 @@ export function SignInPage() {
   return (
     <main className="mx-auto grid min-h-screen max-w-md content-center gap-4 px-4 py-8">
       <Brand />
+      <PageMeta title="Sign in" description="Sign in to Volunteer Passport as a volunteer or an organiser." />
       <h1 className={PAGE_TITLE}>Sign in</h1>
 
       <Card>

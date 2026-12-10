@@ -6,6 +6,7 @@ import { DoorsOpen, MissionScenario, retriesText, useMission, type DrillResult }
 import { PixelAvatar, usePassport, useRecordPractice } from '../features/passport';
 import { useAnnounce } from '../shared/announcer';
 import { Loadable } from '../shared/Loadable';
+import { PageMeta } from '../shared/PageMeta';
 
 export function Missions() {
   const user = useUser();
@@ -18,6 +19,10 @@ export function Missions() {
 
   return (
     <>
+      <PageMeta
+        title="Shift Missions"
+        description="Rehearse a shift with the Doors Open game and watch how a place is refilled on the day."
+      />
       <PageHeader
         title="Shift Missions"
         lead="Rehearse a shift before the doors open, then watch how a place is refilled on the day."

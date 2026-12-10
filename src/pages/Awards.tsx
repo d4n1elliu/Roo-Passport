@@ -2,6 +2,7 @@ import { Columns, PageHeader } from '../components/ui';
 import { useUser } from '../features/auth';
 import { BadgesCard, PointsGuide, StandingsCard, TierCard, usePassport } from '../features/passport';
 import { Loadable } from '../shared/Loadable';
+import { PageMeta } from '../shared/PageMeta';
 
 export function Awards() {
   const user = useUser();
@@ -9,6 +10,7 @@ export function Awards() {
 
   return (
     <>
+      <PageMeta title="Awards" description="Your tier, badges and where you stand among volunteers." />
       <PageHeader
         title="Awards"
         lead={`${user.name}'s recognition across every event. Points only come from shifts an organiser has verified.`}

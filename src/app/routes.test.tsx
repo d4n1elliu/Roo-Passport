@@ -28,6 +28,23 @@ describe('routes for a signed-in volunteer', () => {
     expect(screen.getByRole('link', { name: 'Volunteer' })).not.toHaveAttribute('aria-current');
   });
 
+  it('names each page in the browser tab and describes it', async () => {
+    document.head.innerHTML = '<meta name="description" content="" />';
+    signInAs('maya');
+    renderAt('/volunteer/awards');
+
+    await screen.findByRole('heading', { level: 1, name: 'Awards' });
+    expect(document.title).toBe('Awards · Volunteer Passport');
+    expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
+      'content',
+      'Your tier, badges and where you stand among volunteers.',
+    );
+
+    await userEvent.click(screen.getByRole('link', { name: 'Passport' }));
+    await screen.findByRole('heading', { level: 1, name: 'Passport' });
+    expect(document.title).toBe('Passport · Volunteer Passport');
+  });
+
   it('moves between pages with the navigation links', async () => {
     signInAs('maya');
     const router = renderAt('/volunteer');
