@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { Button, Card, Columns, Option, PageHeader, Pill, Toolbar, selectClass } from '../components/ui';
 import {
   CRITERIA,
@@ -181,11 +181,11 @@ function VerifyForm({ role, assignment }: { role: RoleId; assignment: Assignment
   const flags = { onTime, mentored, feedback };
   const name = PEOPLE[assignment.person].name;
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = (e: SubmitEvent) => {
     e.preventDefault();
     act((draft) => {
       const a = draft.rosters[event].assignments[role];
-      if (!a || a.status !== 'checked-in') return 'This shift can no longer be verified.';
+      if (a?.status !== 'checked-in') return 'This shift can no longer be verified.';
       a.status = 'verified';
       const points = pointsFor(flags);
       draft.records.push({

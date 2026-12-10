@@ -6,7 +6,7 @@ import { useStore } from '../lib/store';
 export function Awards() {
   const { state, person } = useStore();
   const p = profile(state, person);
-  const top = TIERS[TIERS.length - 1].at;
+  const top = Math.max(...TIERS.map((t) => t.at));
   const progress = Math.min(100, Math.round((p.points / top) * 100));
 
   return (
@@ -48,7 +48,14 @@ export function Awards() {
           </p>
         </Card>
 
-        <Card title="Badges" aside={<Pill>{p.badges.filter((b) => b.earned).length} of {p.badges.length} earned</Pill>}>
+        <Card
+          title="Badges"
+          aside={
+            <Pill>
+              {p.badges.filter((b) => b.earned).length} of {p.badges.length} earned
+            </Pill>
+          }
+        >
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {p.badges.map((b) => (
               <li

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { Button, Card, Fieldset, Option, PageHeader, Pill, Toolbar } from '../components/ui';
 import { EVENTS, PEOPLE, ROLES, SCENARIOS, type RoleId } from '../lib/data';
 import { assignmentOf } from '../lib/logic';
@@ -77,7 +77,7 @@ function Play({ role: roleId }: { role: RoleId }) {
   const last = step === scenarios.length - 1;
   if (!scenario) return null;
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = (e: SubmitEvent) => {
     e.preventDefault();
     if (outcome === 'right') {
       if (!last) {

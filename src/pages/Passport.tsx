@@ -76,7 +76,7 @@ export function Passport() {
               />
             </label>
             <Toolbar className="mt-3">
-              <Button variant="primary" onClick={copy}>
+              <Button variant="primary" onClick={() => void copy()}>
                 Copy link
               </Button>
               <a
@@ -110,11 +110,21 @@ export function Passport() {
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead className="text-xs text-muted">
                   <tr className="border-b border-line">
-                    <th scope="col" className="py-2 pr-3 font-medium">Event</th>
-                    <th scope="col" className="py-2 pr-3 font-medium">Role</th>
-                    <th scope="col" className="py-2 pr-3 font-medium">Recognition</th>
-                    <th scope="col" className="py-2 pr-3 text-right font-medium">Hours</th>
-                    <th scope="col" className="py-2 text-right font-medium">Points</th>
+                    <th scope="col" className="py-2 pr-3 font-medium">
+                      Event
+                    </th>
+                    <th scope="col" className="py-2 pr-3 font-medium">
+                      Role
+                    </th>
+                    <th scope="col" className="py-2 pr-3 font-medium">
+                      Recognition
+                    </th>
+                    <th scope="col" className="py-2 pr-3 text-right font-medium">
+                      Hours
+                    </th>
+                    <th scope="col" className="py-2 text-right font-medium">
+                      Points
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">

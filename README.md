@@ -16,6 +16,7 @@ npm install
 npm run dev      # local dev server
 npm run build    # tsc -b && vite build (must pass with zero type errors)
 npm run preview  # serve the production build
+npm run check    # type check, ESLint, Prettier and Knip (unused code and dependencies)
 ```
 
 Deploy on Vercel with the **Vite** preset (build `npm run build`, output `dist`). No environment variables.
@@ -24,16 +25,16 @@ Deploy on Vercel with the **Vite** preset (build `npm run build`, output `dist`)
 
 Start from a clean slate with **Reset demo** (bottom of the sidebar).
 
-1. **Volunteer, as Maya Patel** (the default). On *Choose a task*, Check-in lead is disabled with "Needs lead
-   experience". Press **Select task** on *Check-in buddy*, tick the briefing box, add **Setup** to her availability
-   and press **Confirm task**. *Your application* now shows the task, her availability and "Briefing acknowledged".
+1. **Volunteer, as Maya Patel** (the default). On _Choose a task_, Check-in lead is disabled with "Needs lead
+   experience". Press **Select task** on _Check-in buddy_, tick the briefing box, add **Setup** to her availability
+   and press **Confirm task**. _Your application_ now shows the task, her availability and "Briefing acknowledged".
 2. **Organiser.** The leaderboard shows all 6 applicants, each scored out of 100 with a bar per criterion.
    - Drag **Reliability** to 50: Maya moves above Jordan, and the "Weights total" pill turns amber. Press
      **Restore default weights**.
    - Set the filter to **Event floor support**: Maya's role fit drops to 0. Set it back.
    - Press **Send suggested offers**: lead goes to Alex, buddy to Maya, floor to the top-ranked floor applicant
      (Aria).
-3. **Volunteer, as Maya.** *Your shift* shows "Why you were offered this shift" with her match score. Press
+3. **Volunteer, as Maya.** _Your shift_ shows "Why you were offered this shift" with her match score. Press
    **Play the briefing game**, answer three scenarios (a wrong answer gives coaching and another go), and finish to
    confirm the shift.
 4. **Volunteer.** Press **Check in** (or flag **I'm running late** first).
@@ -54,14 +55,14 @@ volunteers with zero verified shifts. Everyone who passes the gate is ranked by 
 
 Each criterion is scored 0–1 for one applicant and one task:
 
-| Criterion | Default weight | Score |
-| --- | ---: | --- |
-| Reliability | 30 | 0.65 × show-up + 0.25 × punctuality + 0.10 × (1 − release rate). No history = 0.6. |
-| Experience | 20 | min(events ÷ 5, 1) |
-| Role fit | 20 | 0.6 if this was their chosen task (0.3 if same group) + 0.4 if they have the skill |
-| Availability | 15 | windows covered ÷ 3, × 0.5 if the main window is missing |
-| Briefing readiness | 5 | average first-try game score ÷ 3. None = 0.5. |
-| Fair access | 10 | min(days waiting ÷ 30, 1) |
+| Criterion          | Default weight | Score                                                                              |
+| ------------------ | -------------: | ---------------------------------------------------------------------------------- |
+| Reliability        |             30 | 0.65 × show-up + 0.25 × punctuality + 0.10 × (1 − release rate). No history = 0.6. |
+| Experience         |             20 | min(events ÷ 5, 1)                                                                 |
+| Role fit           |             20 | 0.6 if this was their chosen task (0.3 if same group) + 0.4 if they have the skill |
+| Availability       |             15 | windows covered ÷ 3, × 0.5 if the main window is missing                           |
+| Briefing readiness |              5 | average first-try game score ÷ 3. None = 0.5.                                      |
+| Fair access        |             10 | min(days waiting ÷ 30, 1)                                                          |
 
 **Total = Σ(score × weight) ÷ Σ weights × 100**, rounded. Because the total is normalised, no score can exceed 100
 whatever the sliders are set to. Ties break by days waiting, then by name.
@@ -78,26 +79,26 @@ rate, punctuality and average briefing game score.
 
 ### Points, tiers and badges
 
-| Verified shift | Points |
-| --- | ---: |
-| Completing it | +20 |
-| On time | +10 |
-| Helped a newcomer | +10 |
-| Positive feedback | +5 |
+| Verified shift    | Points |
+| ----------------- | -----: |
+| Completing it     |    +20 |
+| On time           |    +10 |
+| Helped a newcomer |    +10 |
+| Positive feedback |     +5 |
 
 Tiers: Bronze 20, Silver 60, Gold 110. Badges: First Shift, On the Dot (two on-time shifts), Newcomer Ally,
 Briefing Ace (3/3 first try).
 
 ## Code map
 
-| File | What it holds |
-| --- | --- |
-| `src/lib/data.ts` | Typed seed data and rules: union ID types, type guards, people, events, roles, criteria, scenarios. |
-| `src/lib/logic.ts` | The `AppState` shape and pure functions: `profile`, `metrics`, `criterionScores`, `matchScore`, `leaderboard`, `candidates`, `offer`, plus snapshot encode/decode. |
-| `src/lib/store.tsx` | React context: state, view, person, event and the announcement. `act(draft => message)` clones state, applies the change, saves to `localStorage` under a versioned key and sets the announcement. |
-| `src/components/ui.tsx` | Tailwind primitives: Card, Pill, Button, Toolbar, Columns, Fieldset, Option, Metric. |
-| `src/pages/*` | One component per view (Volunteer, Game, Awards, Passport, Organiser) and the read-only SharedPassport. |
-| `src/index.css` | Tailwind v4 import, `@theme` design tokens, and the Passport card's layered gradients. |
+| File                    | What it holds                                                                                                                                                                                      |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/data.ts`       | Typed seed data and rules: union ID types, type guards, people, events, roles, criteria, scenarios.                                                                                                |
+| `src/lib/logic.ts`      | The `AppState` shape and pure functions: `profile`, `metrics`, `criterionScores`, `matchScore`, `leaderboard`, `candidates`, `offer`, plus snapshot encode/decode.                                 |
+| `src/lib/store.tsx`     | React context: state, view, person, event and the announcement. `act(draft => message)` clones state, applies the change, saves to `localStorage` under a versioned key and sets the announcement. |
+| `src/components/ui.tsx` | Tailwind primitives: Card, Pill, Button, Toolbar, Columns, Fieldset, Option, Metric.                                                                                                               |
+| `src/pages/*`           | One component per view (Volunteer, Game, Awards, Passport, Organiser) and the read-only SharedPassport.                                                                                            |
+| `src/index.css`         | Tailwind v4 import, `@theme` design tokens, and the Passport card's layered gradients.                                                                                                             |
 
 Stack: React 19, TypeScript (strict), Tailwind CSS v4 via `@tailwindcss/vite`, Vite. No other runtime dependencies.
 

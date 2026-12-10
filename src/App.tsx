@@ -152,9 +152,7 @@ function Sidebar() {
           <Button onClick={reset} className="w-full">
             Reset demo
           </Button>
-          <p className="mt-2 hidden text-xs text-muted md:block">
-            Fictional people. Saved in this browser only.
-          </p>
+          <p className="mt-2 hidden text-xs text-muted md:block">Fictional people. Saved in this browser only.</p>
         </div>
       </div>
     </aside>

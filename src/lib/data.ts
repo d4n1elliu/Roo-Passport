@@ -24,11 +24,10 @@ export const isPerson = guard(PERSON_IDS);
 export const isEvent = guard(EVENT_IDS);
 export const isRole = guard(ROLE_IDS);
 export const isSlot = guard(SLOT_IDS);
-export const isCriterion = guard(CRITERION_IDS);
 
 // ---------- People ----------
 
-export interface Track {
+interface Track {
   committed: number;
   attended: number;
   onTime: number;
@@ -195,7 +194,7 @@ export const EVENTS: Record<EventId, EventInfo> = {
 
 // ---------- Roles ----------
 
-export type RoleGroup = 'Check-in' | 'Floor';
+type RoleGroup = 'Check-in' | 'Floor';
 
 export interface Role {
   id: RoleId;
@@ -433,7 +432,8 @@ export const SCENARIOS: Record<RoleId, [Scenario, Scenario, Scenario]> = {
         'Let everyone in without checking names.',
       ],
       answer: 1,
-      coaching: 'Keep the queue moving with the backup list, and make sure the organiser knows so the count stays accurate.',
+      coaching:
+        'Keep the queue moving with the backup list, and make sure the organiser knows so the count stays accurate.',
     },
     {
       prompt: 'Your check-in buddy is on their first shift and has gone quiet as the queue grows. What helps most?',
@@ -493,7 +493,7 @@ export const SCENARIOS: Record<RoleId, [Scenario, Scenario, Scenario]> = {
       prompt: 'During Q&A, three hands go up at once. How do you run the roaming microphone?',
       options: [
         'Hand it to the nearest person and let the room pass it around.',
-        'Follow the MC\'s order and carry the microphone to each speaker yourself.',
+        "Follow the MC's order and carry the microphone to each speaker yourself.",
         'Hold on to it until the MC comes to collect it.',
       ],
       answer: 1,
@@ -517,7 +517,8 @@ export const SCENARIOS: Record<RoleId, [Scenario, Scenario, Scenario]> = {
         'Turn people away at the door.',
       ],
       answer: 0,
-      coaching: 'Aisles stay clear for safety. Capacity calls belong to the organiser, and overflow keeps people included.',
+      coaching:
+        'Aisles stay clear for safety. Capacity calls belong to the organiser, and overflow keeps people included.',
     },
   ],
 };
