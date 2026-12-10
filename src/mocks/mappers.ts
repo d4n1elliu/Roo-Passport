@@ -8,6 +8,7 @@ import type { NewPosting, Posting } from '../api/schemas/posting';
 import type { LeaderboardRow, Roster } from '../api/schemas/selection';
 import { BADGE_GOALS, BADGE_IDS, badgeProgress } from '../rules/badges';
 import { TIERS, nextTierFor, tierFor } from '../rules/points';
+import { reliabilityTier } from '../rules/reliability';
 import { formatTime } from '../shared/lib/formatDate';
 import { BADGE_TEXT } from './fixtures/badges';
 import { GENERIC_EXCEPTION, PRACTICE_INTRO, PUBLISHED_RELAYS, RELAY_EXCEPTIONS } from './fixtures/relay';
@@ -366,14 +367,21 @@ export function toLeaderboard(state: MockState, posting: MockPosting, scoreAgain
           punctuality,
           briefingAverage,
         },
+        reliability: reliabilityTier(metricsFor(state, person)),
+        history: recordsOf(state, person)
+          .toReversed()
+          .map(({ eventName, taskTitle }) => ({ eventName, taskTitle })),
+        verifiedSkills: [...new Set(recordsOf(state, person).map((record) => record.skill))],
         standing: toStanding(state, posting, person, task),
       };
     },
   );
 }
 
+const recordsOf = (state: MockState, person: PersonId) => state.records.filter((r) => r.person === person);
+
 const pointsOf = (state: MockState, person: PersonId): number =>
-  state.records.filter((r) => r.person === person).reduce((sum, r) => sum + r.points, 0);
+  recordsOf(state, person).reduce((sum, r) => sum + r.points, 0);
 
 export function toMission(): Mission {
   const candidate = (person: PersonId) => ({ volunteerId: person, name: PEOPLE[person].name });
@@ -398,7 +406,7 @@ export function toMissionStampResult(state: MockState, person: PersonId): Missio
 }
 
 export function toPassport(state: MockState, person: PersonId): Passport {
-  const records = state.records.filter((r) => r.person === person);
+  const records = recordsOf(state, person);
   const briefings = state.briefings.filter((b) => b.person === person);
   const points = pointsOf(state, person);
   const progress = badgeProgress({
@@ -424,6 +432,8 @@ export function toPassport(state: MockState, person: PersonId): Passport {
       progress: { count: progress[id], goal: BADGE_GOALS[id] },
     })),
     skills: skillNames.map((name) => ({ name, verified: verifiedSkills.has(name) })),
+    reliability: reliabilityTier(metricsFor(state, person)),
+    noShowEvents: state.postings.filter((posting) => posting.noShows.includes(person)).map((p) => p.eventName),
     records: records.map(
       ({ eventName, date, taskTitle, hours, points: awarded, onTime, mentored, feedback, stamp }) => ({
         eventName,

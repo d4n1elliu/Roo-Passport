@@ -6,6 +6,7 @@ export { PassportArcade } from './PassportArcade';
 export { PassportCard } from './PassportCard';
 export { PixelAvatar } from './PixelAvatar';
 export { PointsGuide } from './PointsGuide';
+export { RELIABILITY_LABEL, ReliabilityCard } from './ReliabilityCard';
 export { ShareCard } from './ShareCard';
 export { SkillsCard } from './SkillsCard';
 export { decodeSnapshot, encodeSnapshot, toSnapshot } from './snapshot';

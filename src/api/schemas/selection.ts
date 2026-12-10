@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { RELIABILITY_TIERS } from '../../rules/reliability';
 import { ShiftStatusSchema, LateArrivalSchema } from './participation';
 import { GateSchema, POSTING_OPTIONS } from './posting';
 
@@ -86,6 +87,11 @@ const LeaderboardRowSchema = z.object({
     /** Average first-try briefing score. null when no briefing has been played. */
     briefingAverage: z.number().nullable(),
   }),
+  reliability: z.enum(RELIABILITY_TIERS),
+  /** Verified shifts at any event, newest first. Empty for a newcomer. */
+  history: z.array(z.object({ eventName: z.string(), taskTitle: z.string() })),
+  /** Skills used on a verified shift. */
+  verifiedSkills: z.array(z.string()),
   standing: StandingSchema,
 });
 
