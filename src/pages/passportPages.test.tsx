@@ -82,6 +82,52 @@ describe('Briefing', () => {
   });
 });
 
+describe('Skills relay', () => {
+  it('accepts a dragged card and asks for a card when a destination is selected with none in hand', async () => {
+    seedShift('maya', 'buddy');
+    signInAs('maya');
+    renderAt('/volunteer/briefing');
+    await finishQuiz();
+    await userEvent.click(screen.getByRole('button', { name: 'Start skills relay' }));
+
+    await userEvent.click(screen.getByRole('button', { name: /^5:15 pm/ }));
+    expect(screen.getByText('Select a card first.')).toBeInTheDocument();
+
+    const data = new Map<string, string>();
+    const dataTransfer = {
+      setData: (type: string, value: string) => data.set(type, value),
+      getData: (type: string) => data.get(type) ?? '',
+    };
+    fireEvent.dragStart(screen.getByRole('button', { name: /^Meet your team/ }), { dataTransfer });
+    fireEvent.drop(screen.getByRole('button', { name: /^5:15 pm/ }), { dataTransfer });
+
+    expect(screen.getByRole('button', { name: /^5:15 pm.*✓ Meet your team/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Meet your team/ })).not.toBeInTheDocument();
+  });
+
+  it('gives a task with no quiz its briefing points to read, then the relay built from its own details', async () => {
+    const state = loadState();
+    const posting = state.postings.find((p) => p.id === SEED_POSTING_ID);
+    const buddy = posting?.tasks.find((task) => task.id === 'buddy');
+    if (!buddy) throw new Error('The seed task is missing.');
+    buddy.scenarios = [];
+    buddy.roleName = 'Welcome crew';
+    saveState(state);
+    seedShift('maya', 'buddy');
+    signInAs('maya');
+    renderAt('/volunteer/briefing');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'I have read this, continue' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Start skills relay' }));
+    await placeCard(/^Meet your team/, /^5:15 pm/);
+    await placeCard(/^Main event starts/, /^6:00 pm/);
+    await placeCard(/^Main event finishes/, /^8:30 pm/);
+    await userEvent.click(screen.getByRole('button', { name: 'Next round' }));
+
+    expect(screen.getByRole('button', { name: /^Something unexpected comes up/ })).toBeInTheDocument();
+  });
+});
+
 describe('Event pass', () => {
   it('is not issued before the briefing is done', async () => {
     seedShift('maya', 'buddy');

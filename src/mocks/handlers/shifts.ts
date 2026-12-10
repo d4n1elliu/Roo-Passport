@@ -8,7 +8,7 @@ import { pointsFor } from '../../rules/points';
 import { conflict, forbidden, invalid, isOrganiser, notFound, volunteerFor } from '../auth';
 import { PEOPLE, type PersonId } from '../fixtures/people';
 import { issuePassCode } from '../passCode';
-import { toShift } from '../mappers';
+import { toBriefing, toShift } from '../mappers';
 import { candidates, offer } from '../selection';
 import { loadState, saveState, type MockPosting, type MockShift, type MockState, type MockTask } from '../state';
 
