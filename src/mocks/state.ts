@@ -91,7 +91,7 @@ const BriefingResultSchema = z.object({
   postingId: z.string().nullable(),
   eventName: z.string(),
   taskTitle: z.string(),
-  /** Scenarios answered correctly on the first try. */
+  /** Quiz questions answered correctly on the first try. */
   score: z.number(),
   outOf: z.number(),
 });

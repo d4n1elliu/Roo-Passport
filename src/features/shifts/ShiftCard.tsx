@@ -57,7 +57,7 @@ export function ShiftCard({
       {shift.status === 'offered' && (
         <>
           <p className="mt-4 text-sm text-muted">
-            Play the three-question briefing game to confirm your place. It takes about a minute.
+            Complete the briefing to confirm your place. It takes about a minute.
           </p>
           <Toolbar className="mt-3">
             {briefingLink}
@@ -68,8 +68,10 @@ export function ShiftCard({
 
       {shift.status === 'confirmed' && (
         <>
-          {shift.briefingScore !== null && (
-            <p className="mt-4 text-sm text-muted">Briefing score: {shift.briefingScore}/3 first try.</p>
+          {shift.briefing && (
+            <p className="mt-4 text-sm text-muted">
+              Briefing quiz: {shift.briefing.score}/{shift.briefing.outOf} first try.
+            </p>
           )}
           <Toolbar className="mt-3">
             <Button

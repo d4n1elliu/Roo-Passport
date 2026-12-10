@@ -11,7 +11,7 @@ import { useResetDemo } from './useResetDemo';
 const NAV: Record<Role, { to: string; label: string; icon: string }[]> = {
   volunteer: [
     { to: PATHS.volunteer, label: 'Volunteer', icon: '⌂' },
-    { to: PATHS.briefing, label: 'Briefing game', icon: '◇' },
+    { to: PATHS.briefing, label: 'Briefing', icon: '◇' },
     { to: PATHS.awards, label: 'Awards', icon: '☆' },
     { to: PATHS.passport, label: 'Passport', icon: '▤' },
   ],

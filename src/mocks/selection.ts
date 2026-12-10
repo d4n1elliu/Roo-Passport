@@ -20,7 +20,7 @@ export function metricsFor(state: MockState, person: PersonId): Metrics {
     onTime: track.onTime + live.filter((r) => r.onTime).length,
     released: track.released + liveReleases,
     hours: mine.reduce((sum, r) => sum + r.hours, 0),
-    briefingScores: state.briefings.filter((b) => b.person === person).map((b) => b.score),
+    briefings: state.briefings.filter((b) => b.person === person),
   });
 }
 

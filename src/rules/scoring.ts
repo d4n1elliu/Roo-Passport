@@ -28,7 +28,6 @@ const FIT_SHARE = { choseTask: 0.6, choseSameGroup: 0.3, hasSkill: 0.4 };
 /** Someone who cannot cover the main event is half as useful, however many other windows they offer. */
 const WITHOUT_MAIN_WINDOW_FACTOR = 0.5;
 
-const BRIEFING_QUESTIONS = 3;
 const BRIEFING_WITHOUT_HISTORY = 0.5;
 
 const DAYS_WAITING_FOR_FULL_FAIRNESS = 30;
@@ -73,7 +72,7 @@ export function criterionScores(applicant: Applicant): CriterionScores {
     experience: clamp01(m.events / EVENTS_FOR_FULL_EXPERIENCE),
     fit: clamp01(fit(applicant.preference, applicant.hasSkill)),
     availability: clamp01(availability),
-    briefing: m.gameAvg === null ? BRIEFING_WITHOUT_HISTORY : clamp01(m.gameAvg / BRIEFING_QUESTIONS),
+    briefing: m.briefingAverage === null ? BRIEFING_WITHOUT_HISTORY : clamp01(m.briefingAverage),
     fairness: clamp01(applicant.daysWaiting / DAYS_WAITING_FOR_FULL_FAIRNESS),
   };
 }

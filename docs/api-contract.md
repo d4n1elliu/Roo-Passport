@@ -189,15 +189,15 @@ Where the signed-in volunteer stands with a posting. Volunteers only.
 
 `Shift`
 
-| Field           | Type                                                     | Notes                                               |
-| --------------- | -------------------------------------------------------- | --------------------------------------------------- |
-| `id`            | string                                                   |                                                     |
-| `taskId`        | string                                                   |                                                     |
-| `status`        | `"offered" \| "confirmed" \| "checked-in" \| "verified"` |                                                     |
-| `offerReason`   | string                                                   | Why this volunteer was chosen, with the match score |
-| `late`          | boolean                                                  |                                                     |
-| `briefingScore` | number \| null                                           | `null` until the briefing is done                   |
-| `pointsAwarded` | number \| null                                           | `null` until an organiser verifies the shift        |
+| Field           | Type                                                     | Notes                                                                                      |
+| --------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `id`            | string                                                   |                                                                                            |
+| `taskId`        | string                                                   |                                                                                            |
+| `status`        | `"offered" \| "confirmed" \| "checked-in" \| "verified"` |                                                                                            |
+| `offerReason`   | string                                                   | Why this volunteer was chosen, with the match score                                        |
+| `late`          | boolean                                                  |                                                                                            |
+| `briefing`      | `{ score, outOf }` \| null                               | Quiz questions right first try. `null` until the quiz is done, and for a task with no quiz |
+| `pointsAwarded` | number \| null                                           | `null` until an organiser verifies the shift                                               |
 
 ### `POST /postings/{postingId}/applications`
 
@@ -381,6 +381,8 @@ replacements use the same order.
 
 `standing.kind` is one of `"can-offer"`, `"has-shift"` (with `taskTitle` and `status`), `"released"`, `"ineligible"`
 (with `reason`) or `"task-filled"`.
+
+`briefingAverage` is the average share of quiz questions right on the first try, 0 to 1.
 
 ### `GET /postings/{postingId}/metrics`
 

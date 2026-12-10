@@ -1,11 +1,12 @@
+import type { Shift } from '../api/schemas/participation';
 import { PATHS } from '../app/paths';
 import { ButtonLink, Card, PageHeader, Pill, Toolbar } from '../components/ui';
-import { BriefingGame } from '../features/briefing';
+import { ShiftBriefing } from '../features/briefing';
 import { BriefingHistory, usePassport } from '../features/passport';
 import { useParticipation, usePosting, useSelectedPostingId } from '../features/postings';
 import { Loadable } from '../shared/Loadable';
 
-export function Game() {
+export function Briefing() {
   const postingId = useSelectedPostingId();
   const participation = useParticipation(postingId);
   const passport = usePassport();
@@ -14,16 +15,16 @@ export function Game() {
   return (
     <>
       <PageHeader
-        title="Briefing game"
-        lead="Quick scenarios for your task. Get one wrong and you get coaching and another go. Finishing confirms your shift."
+        title="Briefing"
+        lead="A short quiz on your task. Get a question wrong and you get coaching and another go. Finishing confirms your shift."
       />
       <div className="grid gap-4">
         <Loadable query={participation} loading="Loading your shift…" failure="Could not load your shift.">
           {({ shift }) =>
             shift?.status === 'offered' ? (
-              <BriefingGame postingId={postingId} shiftId={shift.id} />
+              <ShiftBriefing postingId={postingId} shiftId={shift.id} />
             ) : shift ? (
-              <BriefingComplete postingId={postingId} taskId={shift.taskId} score={shift.briefingScore} />
+              <BriefingComplete postingId={postingId} taskId={shift.taskId} result={shift.briefing} />
             ) : (
               <Card title="No briefing waiting">
                 <p className="text-muted">
@@ -48,18 +49,30 @@ export function Game() {
   );
 }
 
-function BriefingComplete({ postingId, taskId, score }: { postingId: string; taskId: string; score: number | null }) {
+function BriefingComplete({
+  postingId,
+  taskId,
+  result,
+}: {
+  postingId: string;
+  taskId: string;
+  result: Shift['briefing'];
+}) {
   const { data: posting } = usePosting(postingId);
   const task = posting?.tasks.find((r) => r.id === taskId);
 
   return (
     <Card title="Briefing complete" aside={<Pill tone="success">Shift confirmed</Pill>}>
       <p>
-        {score === null ? (
+        {result === null ? (
           'You have read the briefing'
         ) : (
           <>
-            You got <strong>{score}</strong> {score === 1 ? 'scenario' : 'scenarios'} right on the first try
+            You got{' '}
+            <strong>
+              {result.score} of {result.outOf}
+            </strong>{' '}
+            quiz questions right on the first try
           </>
         )}
         {task && posting ? ` for ${task.title} at ${posting.eventName}` : ''}.

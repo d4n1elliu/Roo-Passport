@@ -96,7 +96,7 @@ describe('a shift the volunteer has been offered', () => {
     renderAt('/volunteer');
 
     expect(await screen.findByText(/Top-ranked applicant · \d+\/100 match/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Play the briefing game' })).toHaveAttribute('href', '/volunteer/briefing');
+    expect(screen.getByRole('link', { name: 'Start the briefing' })).toHaveAttribute('href', '/volunteer/briefing');
   });
 
   it('hands the place to the next eligible volunteer when it is released', async () => {
@@ -113,6 +113,23 @@ describe('a shift the volunteer has been offered', () => {
 });
 
 describe('a confirmed shift', () => {
+  it('shows the quiz score out of however many questions the quiz had', async () => {
+    seedShift('maya', 'buddy', 'confirmed');
+    const state = loadState();
+    state.briefings.push({
+      person: 'maya',
+      postingId: SEED_POSTING_ID,
+      eventName: 'Community AI Night',
+      taskTitle: 'Check-in buddy',
+      score: 4,
+      outOf: 5,
+    });
+    saveState(state);
+    renderAt('/volunteer');
+
+    expect(await screen.findByText('Briefing quiz: 4/5 first try.')).toBeInTheDocument();
+  });
+
   it('flags running late and takes it back', async () => {
     seedShift('maya', 'buddy', 'confirmed');
     renderAt('/volunteer');

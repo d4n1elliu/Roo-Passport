@@ -87,7 +87,7 @@ function Row({ postingId, row }: { postingId: string; row: LeaderboardRow }) {
     `${formatPercent(m.punctuality)} on time`,
     `${m.released} released`,
     plural(m.noShows, 'no-show', 'no-shows'),
-    m.briefingAverage === null ? 'no briefing games' : `briefing avg ${m.briefingAverage.toFixed(1)}/3`,
+    m.briefingAverage === null ? 'no briefing quizzes' : `${formatPercent(m.briefingAverage)} briefing quiz average`,
     `${row.daysWaiting} days waiting`,
   ];
   const pill = standing.kind === 'can-offer' ? null : standingPill(standing);

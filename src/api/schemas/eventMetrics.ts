@@ -8,7 +8,7 @@ const VolunteerActivitySchema = z.object({
   status: ShiftStatusSchema,
   /** True while the volunteer has flagged that they are running late. */
   late: z.boolean(),
-  /** Scenarios right on the first try. null when no scored briefing was played. */
+  /** Quiz questions right on the first try. null when the task has no quiz or it is not done yet. */
   briefing: z.object({ score: z.number(), outOf: z.number() }).nullable(),
   /** What the organiser recorded when verifying the shift. null until then. */
   verified: z

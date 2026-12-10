@@ -90,7 +90,7 @@ function PostingSection({ postingId }: { postingId: string }) {
           ]}
           briefingLink={
             <ButtonLink variant="primary" to={PATHS.briefing}>
-              Play the briefing game
+              Start the briefing
             </ButtonLink>
           }
           verifiedLinks={

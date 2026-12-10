@@ -58,9 +58,9 @@ function PassportDetails({ passport }: { passport: PassportData }) {
 
       <Columns>
         <SkillsCard skills={passport.skills} badges={passport.badges} />
-        <Card title="Briefing game history">
+        <Card title="Briefing quiz history">
           {passport.briefings.length === 0 ? (
-            <p className="text-muted">No briefing games played yet.</p>
+            <p className="text-muted">No briefing quizzes done yet.</p>
           ) : (
             <BriefingHistory briefings={passport.briefings} />
           )}

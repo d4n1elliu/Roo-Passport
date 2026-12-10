@@ -34,7 +34,7 @@ export const routes: RouteObject[] = [
             element: <RequireRole role="volunteer" />,
             children: [
               page(PATHS.volunteer, () => import('../pages/Volunteer').then((m) => m.Volunteer)),
-              page(PATHS.briefing, () => import('../pages/Game').then((m) => m.Game)),
+              page(PATHS.briefing, () => import('../pages/Briefing').then((m) => m.Briefing)),
               page(PATHS.awards, () => import('../pages/Awards').then((m) => m.Awards)),
               page(PATHS.passport, () => import('../pages/Passport').then((m) => m.Passport)),
             ],
