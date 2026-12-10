@@ -188,7 +188,10 @@ Mock Service Worker.
 
 - The four **Sydney event listings** (Hacks of Kindness, AI Engineer Sydney 2026, Koalas After Dark and Beyond Earth)
   are real events. Each one links to its organiser's own page, and this project is not affiliated with the
-  organisers.
+  organisers. Their cover images are the organisers' own and are loaded from the organisers' sites, not stored in
+  this repository. If one stops loading, the card shows the event name instead.
+- The **MLAI mascot** in the sidebar (`public/mlai-mascot.png`) is a scaled-down copy of
+  `https://mlai.au/press-kit/mascot-teal.png`. It belongs to MLAI.
 - Community AI Night and AI Skills Workshop are fictional MLAI events.
 - Sydney Festival, Vivid Sydney and City2Surf are real Sydney events, included as **demo rosters** with a link to
   the official site. The shift times, places and roles shown for them are invented, no dates are claimed, and this

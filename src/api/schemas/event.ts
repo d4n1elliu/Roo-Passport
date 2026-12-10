@@ -13,6 +13,8 @@ export const EventSchema = z.object({
   venue: z.string(),
   /** The organiser's own page for the event. */
   listingUrl: z.url(),
+  /** The organiser's own cover image, served from their site. null when there is none. */
+  coverUrl: z.url().nullable(),
 });
 
 export type Event = z.infer<typeof EventSchema>;

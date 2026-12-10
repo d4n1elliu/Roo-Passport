@@ -98,17 +98,18 @@ Lists the events that volunteers can browse.
 
 **Response `200`**: `Event[]`
 
-| Field        | Type                                      | Notes                                            |
-| ------------ | ----------------------------------------- | ------------------------------------------------ |
-| `id`         | string                                    |                                                  |
-| `name`       | string                                    |                                                  |
-| `kind`       | `"hackathon" \| "conference" \| "meetup"` |                                                  |
-| `startDate`  | string, `YYYY-MM-DD`                      |                                                  |
-| `endDate`    | string, `YYYY-MM-DD`                      | Same as `startDate` for a one-day event          |
-| `startTime`  | string `HH:mm`, or null                   | null when the organiser has only published dates |
-| `endTime`    | string `HH:mm`, or null                   | null when no finish time is published            |
-| `venue`      | string                                    |                                                  |
-| `listingUrl` | string, absolute URL                      | The organiser's own page. Opened in a new tab.   |
+| Field        | Type                                      | Notes                                                            |
+| ------------ | ----------------------------------------- | ---------------------------------------------------------------- |
+| `id`         | string                                    |                                                                  |
+| `name`       | string                                    |                                                                  |
+| `kind`       | `"hackathon" \| "conference" \| "meetup"` |                                                                  |
+| `startDate`  | string, `YYYY-MM-DD`                      |                                                                  |
+| `endDate`    | string, `YYYY-MM-DD`                      | Same as `startDate` for a one-day event                          |
+| `startTime`  | string `HH:mm`, or null                   | null when the organiser has only published dates                 |
+| `endTime`    | string `HH:mm`, or null                   | null when no finish time is published                            |
+| `venue`      | string                                    |                                                                  |
+| `listingUrl` | string, absolute URL                      | The organiser's own page. Opened in a new tab.                   |
+| `coverUrl`   | string, absolute URL, or null             | The organiser's cover image, loaded from their site. Decorative. |
 
 ```json
 [
@@ -121,7 +122,8 @@ Lists the events that volunteers can browse.
     "startTime": "18:00",
     "endTime": "22:00",
     "venue": "WILD LIFE Sydney Zoo, Darling Harbour",
-    "listingUrl": "https://luma.com/hxduf68y"
+    "listingUrl": "https://luma.com/hxduf68y",
+    "coverUrl": "https://images.lumacdn.com/uploads/k6/cd84f977-060b-4d0b-9b37-005566c6bfd4.png"
   }
 ]
 ```
