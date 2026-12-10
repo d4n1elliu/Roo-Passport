@@ -1,11 +1,12 @@
 import { useState, type SubmitEvent } from 'react';
-import { Button, Card, Fieldset, Option, PageHeader, Pill, Toolbar } from '../components/ui';
+import { Button, ButtonLink, Card, Fieldset, Option, PageHeader, Pill, Toolbar } from '../components/ui';
 import { EVENTS, PEOPLE, ROLES, SCENARIOS, type RoleId } from '../lib/data';
 import { assignmentOf } from '../lib/logic';
+import { PATHS } from '../app/paths';
 import { useStore } from '../lib/store';
 
 export function Game() {
-  const { state, person, event, setView } = useStore();
+  const { state, person, event } = useStore();
   const mine = assignmentOf(state, event, person);
   const history = state.games.filter((g) => g.person === person);
   const result = history.find((g) => g.event === event);
@@ -26,9 +27,9 @@ export function Game() {
               {EVENTS[event].name}.
             </p>
             <Toolbar className="mt-4">
-              <Button variant="primary" onClick={() => setView('volunteer')}>
+              <ButtonLink variant="primary" to={PATHS.volunteer}>
                 Back to my shift
-              </Button>
+              </ButtonLink>
             </Toolbar>
           </Card>
         ) : (
@@ -38,8 +39,8 @@ export function Game() {
               page, then send offers from the Organiser page.
             </p>
             <Toolbar className="mt-4">
-              <Button onClick={() => setView('volunteer')}>Go to Volunteer</Button>
-              <Button onClick={() => setView('organiser')}>Go to Organiser</Button>
+              <ButtonLink to={PATHS.volunteer}>Go to Volunteer</ButtonLink>
+              <ButtonLink to={PATHS.organiser}>Go to Organiser</ButtonLink>
             </Toolbar>
           </Card>
         )}

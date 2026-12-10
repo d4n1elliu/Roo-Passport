@@ -1,11 +1,12 @@
+import { Link, useParams } from 'react-router';
 import { Card, Pill } from '../components/ui';
 import { decodeSnapshot } from '../lib/logic';
 import { PassportCard } from './Passport';
 
 /** Read-only view of a Passport snapshot carried in the link. It never touches saved state. */
-export function SharedPassport({ code }: { code: string }) {
+export function SharedPassport() {
+  const { code = '' } = useParams();
   const snap = decodeSnapshot(code);
-  const home = window.location.pathname;
 
   return (
     <main className="mx-auto grid min-h-screen max-w-2xl content-start gap-4 px-4 py-8">
@@ -68,9 +69,9 @@ export function SharedPassport({ code }: { code: string }) {
       )}
 
       <p>
-        <a className="font-medium text-accent underline" href={home}>
+        <Link className="font-medium text-accent underline" to="/">
           Open the Volunteer Passport workspace
-        </a>
+        </Link>
       </p>
     </main>
   );

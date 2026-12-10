@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Button, Card, Columns, Metric, PageHeader, Pill, Toolbar } from '../components/ui';
+import { Button, ButtonLink, Card, Columns, Metric, PageHeader, Pill, Toolbar } from '../components/ui';
 import { PEOPLE, ROLES } from '../lib/data';
 import { encodeSnapshot, profile, snapshot } from '../lib/logic';
+import { certificatePath } from '../app/paths';
 import { useStore } from '../lib/store';
 
 export function PassportCard({ name, tier, points }: { name: string; tier: string | null; points: number }) {
@@ -41,7 +42,8 @@ export function Passport() {
   const who = PEOPLE[person];
 
   const issued = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
-  const link = `${window.location.origin}${window.location.pathname}#passport=${encodeSnapshot(snapshot(state, person, issued))}`;
+  const sharePath = certificatePath(encodeSnapshot(snapshot(state, person, issued)));
+  const link = `${window.location.origin}${sharePath}`;
 
   const copy = async () => {
     try {
@@ -79,14 +81,9 @@ export function Passport() {
               <Button variant="primary" onClick={() => void copy()}>
                 Copy link
               </Button>
-              <a
-                href={link}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex min-h-9 items-center rounded-lg border border-line bg-white px-3.5 py-1.5 text-sm font-medium hover:bg-canvas"
-              >
+              <ButtonLink to={sharePath} target="_blank" rel="noreferrer">
                 Open snapshot (new tab)
-              </a>
+              </ButtonLink>
               <span role="status" className="text-sm text-muted">
                 {copied === 'copied' && 'Link copied.'}
                 {copied === 'failed' && 'Could not copy. Select the link and copy it by hand.'}

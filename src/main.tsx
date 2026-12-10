@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { createBrowserRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
 import { ApiError } from './api/client';
-import App from './App';
+import { routes } from './app/routes';
 import { API_MOCK_ENABLED } from './config';
 import './index.css';
 
@@ -13,6 +15,7 @@ const FIRST_SERVER_ERROR = 500;
 const shouldRetry = (failures: number, error: Error): boolean =>
   failures < MAX_RETRIES && !(error instanceof ApiError && error.status < FIRST_SERVER_ERROR);
 
+const router = createBrowserRouter(routes);
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetry } } });
 
 /** The mock is imported on demand so a build that talks to a real backend does not ship it. */
@@ -30,7 +33,7 @@ await startMockApi();
 createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <App />
+      <RouterProvider router={router} />
     </QueryClientProvider>
   </StrictMode>,
 );
