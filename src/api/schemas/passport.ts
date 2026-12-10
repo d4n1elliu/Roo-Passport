@@ -29,6 +29,8 @@ export type BriefingRecord = z.infer<typeof BriefingRecordSchema>;
 /** One volunteer's portable record. Records and briefings are oldest first. */
 export const PassportSchema = z.object({
   name: z.string(),
+  /** Which colours the volunteer's pixel character wears, such as "coral" or "teal". */
+  avatar: z.string(),
   memberNo: z.string(),
   points: z.number(),
   hours: z.number(),

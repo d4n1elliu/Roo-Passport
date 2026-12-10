@@ -4,6 +4,7 @@ import { ButtonLink, Card, Columns, Metric, PageHeader } from '../components/ui'
 import {
   BriefingHistory,
   HistoryCard,
+  PassportArcade,
   PassportCard,
   ShareCard,
   SkillsCard,
@@ -37,6 +38,7 @@ function PassportDetails({ passport }: { passport: PassportData }) {
 
   return (
     <div className="grid gap-4">
+      <PassportArcade name={passport.name} avatar={passport.avatar} shiftsDone={passport.records.length} />
       <Columns>
         <PassportCard name={passport.name} tier={passport.tier} points={passport.points} />
         <ShareCard

@@ -35,6 +35,9 @@
   --color-indigo: #2526a6;
   --color-indigo-soft: #e9e8ff;
   --color-navy: #101326;
+  /* The prototype's Passport banner: bright indigo with the volunteer's name in yellow. */
+  --color-arcade: #3637dc;
+  --color-arcade-yellow: #fefc22;
 
   --radius-card: 13px;
 }
@@ -354,4 +357,22 @@
 .medal-display[data-earned='false'] .medal {
   filter: grayscale(1);
   opacity: 0.8;
+}
+
+/* The pixel character on a Passport, after the prototype: an 11 by 15 grid on a dotted panel. */
+.pixel-avatar {
+  display: grid;
+  grid-template: repeat(15, 1fr) / repeat(11, 1fr);
+  width: clamp(43px, 7vw, 67px);
+  aspect-ratio: 11 / 15;
+}
+
+.arcade-portrait {
+  display: grid;
+  place-items: center;
+  padding: 0.45rem 0.65rem;
+  border: 2px solid #797cf3;
+  background:
+    radial-gradient(#8689ff 1px, transparent 1px) 0 0 / 8px 8px,
+    #292ac1;
 }

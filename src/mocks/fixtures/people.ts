@@ -11,6 +11,8 @@ interface Track {
 
 interface Person {
   id: PersonId;
+  /** The colours of their pixel character. */
+  avatar: string;
   name: string;
   blurb: string;
   daysWaiting: number;
@@ -26,6 +28,7 @@ interface Person {
 export const PEOPLE: Record<PersonId, Person> = {
   maya: {
     id: 'maya',
+    avatar: 'coral',
     name: 'Maya Patel',
     blurb: 'Newcomer',
     daysWaiting: 28,
@@ -37,6 +40,7 @@ export const PEOPLE: Record<PersonId, Person> = {
   },
   alex: {
     id: 'alex',
+    avatar: 'teal',
     name: 'Alex Chen',
     blurb: 'Check-in lead',
     daysWaiting: 6,
@@ -48,6 +52,7 @@ export const PEOPLE: Record<PersonId, Person> = {
   },
   sam: {
     id: 'sam',
+    avatar: 'yellow',
     name: 'Sam Nguyen',
     blurb: 'Newcomer',
     daysWaiting: 12,
@@ -59,6 +64,7 @@ export const PEOPLE: Record<PersonId, Person> = {
   },
   ellie: {
     id: 'ellie',
+    avatar: 'blue',
     name: 'Ellie Martin',
     blurb: 'Returning',
     daysWaiting: 21,
@@ -70,6 +76,7 @@ export const PEOPLE: Record<PersonId, Person> = {
   },
   jordan: {
     id: 'jordan',
+    avatar: 'orange',
     name: 'Jordan Lee',
     blurb: 'Returning',
     daysWaiting: 9,
@@ -81,6 +88,7 @@ export const PEOPLE: Record<PersonId, Person> = {
   },
   aria: {
     id: 'aria',
+    avatar: 'pink',
     name: 'Aria Wilson',
     blurb: 'Returning',
     daysWaiting: 15,
