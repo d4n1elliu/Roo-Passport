@@ -35,6 +35,7 @@ export const routes: RouteObject[] = [
             children: [
               page(PATHS.volunteer, () => import('../pages/Volunteer').then((m) => m.Volunteer)),
               page(PATHS.briefing, () => import('../pages/Briefing').then((m) => m.Briefing)),
+              page(PATHS.missions, () => import('../pages/Missions').then((m) => m.Missions)),
               page(PATHS.awards, () => import('../pages/Awards').then((m) => m.Awards)),
               page(PATHS.passport, () => import('../pages/Passport').then((m) => m.Passport)),
             ],

@@ -35,6 +35,7 @@ is downloaded the first time it is visited.
 | `/`                   | Redirects to the signed-in user's home page              |
 | `/volunteer`          | Choose a task and follow your shift                      |
 | `/volunteer/briefing` | Briefing: quiz, then the Skills Relay game               |
+| `/volunteer/missions` | Shift Missions: the Doors Open practice game             |
 | `/volunteer/awards`   | Tier, badges and standings                               |
 | `/volunteer/passport` | Passport and the share link                              |
 | `/organiser`          | Coverage, criteria, the leaderboard and event metrics    |

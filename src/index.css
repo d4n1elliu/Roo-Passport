@@ -364,6 +364,7 @@
   display: grid;
   grid-template: repeat(15, 1fr) / repeat(11, 1fr);
   width: clamp(43px, 7vw, 67px);
+  max-width: 100%;
   aspect-ratio: 11 / 15;
 }
 
@@ -375,4 +376,252 @@
   background:
     radial-gradient(#8689ff 1px, transparent 1px) 0 0 / 8px 8px,
     #292ac1;
+}
+
+/* The Doors Open rehearsal, after the prototype's arcade cabinet. Container queries keep it usable in a narrow card. */
+.doors-drill {
+  --cabinet-ink: #141341;
+  --cabinet-blue: #3032b2;
+  container-type: inline-size;
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: clamp(0.65rem, 2vw, 1.15rem);
+  border: 3px solid var(--cabinet-ink);
+  background:
+    radial-gradient(#7778e8 1px, transparent 1px) 0 0 / 10px 10px,
+    var(--cabinet-blue);
+  box-shadow: 4px 4px 0 var(--color-ink);
+  color: white;
+}
+.doors-drill :focus-visible {
+  outline: 3px solid var(--color-mint);
+  outline-offset: 3px;
+}
+
+.doors-title {
+  color: var(--color-arcade-yellow);
+  font: 700 clamp(1.2rem, 3.5cqi, 2.15rem) / 1.12 var(--font-display);
+  text-transform: uppercase;
+}
+
+.doors-progress {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.38rem;
+}
+.doors-progress li {
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
+  padding: 0.32rem 0.45rem;
+  border: 2px solid #6969bd;
+  background: #201f6d;
+  font-size: clamp(0.68rem, 2.9cqi, 0.88rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.doors-progress small {
+  color: #deddfa;
+}
+.doors-progress li[data-status='Current'] {
+  border-color: var(--color-arcade-yellow);
+  color: var(--color-arcade-yellow);
+}
+.doors-progress li[data-status='Cleared'] {
+  border-color: var(--color-mint);
+}
+
+.doors-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  padding: 0.45rem 0.6rem;
+  background: var(--cabinet-ink);
+}
+.doors-score {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: white;
+  color: var(--cabinet-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.doors-ticket {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: stretch;
+  gap: 0.65rem;
+  min-width: 0;
+  padding-right: 0.6rem;
+  border: 2px solid var(--color-ink);
+  background: var(--color-arcade-yellow);
+  box-shadow: 3px 3px 0 var(--cabinet-ink);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: grab;
+}
+.doors-ticket:hover,
+.doors-ticket[aria-pressed='true'] {
+  border-color: var(--color-mint);
+  background: #fff582;
+}
+.doors-ticket:active,
+[data-dragging='true'] .doors-ticket {
+  cursor: grabbing;
+}
+.doors-grip {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  border-right: 2px dashed var(--color-ink);
+  background: #ffbf41;
+  font-size: 1.25rem;
+}
+.doors-ticket-copy {
+  display: grid;
+  gap: 0.14rem;
+  padding-block: 0.45rem;
+}
+.doors-ticket-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.doors-ticket small {
+  color: #393411;
+}
+
+.doors-route {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.25rem;
+  font-size: 0.83rem;
+  text-align: center;
+}
+.doors-route span {
+  color: var(--color-mint);
+}
+
+.doors-map {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 2px solid #8585f2;
+  background: var(--cabinet-ink);
+}
+.doors-station {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 2px dashed #8787d8;
+  background: #252377;
+  color: white;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.doors-station-copy {
+  display: grid;
+  gap: 0.12rem;
+}
+.doors-station small {
+  color: #dfdefb;
+  font-size: 0.75rem;
+}
+.doors-station[data-ready='true'] {
+  border-style: solid;
+  border-color: #80f1db;
+  background: #174b55;
+}
+.doors-map[data-armed='true'] .doors-station {
+  border-color: var(--color-mint);
+  cursor: pointer;
+}
+.doors-station[data-hovered='true'],
+.doors-map[data-armed='true'] .doors-station:hover {
+  border-style: solid;
+  border-color: white;
+  background: var(--color-mint);
+  color: var(--cabinet-ink);
+}
+.doors-station[data-hovered='true'] small,
+.doors-map[data-armed='true'] .doors-station:hover small {
+  color: var(--cabinet-ink);
+}
+.doors-drop-label {
+  grid-column: 1 / -1;
+  padding: 0.15rem 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.doors-sprite {
+  display: grid;
+  grid-template: repeat(7, 1fr) / repeat(9, 1fr);
+  width: 2.6rem;
+  aspect-ratio: 9 / 7;
+}
+.doors-sprite [data-pixel='Y'] {
+  background: #ffce49;
+}
+.doors-sprite [data-pixel='T'] {
+  background: #00d6af;
+}
+.doors-sprite [data-pixel='D'] {
+  background: #11133a;
+}
+
+.doors-feedback {
+  padding: 0.45rem 0.6rem;
+  background: var(--color-arcade-yellow);
+  color: var(--color-ink);
+}
+.doors-feedback:empty {
+  display: none;
+}
+.doors-feedback[data-cleared='true'] {
+  background: var(--color-mint);
+}
+
+.doors-action {
+  justify-self: start;
+  padding: 0.4rem 0.9rem;
+  border: 2px solid var(--color-ink);
+  background: var(--color-mint);
+  color: var(--color-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.doors-action:hover {
+  background: var(--color-arcade-yellow);
+}
+
+@container (min-width: 470px) {
+  .doors-map {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .doors-station {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+  .doors-sprite {
+    width: 3.3rem;
+  }
+  .doors-drop-label {
+    width: 100%;
+    border-top: 1px solid currentColor;
+  }
 }

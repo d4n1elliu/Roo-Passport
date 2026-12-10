@@ -4,6 +4,7 @@ export { EarnedMedals } from './EarnedMedals';
 export { HistoryCard } from './HistoryCard';
 export { PassportArcade } from './PassportArcade';
 export { PassportCard } from './PassportCard';
+export { PixelAvatar } from './PixelAvatar';
 export { PointsGuide } from './PointsGuide';
 export { ShareCard } from './ShareCard';
 export { SkillsCard } from './SkillsCard';
