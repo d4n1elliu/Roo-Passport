@@ -1,0 +1,64 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import { http, HttpResponse } from 'msw/http';
+import { describe, expect, it } from 'vitest';
+import { EVENTS_PATH } from '../../api/events';
+import { API_BASE_URL } from '../../config';
+import { EVENTS } from '../../mocks/fixtures/events';
+import { server } from '../../mocks/server';
+import { EventListings } from './EventListings';
+
+const EVENTS_URL = `${API_BASE_URL}${EVENTS_PATH}`;
+
+function renderListings() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <EventListings />
+    </QueryClientProvider>,
+  );
+}
+
+describe('EventListings', () => {
+  it('shows a loading message, then links each event to its organiser page in a new tab', async () => {
+    renderListings();
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading events');
+
+    for (const event of EVENTS) {
+      const link = await screen.findByRole('link', { name: `${event.name} (opens in a new tab)` });
+      expect(link).toHaveAttribute('href', event.listingUrl);
+      expect(link).toHaveAttribute('target', '_blank');
+    }
+  });
+
+  it('shows the date, times and venue for an event', async () => {
+    renderListings();
+
+    expect(await screen.findByText(/^Thursday 10 December 2026 · 6:00\spm – 10:00\spm$/u)).toBeInTheDocument();
+    expect(screen.getByText('WILD LIFE Sydney Zoo, Darling Harbour')).toBeInTheDocument();
+    expect(screen.getByText('7–8 December 2026')).toBeInTheDocument();
+  });
+
+  it('says so when no events are listed', async () => {
+    server.use(http.get(EVENTS_URL, () => HttpResponse.json([])));
+    renderListings();
+
+    expect(await screen.findByText('No events are listed yet.')).toBeInTheDocument();
+  });
+
+  it('shows the error from the API with a way to try again', async () => {
+    server.use(
+      http.get(EVENTS_URL, () =>
+        HttpResponse.json(
+          { title: 'Service unavailable', status: 503, detail: 'Events are offline.' },
+          { status: 503 },
+        ),
+      ),
+    );
+    renderListings();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Events are offline.');
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+});

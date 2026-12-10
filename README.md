@@ -13,6 +13,7 @@ people in it are fictional.
 
 ```bash
 npm install
+cp .env.example .env   # API base URL and the mock switch
 npm run dev      # local dev server
 npm run build    # tsc -b && vite build (must pass with zero type errors)
 npm run preview  # serve the production build
@@ -20,7 +21,22 @@ npm run check    # type check, ESLint, Prettier, Knip (unused code and dependenc
 npm run test     # unit tests only
 ```
 
-Deploy on Vercel with the **Vite** preset (build `npm run build`, output `dist`). No environment variables.
+Deploy on Vercel with the **Vite** preset (build `npm run build`, output `dist`), with the two variables from
+`.env.example` set.
+
+## Mock API
+
+The event listings are fetched from `/api/events` through the typed client in `src/api`. There is no backend yet, so
+[Mock Service Worker](https://mswjs.io) answers that request in the browser from `src/mocks`. The rest of the app
+still reads `localStorage` directly and moves onto the API in later changes.
+
+| Setting             | Default | What it does                                                    |
+| ------------------- | ------- | --------------------------------------------------------------- |
+| `VITE_API_BASE_URL` | `/api`  | Where requests are sent. Use a full URL for a real backend.     |
+| `VITE_API_MOCK`     | `true`  | `true` starts the mock. `false` sends requests to the base URL. |
+
+To switch to a real API, point `VITE_API_BASE_URL` at it and set `VITE_API_MOCK=false`. No frontend code changes. The
+contract the mock implements is in [`docs/api-contract.md`](docs/api-contract.md).
 
 ## Three-minute walkthrough
 
@@ -95,6 +111,9 @@ Briefing Ace (3/3 first try).
 | File                    | What it holds                                                                                                                                                                                      |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/lib/data.ts`       | Typed seed data and rules: union ID types, type guards, people, events, roles, criteria, scenarios.                                                                                                |
+| `src/api/*`             | The typed API client, one file of endpoint functions per resource, and the Zod schemas the types are inferred from.                                                                                |
+| `src/mocks/*`           | Mock Service Worker handlers and the fixtures they serve. Used by the browser in development and by the tests.                                                                                     |
+| `src/features/events`   | The event listings card. `index.ts` is the feature's public entry.                                                                                                                                 |
 | `src/rules/*`           | The selection rules as plain functions with unit tests beside them: `metrics`, `ineligibleReason`, `criterionScores`, `matchTotal` and `compareRank`. No React and no app state.                   |
 | `src/lib/logic.ts`      | The `AppState` shape and the functions that read it: `profile`, `metrics`, `leaderboard`, `candidates`, `offer`, plus snapshot encode/decode. Scoring is delegated to `src/rules`.                 |
 | `src/lib/store.tsx`     | React context: state, view, person, event and the announcement. `act(draft => message)` clones state, applies the change, saves to `localStorage` under a versioned key and sets the announcement. |
@@ -106,6 +125,9 @@ Stack: React 19, TypeScript (strict), Tailwind CSS v4 via `@tailwindcss/vite`, V
 
 ## Notes on the demo data
 
+- The four **Sydney event listings** (Hacks of Kindness, AI Engineer Sydney 2026, Koalas After Dark and Beyond Earth)
+  are real events. Each one links to its organiser's own page, and this project is not affiliated with the
+  organisers.
 - Community AI Night and AI Skills Workshop are fictional MLAI events.
 - Sydney Festival, Vivid Sydney and City2Surf are real Sydney events, included as **demo rosters** with a link to
   the official site. The shift times, places and roles shown for them are invented, no dates are claimed, and this
