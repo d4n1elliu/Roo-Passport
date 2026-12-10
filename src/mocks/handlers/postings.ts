@@ -63,16 +63,20 @@ export const postingHandlers = [
     const task = posting.tasks.find((t) => t.id === input.data.taskId);
     // Stored in the posting's own order, whatever order the boxes were ticked in.
     const slotIds = posting.slots.map((slot) => slot.id).filter((id) => input.data.slotIds.includes(id));
-    if (!task || slotIds.length !== input.data.slotIds.length) return notFound('task or time');
+    const alsoTasks = posting.tasks.filter((t) => t.id !== task?.id && input.data.alsoTaskIds.includes(t.id));
+    const alsoKnown = input.data.alsoTaskIds.every((id) => posting.tasks.some((t) => t.id === id));
+    if (!task || !alsoKnown || slotIds.length !== input.data.slotIds.length) return notFound('task or time');
 
     if (posting.released.includes(person)) return conflict('You released your spot at this event.');
     if (posting.applications[person] || shiftOf(posting, person)) {
       return conflict('You have already applied for this event.');
     }
-    const blocked = ineligibleReason(state, posting, person, task);
+    const blocked = [task, ...alsoTasks]
+      .map((chosen) => ineligibleReason(state, posting, person, chosen))
+      .find((reason) => reason !== null);
     if (blocked) return conflict(`${blocked}.`);
 
-    const application: Application = { taskId: task.id, slotIds };
+    const application: Application = { taskId: task.id, alsoTaskIds: alsoTasks.map((t) => t.id), slotIds };
     posting.applications[person] = application;
     saveState(state);
     return HttpResponse.json(application, { status: 201 });

@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 export const ApplicationInputSchema = z.object({
   taskId: z.string(),
+  /** Other tasks at this posting the volunteer would take if offered. May be empty. */
+  alsoTaskIds: z.array(z.string()),
   slotIds: z.array(z.string()).min(1, 'Choose at least one time you are available.'),
   briefingAcknowledged: z.boolean().refine((ticked) => ticked, 'Tick the box to confirm you have read the briefing.'),
 });
@@ -10,6 +12,7 @@ export type ApplicationInput = z.infer<typeof ApplicationInputSchema>;
 
 export const ApplicationSchema = z.object({
   taskId: z.string(),
+  alsoTaskIds: z.array(z.string()),
   slotIds: z.array(z.string()),
 });
 

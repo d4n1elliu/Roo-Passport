@@ -58,6 +58,21 @@ describe('choosing a task', () => {
     expect(await screen.findByRole('heading', { name: 'Choose a task' })).toBeInTheDocument();
     expect(screen.getByText(/Application for Check-in buddy withdrawn/)).toBeInTheDocument();
   });
+
+  it('lets the volunteer add other tasks they would take, but only ones they are eligible for', async () => {
+    renderAt('/volunteer');
+    await userEvent.click(await screen.findByRole('button', { name: 'Select task: Check-in buddy' }));
+
+    const others = within(screen.getByRole('group', { name: /Other tasks you would take/ }));
+    expect(others.getByRole('checkbox', { name: /Check-in lead/ })).toBeDisabled();
+    expect(others.getByText('Not eligible · Needs lead experience')).toBeInTheDocument();
+
+    await userEvent.click(others.getByRole('checkbox', { name: /Event floor support/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: /I've read the briefing/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Confirm task' }));
+
+    expect(await screen.findByText('You would also take: Event floor support.')).toBeInTheDocument();
+  });
 });
 
 describe('a posting for MLAI community members only', () => {

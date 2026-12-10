@@ -179,6 +179,7 @@ function OfferForm({ postingId, task }: { postingId: string; task: RosterTask })
             {task.candidates.map((candidate) => (
               <option key={candidate.volunteerId} value={candidate.volunteerId}>
                 {candidate.name} · {candidate.total}/100 match
+                {candidate.chosen ? '' : ' · task not chosen'}
               </option>
             ))}
           </optgroup>

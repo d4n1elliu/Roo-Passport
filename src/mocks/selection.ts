@@ -54,10 +54,14 @@ export const seatsFilled = (posting: MockPosting, task: MockTask): number =>
 
 export const hasOpenSeat = (posting: MockPosting, task: MockTask): boolean => seatsFilled(posting, task) < task.seats;
 
-function preference(posting: MockPosting, chosenTaskId: string | undefined, task: MockTask): Preference {
-  if (chosenTaskId === task.id) return 'this-task';
-  const chosen = posting.tasks.find((t) => t.id === chosenTaskId);
-  return chosen?.roleName === task.roleName ? 'same-group' : 'other';
+export const choseTask = (application: MockApplication | undefined, task: MockTask): boolean =>
+  application !== undefined && (application.taskId === task.id || application.alsoTaskIds.includes(task.id));
+
+/** Every task the volunteer said they would take counts as chosen, not only the first one. */
+function preference(posting: MockPosting, application: MockApplication | undefined, task: MockTask): Preference {
+  if (choseTask(application, task)) return 'this-task';
+  const sameGroup = posting.tasks.some((t) => t.roleName === task.roleName && choseTask(application, t));
+  return sameGroup ? 'same-group' : 'other';
 }
 
 function matchScore(
@@ -70,7 +74,7 @@ function matchScore(
   const offered = posting.slots.filter((slot) => application?.slotIds.includes(slot.id));
   const scores = criterionScores({
     metrics: metricsFor(state, person),
-    preference: preference(posting, application?.taskId, task),
+    preference: preference(posting, application, task),
     hasSkill: PEOPLE[person].skills.includes(task.skill),
     windowsCovered: offered.length,
     windowsTotal: posting.slots.length,

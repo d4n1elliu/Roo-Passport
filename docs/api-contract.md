@@ -212,18 +212,20 @@ Applies for a task. Volunteers only.
 
 **Request**
 
-| Field                  | Type     | Notes          |
-| ---------------------- | -------- | -------------- |
-| `taskId`               | string   |                |
-| `slotIds`              | string[] | At least one   |
-| `briefingAcknowledged` | boolean  | Must be `true` |
+| Field                  | Type     | Notes                                                                                      |
+| ---------------------- | -------- | ------------------------------------------------------------------------------------------ |
+| `taskId`               | string   | The first choice                                                                           |
+| `alsoTaskIds`          | string[] | Other tasks the volunteer would take. May be empty. Each must be one they are eligible for |
+| `slotIds`              | string[] | At least one                                                                               |
+| `briefingAcknowledged` | boolean  | Must be `true`                                                                             |
 
 **Response `201`**: `Application`
 
-| Field     | Type     | Notes                           |
-| --------- | -------- | ------------------------------- |
-| `taskId`  | string   |                                 |
-| `slotIds` | string[] | In the posting's own slot order |
+| Field         | Type     | Notes                           |
+| ------------- | -------- | ------------------------------- |
+| `taskId`      | string   |                                 |
+| `alsoTaskIds` | string[] | In the posting's own task order |
+| `slotIds`     | string[] | In the posting's own slot order |
 
 **Response `400`** when the body is invalid. **Response `409`** when the volunteer has already applied, has released
 a shift at this posting, or is not eligible for the task.
@@ -392,7 +394,8 @@ The organiser's view of a posting. Organisers only, as are the next five endpoin
 
 `RosterShift`: `{ id, volunteerName, status, offerReason, late, lateArrival }`, with `status` and `lateArrival` as in
 `Shift`.
-`Candidate`: `{ volunteerId, name, total }`, where `total` is the match score out of 100.
+`Candidate`: `{ volunteerId, name, total, chosen }`, where `total` is the match score out of 100 and `chosen` is
+`false` when the task is not one the applicant said they would take.
 `invitable` on each task is `{ volunteerId, name }[]`: eligible volunteers who have not applied and hold no shift here,
 by name. Empty once every seat is filled.
 
@@ -419,22 +422,24 @@ replacements use the same order.
 
 **Response `200`**: `LeaderboardRow[]`
 
-| Field            | Type            | Notes                                                                                                                                           |
-| ---------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rank`           | number          | From 1                                                                                                                                          |
-| `volunteerId`    | string          |                                                                                                                                                 |
-| `name`           | string          |                                                                                                                                                 |
-| `daysWaiting`    | number          |                                                                                                                                                 |
-| `scoredTask`     | `{ id, title }` | The task this row is scored against                                                                                                             |
-| `chosenTask`     | `{ id, title }` |                                                                                                                                                 |
-| `slotLabels`     | string[]        | The time slots they offered                                                                                                                     |
-| `total`          | number          | 0 to 100                                                                                                                                        |
-| `scores`         | object          | One number from 0 to 1 per criterion, before weighting                                                                                          |
-| `metrics`        | object          | `events`, `hours`, `committed`, `attended`, `released`, `noShows`, and `showUp`, `punctuality`, `briefingAverage` (each `null` without history) |
-| `reliability`    | string          | The applicant's reliability tier, as on the Passport                                                                                            |
-| `history`        | object[]        | Verified shifts at any event, newest first: `{ eventName, taskTitle }`                                                                          |
-| `verifiedSkills` | string[]        | Skills used on a verified shift                                                                                                                 |
-| `standing`       | object          | What the organiser can do about this applicant. See below                                                                                       |
+| Field            | Type              | Notes                                                                                                                                           |
+| ---------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rank`           | number            | From 1                                                                                                                                          |
+| `volunteerId`    | string            |                                                                                                                                                 |
+| `name`           | string            |                                                                                                                                                 |
+| `daysWaiting`    | number            |                                                                                                                                                 |
+| `scoredTask`     | `{ id, title }`   | The task this row is scored against                                                                                                             |
+| `alsoTasks`      | `{ id, title }[]` | Other tasks they said they would take                                                                                                           |
+| `eligibleTasks`  | `{ id, title }[]` | Every task they are eligible for, chosen or not                                                                                                 |
+| `chosenTask`     | `{ id, title }`   |                                                                                                                                                 |
+| `slotLabels`     | string[]          | The time slots they offered                                                                                                                     |
+| `total`          | number            | 0 to 100                                                                                                                                        |
+| `scores`         | object            | One number from 0 to 1 per criterion, before weighting                                                                                          |
+| `metrics`        | object            | `events`, `hours`, `committed`, `attended`, `released`, `noShows`, and `showUp`, `punctuality`, `briefingAverage` (each `null` without history) |
+| `reliability`    | string            | The applicant's reliability tier, as on the Passport                                                                                            |
+| `history`        | object[]          | Verified shifts at any event, newest first: `{ eventName, taskTitle }`                                                                          |
+| `verifiedSkills` | string[]          | Skills used on a verified shift                                                                                                                 |
+| `standing`       | object            | What the organiser can do about this applicant. See below                                                                                       |
 
 `standing.kind` is one of `"can-offer"`, `"has-shift"` (with `taskTitle` and `status`), `"released"`, `"no-show"`, `"ineligible"`
 (with `reason`) or `"task-filled"`.

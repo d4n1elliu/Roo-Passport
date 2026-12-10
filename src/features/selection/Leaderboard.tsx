@@ -112,8 +112,10 @@ function Row({ postingId, row }: { postingId: string; row: LeaderboardRow }) {
             {row.prioritised && <Pill tone="accent">First-timer priority</Pill>}
           </span>
           <p className="text-sm text-muted">
-            Chose {row.chosenTask.title} · {row.slotLabels.join(', ')}
+            Chose {[row.chosenTask, ...row.alsoTasks].map((task) => task.title).join(', ')} ·{' '}
+            {row.slotLabels.join(', ')}
           </p>
+          <p className="text-sm text-muted">Eligible for {row.eligibleTasks.map((task) => task.title).join(', ')}</p>
         </div>
         <p className="text-right leading-none">
           <span className="text-3xl font-semibold tabular-nums">{row.total}</span>

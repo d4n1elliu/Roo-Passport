@@ -168,11 +168,11 @@ export const SEED_TASKS: Record<SeedTaskId, SeedTask> = {
 
 /** Everyone except Maya has already applied, so the organiser view is populated from the start. */
 const SEED_APPLICATIONS: Partial<Record<PersonId, MockApplication>> = {
-  alex: { taskId: 'lead', slotIds: ['setup', 'main', 'packdown'] },
-  sam: { taskId: 'buddy', slotIds: ['main'] },
-  ellie: { taskId: 'floor', slotIds: ['main', 'packdown'] },
-  jordan: { taskId: 'floor', slotIds: ['setup', 'main', 'packdown'] },
-  aria: { taskId: 'floor', slotIds: ['setup', 'main', 'packdown'] },
+  alex: { taskId: 'lead', alsoTaskIds: ['floor'], slotIds: ['setup', 'main', 'packdown'] },
+  sam: { taskId: 'buddy', alsoTaskIds: [], slotIds: ['main'] },
+  ellie: { taskId: 'floor', alsoTaskIds: [], slotIds: ['main', 'packdown'] },
+  jordan: { taskId: 'floor', alsoTaskIds: [], slotIds: ['setup', 'main', 'packdown'] },
+  aria: { taskId: 'floor', alsoTaskIds: [], slotIds: ['setup', 'main', 'packdown'] },
 };
 
 /** The seed roles as templates, as if an organiser had saved them from Community AI Night. */

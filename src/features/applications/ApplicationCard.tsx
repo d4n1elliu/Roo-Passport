@@ -20,6 +20,7 @@ export function ApplicationCard({
     announce(`Application for ${task.title} withdrawn. Choose another task.`);
   });
   const slots = posting.slots.filter((slot) => application.slotIds.includes(slot.id));
+  const alsoTasks = posting.tasks.filter((other) => application.alsoTaskIds.includes(other.id));
 
   return (
     <Card
@@ -30,6 +31,11 @@ export function ApplicationCard({
       <p className="mt-1 text-sm text-muted">
         Meet at {formatTime(posting.meetTime)}, {task.meetingPlace}. The organiser will send offers soon.
       </p>
+      {alsoTasks.length > 0 && (
+        <p className="mt-1 text-sm text-muted">
+          You would also take: {alsoTasks.map((other) => other.title).join(', ')}.
+        </p>
+      )}
       <ul className="mt-3 flex flex-wrap gap-2" aria-label="Your availability">
         {slots.map((slot) => (
           <li key={slot.id}>
