@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readQr } from '../features/passScanner/readQr';
@@ -65,6 +65,32 @@ describe('shift coverage', () => {
 
     expect(await screen.findByText(/Chosen by the organiser from the leaderboard/)).toBeInTheDocument();
     expect(screen.getByText('1 of 3 filled')).toBeInTheDocument();
+  });
+
+  it('invites a volunteer who has not applied, and they see the offer', async () => {
+    renderAt('/organiser');
+    const buddy = row((await screen.findByRole('heading', { name: 'Check-in buddy' })).textContent);
+    const picker = buddy.getByRole('combobox', { name: 'Offer Check-in buddy to' });
+    expect(within(picker).getByRole('group', { name: 'Not applied' })).toBeInTheDocument();
+
+    await userEvent.selectOptions(picker, 'Maya Patel · Direct invite');
+    await userEvent.click(buddy.getByRole('button', { name: 'Offer' }));
+
+    expect(await buddy.findByText('Maya Patel · Offered')).toBeInTheDocument();
+    expect(buddy.getByText(/Direct invitation from the organiser/)).toBeInTheDocument();
+
+    cleanup();
+    signInAs('maya');
+    renderAt('/volunteer');
+    expect(await screen.findByRole('link', { name: 'Accept and start the briefing' })).toBeInTheDocument();
+  });
+
+  it('does not list a volunteer who is not eligible for the task as a direct invite', async () => {
+    renderAt('/organiser');
+    const lead = row((await screen.findByRole('heading', { name: 'Check-in lead' })).textContent);
+    const picker = lead.getByRole('combobox', { name: 'Offer Check-in lead to' });
+
+    expect(within(picker).queryByRole('option', { name: /Maya Patel/ })).not.toBeInTheDocument();
   });
 
   it('verifies a checked-in shift and adds the points chosen', async () => {

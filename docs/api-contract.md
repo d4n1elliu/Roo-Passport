@@ -393,6 +393,8 @@ The organiser's view of a posting. Organisers only, as are the next five endpoin
 `RosterShift`: `{ id, volunteerName, status, offerReason, late, lateArrival }`, with `status` and `lateArrival` as in
 `Shift`.
 `Candidate`: `{ volunteerId, name, total }`, where `total` is the match score out of 100.
+`invitable` on each task is `{ volunteerId, name }[]`: eligible volunteers who have not applied and hold no shift here,
+by name. Empty once every seat is filled.
 
 ### `GET /postings/{postingId}/weights`
 
@@ -465,7 +467,9 @@ What happened at the posting. Organisers only.
 
 ### `POST /postings/{postingId}/offers`
 
-Offers a task to one volunteer.
+Offers a task to one volunteer: an applicant, or one of the task's `invitable` volunteers who has not applied. A direct
+invitation creates no application, and its `offerReason` says it was one. The volunteer accepts or declines it like
+any other offer.
 
 **Request**: `{ "taskId": string, "volunteerId": string }`
 

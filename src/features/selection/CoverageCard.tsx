@@ -147,10 +147,13 @@ function OfferForm({ postingId, task }: { postingId: string; task: RosterTask })
   const offer = useOffer(postingId);
   const [pickedId, setPickedId] = useState<string | null>(null);
   // Fall back to the top candidate when nothing is picked or the pick is no longer available.
-  const selected = task.candidates.find((candidate) => candidate.volunteerId === pickedId) ?? task.candidates[0];
+  const everyone = [...task.candidates, ...task.invitable];
+  const selected = everyone.find((volunteer) => volunteer.volunteerId === pickedId) ?? everyone[0];
   const selectId = `offer-${task.id}`;
 
-  if (!selected) return <p className="mt-1 text-sm text-muted">No eligible applicants yet. {GATE_TEXT[task.gate]}.</p>;
+  if (!selected) {
+    return <p className="mt-1 text-sm text-muted">Nobody is eligible and available yet. {GATE_TEXT[task.gate]}.</p>;
+  }
 
   return (
     <form
@@ -171,11 +174,24 @@ function OfferForm({ postingId, task }: { postingId: string; task: RosterTask })
           setPickedId(e.target.value);
         }}
       >
-        {task.candidates.map((candidate) => (
-          <option key={candidate.volunteerId} value={candidate.volunteerId}>
-            {candidate.name} · {candidate.total}/100 match
-          </option>
-        ))}
+        {task.candidates.length > 0 && (
+          <optgroup label="Applicants">
+            {task.candidates.map((candidate) => (
+              <option key={candidate.volunteerId} value={candidate.volunteerId}>
+                {candidate.name} · {candidate.total}/100 match
+              </option>
+            ))}
+          </optgroup>
+        )}
+        {task.invitable.length > 0 && (
+          <optgroup label="Not applied">
+            {task.invitable.map((volunteer) => (
+              <option key={volunteer.volunteerId} value={volunteer.volunteerId}>
+                {volunteer.name} · Direct invite
+              </option>
+            ))}
+          </optgroup>
+        )}
       </select>
       <Button type="submit" disabled={offer.isPending}>
         Offer

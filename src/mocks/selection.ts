@@ -96,13 +96,21 @@ const rankKey = ({ person, total, prioritised }: Scored) => ({
 const byRank = (a: Scored, b: Scored): number => compareRank(rankKey(a), rankKey(b));
 
 /** Applicants who could be offered this task right now, best match first. */
+const canBeOffered = (state: MockState, posting: MockPosting, person: PersonId, task: MockTask): boolean =>
+  !posting.released.includes(person) &&
+  shiftOf(posting, person) === undefined &&
+  ineligibleReason(state, posting, person, task) === null;
+
+/** Volunteers who have not applied to this posting but could be invited to this task directly, by name. */
+export function invitable(state: MockState, posting: MockPosting, task: MockTask): PersonId[] {
+  return PERSON_IDS.filter(
+    (person) => posting.applications[person] === undefined && canBeOffered(state, posting, person, task),
+  ).sort((a, b) => PEOPLE[a].name.localeCompare(PEOPLE[b].name));
+}
+
 export function candidates(state: MockState, posting: MockPosting, task: MockTask): Scored[] {
   return PERSON_IDS.filter(
-    (person) =>
-      posting.applications[person] !== undefined &&
-      !posting.released.includes(person) &&
-      shiftOf(posting, person) === undefined &&
-      ineligibleReason(state, posting, person, task) === null,
+    (person) => posting.applications[person] !== undefined && canBeOffered(state, posting, person, task),
   )
     .map((person) => ({
       person,

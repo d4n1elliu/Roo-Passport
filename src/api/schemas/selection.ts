@@ -23,6 +23,8 @@ const RosterTaskSchema = z.object({
   shifts: z.array(RosterShiftSchema),
   /** Applicants who could be offered an open seat right now, best match first. Empty once the task is full. */
   candidates: z.array(z.object({ volunteerId: z.string(), name: z.string(), total: z.number() })),
+  /** Eligible volunteers who have not applied and can be invited directly, by name. Empty once the task is full. */
+  invitable: z.array(z.object({ volunteerId: z.string(), name: z.string() })),
 });
 
 export type RosterTask = z.infer<typeof RosterTaskSchema>;

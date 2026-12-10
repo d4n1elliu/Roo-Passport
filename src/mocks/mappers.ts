@@ -18,6 +18,7 @@ import { FLOOR, SEED_TASKS } from './fixtures/postings';
 import {
   candidates,
   hasOpenSeat,
+  invitable,
   ineligibleReason,
   metricsFor,
   rankApplicants,
@@ -267,6 +268,9 @@ export function toRoster(state: MockState, posting: MockPosting): Roster {
             name: PEOPLE[person].name,
             total,
           }))
+        : [],
+      invitable: hasOpenSeat(posting, task)
+        ? invitable(state, posting, task).map((person) => ({ volunteerId: person, name: PEOPLE[person].name }))
         : [],
     })),
   };
