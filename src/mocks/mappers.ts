@@ -117,6 +117,7 @@ export function toShift(state: MockState, posting: MockPosting, shift: MockShift
     status: shift.status,
     offerReason: shift.reason,
     late: shift.late,
+    lateArrival: shift.lateArrival,
     passCode: shift.passCode,
     briefing: briefing ? { score: briefing.score, outOf: briefing.outOf } : null,
     pointsAwarded: state.records.find(mine)?.points ?? null,
@@ -247,6 +248,7 @@ export function toRoster(state: MockState, posting: MockPosting): Roster {
           status: shift.status,
           offerReason: shift.reason,
           late: shift.late,
+          lateArrival: shift.lateArrival,
         })),
       candidates: hasOpenSeat(posting, task)
         ? candidates(state, posting, task).map(({ person, total }) => ({

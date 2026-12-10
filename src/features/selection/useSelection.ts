@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../api/queryKeys';
+import type { LateArrivalDecision } from '../../api/schemas/participation';
 import type { OfferInput } from '../../api/schemas/selection';
 import type { Weights } from '../../api/schemas/weights';
 import {
@@ -10,6 +11,7 @@ import {
   saveWeights,
   sendSuggestedOffers,
 } from '../../api/selection';
+import { decideLateArrival } from '../../api/shifts';
 import { DEFAULT_WEIGHTS } from '../../rules/scoring';
 import { useAnnounce } from '../../shared/announcer';
 
@@ -40,6 +42,29 @@ export function useOffer(postingId: string) {
       return refresh();
     },
     // A refusal usually means the roster moved on, so it is refreshed as well as explained.
+    onError: (error) => {
+      announce(error.message);
+      return refresh();
+    },
+  });
+}
+
+/** The organiser's answer to a volunteer who can only arrive after the briefing. */
+export function useLateArrivalDecision(postingId: string, shiftId: string) {
+  const queryClient = useQueryClient();
+  const announce = useAnnounce();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.posting(postingId) });
+
+  return useMutation({
+    mutationFn: (decision: LateArrivalDecision) => decideLateArrival(shiftId, decision),
+    onSuccess: ({ volunteerName, replacedBy }) => {
+      announce(
+        replacedBy
+          ? `${volunteerName}'s place was offered to ${replacedBy}.`
+          : `You will wait for ${volunteerName}. Their place stays unfilled until they check in.`,
+      );
+      return refresh();
+    },
     onError: (error) => {
       announce(error.message);
       return refresh();

@@ -87,7 +87,7 @@ function PostingSection({ postingId }: { postingId: string }) {
           ]}
           briefingLink={
             <ButtonLink variant="primary" to={PATHS.briefing}>
-              Start the briefing
+              Accept and start the briefing
             </ButtonLink>
           }
           passLink={

@@ -21,7 +21,17 @@ export function Briefing() {
       <div className="grid gap-4">
         <Loadable query={participation} loading="Loading your shift…" failure="Could not load your shift.">
           {({ shift }) =>
-            shift?.status === 'offered' ? (
+            shift?.status === 'offered' && shift.lateArrival === 'asked' ? (
+              <Card title="Waiting for the organiser">
+                <p className="text-muted">
+                  You said you can only arrive after the briefing. Your briefing opens here once the organiser decides
+                  to wait for you.
+                </p>
+                <Toolbar className="mt-4">
+                  <ButtonLink to={PATHS.volunteer}>Back to my shift</ButtonLink>
+                </Toolbar>
+              </Card>
+            ) : shift?.status === 'offered' ? (
               <ShiftBriefing postingId={postingId} shiftId={shift.id} />
             ) : shift ? (
               <BriefingComplete postingId={postingId} taskId={shift.taskId} result={shift.briefing} />

@@ -193,16 +193,17 @@ Where the signed-in volunteer stands with a posting. Volunteers only.
 
 `Shift`
 
-| Field           | Type                                                     | Notes                                                                                           |
-| --------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `id`            | string                                                   |                                                                                                 |
-| `taskId`        | string                                                   |                                                                                                 |
-| `status`        | `"offered" \| "confirmed" \| "checked-in" \| "verified"` |                                                                                                 |
-| `offerReason`   | string                                                   | Why this volunteer was chosen, with the match score                                             |
-| `late`          | boolean                                                  |                                                                                                 |
-| `passCode`      | string \| null                                           | The code on the volunteer's event pass, such as `VP-3F9A1C07`. Issued when the briefing is done |
-| `briefing`      | `{ score, outOf }` \| null                               | Quiz questions right first try. `null` until the quiz is done, and for a task with no quiz      |
-| `pointsAwarded` | number \| null                                           | `null` until an organiser verifies the shift                                                    |
+| Field           | Type                                                     | Notes                                                                                                                                 |
+| --------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`            | string                                                   |                                                                                                                                       |
+| `taskId`        | string                                                   |                                                                                                                                       |
+| `status`        | `"offered" \| "confirmed" \| "checked-in" \| "verified"` |                                                                                                                                       |
+| `offerReason`   | string                                                   | Why this volunteer was chosen, with the match score                                                                                   |
+| `late`          | boolean                                                  |                                                                                                                                       |
+| `lateArrival`   | `"asked" \| "waiting"` \| null                           | Set when the volunteer can only arrive after the briefing: `asked` until the organiser decides, then `waiting` if they keep the place |
+| `passCode`      | string \| null                                           | The code on the volunteer's event pass, such as `VP-3F9A1C07`. Issued when the briefing is done                                       |
+| `briefing`      | `{ score, outOf }` \| null                               | Quiz questions right first try. `null` until the quiz is done, and for a task with no quiz                                            |
+| `pointsAwarded` | number \| null                                           | `null` until an organiser verifies the shift                                                                                          |
 
 ### `POST /postings/{postingId}/applications`
 
@@ -262,6 +263,26 @@ image, or typed.
 
 **Response `404`** when no pass for this event has that code. **Response `409`** when the volunteer is already checked
 in.
+
+### `POST /shifts/{shiftId}/late-arrival`
+
+The volunteer's answer to an offer when they can only arrive after the briefing. Sets `lateArrival` to `asked` and
+`late` to true. The briefing cannot be completed until the organiser decides.
+
+**Response `200`**: `Shift`. **Response `409`** unless the shift is a new offer.
+
+### `PUT /shifts/{shiftId}/late-arrival/decision`
+
+Organisers only. Answers a late arrival.
+
+**Request**: `{ "decision": "wait" | "replace" }`. `wait` keeps the volunteer's place (`lateArrival` becomes
+`waiting`). `replace` takes them off the shift and offers it to the next eligible applicant by the usual ranking.
+
+**Response `200`**: `{ "volunteerName": string, "replacedBy": string | null }`, where `replacedBy` is the newly
+offered volunteer, or `null` after `wait`.
+
+**Response `409`** when the shift has no late arrival waiting for a decision, or when `replace` is chosen and nobody
+else is eligible (the late volunteer then keeps the place).
 
 ### `GET /volunteers/me/metrics`
 
@@ -352,7 +373,8 @@ The organiser's view of a posting. Organisers only, as are the next five endpoin
 | `shifts`     | `RosterShift[]` | One per filled seat                                                                  |
 | `candidates` | `Candidate[]`   | Who could be offered the task now, best match first. Empty once every seat is filled |
 
-`RosterShift`: `{ id, volunteerName, status, offerReason, late }`, with `status` as in `Shift`.
+`RosterShift`: `{ id, volunteerName, status, offerReason, late, lateArrival }`, with `status` and `lateArrival` as in
+`Shift`.
 `Candidate`: `{ volunteerId, name, total }`, where `total` is the match score out of 100.
 
 ### `GET /postings/{postingId}/weights`

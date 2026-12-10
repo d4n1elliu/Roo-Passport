@@ -3,7 +3,7 @@ import type { Roster, RosterShift, RosterTask } from '../../api/schemas/selectio
 import { Button, Card, Pill, Toolbar, selectClass } from '../../components/ui';
 import { GATE_TEXT, optionNotes } from '../postings';
 import { SHIFT_STATUS, VerifyForm } from '../shifts';
-import { useOffer, useSuggestedOffers } from './useSelection';
+import { useLateArrivalDecision, useOffer, useSuggestedOffers } from './useSelection';
 
 const WAITING_FOR: Partial<Record<keyof typeof SHIFT_STATUS, string>> = {
   offered: 'Waiting for the volunteer to finish the briefing.',
@@ -83,21 +83,60 @@ function TaskRow({ postingId, task }: { postingId: string; task: RosterTask }) {
 
 function ShiftRow({ postingId, shift, taskTitle }: { postingId: string; shift: RosterShift; taskTitle: string }) {
   const status = SHIFT_STATUS[shift.status];
+  const arrived = shift.status === 'checked-in' || shift.status === 'verified';
 
   return (
     <li>
       <Pill tone={status.tone}>
         {shift.volunteerName} · {status.label}
       </Pill>
-      {shift.late && shift.status === 'confirmed' && (
+      {shift.lateArrival === 'waiting' && !arrived && (
+        <span className="ml-1.5">
+          <Pill tone="pending">Waiting for arrival</Pill>
+        </span>
+      )}
+      {shift.late && shift.lateArrival === null && shift.status === 'confirmed' && (
         <span className="ml-1.5">
           <Pill tone="pending">Running late</Pill>
         </span>
       )}
       <p className="mt-1 text-sm text-muted">{shift.offerReason}</p>
-      {WAITING_FOR[shift.status] && <p className="mt-1 text-xs text-muted">{WAITING_FOR[shift.status]}</p>}
+      {shift.lateArrival === 'asked' ? (
+        <LateArrivalDecision postingId={postingId} shift={shift} />
+      ) : (
+        WAITING_FOR[shift.status] && <p className="mt-1 text-xs text-muted">{WAITING_FOR[shift.status]}</p>
+      )}
       {shift.status === 'checked-in' && <VerifyForm postingId={postingId} shift={shift} taskTitle={taskTitle} />}
     </li>
+  );
+}
+
+/** Shown when a volunteer can only arrive after the briefing: keep their place, or offer it to the next person. */
+function LateArrivalDecision({ postingId, shift }: { postingId: string; shift: RosterShift }) {
+  const decide = useLateArrivalDecision(postingId, shift.id);
+
+  return (
+    <div className="mt-2 rounded-lg border border-line bg-pending-soft p-3">
+      <p className="text-sm">{shift.volunteerName} can only arrive after the briefing.</p>
+      <Toolbar className="mt-2">
+        <Button
+          disabled={decide.isPending}
+          onClick={() => {
+            decide.mutate('wait');
+          }}
+        >
+          Wait for volunteer
+        </Button>
+        <Button
+          disabled={decide.isPending}
+          onClick={() => {
+            decide.mutate('replace');
+          }}
+        >
+          Offer to next candidate
+        </Button>
+      </Toolbar>
+    </div>
   );
 }
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ScenarioSchema } from '../api/schemas/briefing';
-import { ShiftStatusSchema } from '../api/schemas/participation';
+import { LateArrivalSchema, ShiftStatusSchema } from '../api/schemas/participation';
 import { GateSchema, POSTING_OPTIONS, RoleTemplateSchema } from '../api/schemas/posting';
 import { WeightsSchema } from '../api/schemas/weights';
 import { pointsFor } from '../rules/points';
@@ -10,7 +10,7 @@ import { SEED_TASKS, seedPostings, seedTemplates } from './fixtures/postings';
 import { SCENARIOS } from './fixtures/scenarios';
 
 /** Bump the version when MockState changes shape, so stale saves are ignored rather than misread. */
-const STATE_KEY = 'volunteer-passport:mock:v6';
+const STATE_KEY = 'volunteer-passport:mock:v7';
 
 const PersonIdSchema = z.enum(PERSON_IDS);
 
@@ -45,6 +45,7 @@ const ShiftSchema = z.object({
   reason: z.string(),
   score: z.number(),
   late: z.boolean(),
+  lateArrival: LateArrivalSchema,
   /** The code on the volunteer's event pass. null until the briefing is done. */
   passCode: z.string().nullable(),
 });
