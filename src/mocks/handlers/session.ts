@@ -4,15 +4,21 @@ import { DEMO_ACCOUNTS_PATH, SESSION_PATH } from '../../api/session';
 import { API_BASE_URL } from '../../config';
 import { accountFor, mockTokenFor, unauthorized } from '../auth';
 import { ACCOUNTS, type Account } from '../fixtures/accounts';
+import { isPerson } from '../fixtures/people';
+import { nameOf } from '../profile';
+import { loadState } from '../state';
 
-const toUser = ({ id, name, role }: Account): User => ({ id, name, role });
+/** A volunteer goes by the name on their Passport, which they may have changed. */
+const displayName = ({ id, name }: Account): string => (isPerson(id) ? nameOf(loadState(), id) : name);
 
-const toDemoAccount = ({ name, role, description, email, password }: Account): DemoAccount => ({
-  name,
-  role,
-  description,
-  email,
-  password,
+const toUser = (account: Account): User => ({ id: account.id, name: displayName(account), role: account.role });
+
+const toDemoAccount = (account: Account): DemoAccount => ({
+  name: displayName(account),
+  role: account.role,
+  description: account.description,
+  email: account.email,
+  password: account.password,
 });
 
 export const sessionHandlers = [

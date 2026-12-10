@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { renderAt } from '../test/renderAt';
@@ -42,6 +42,11 @@ describe('Shift Missions', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(screen.getByRole('button', { name: '▶ Start the rehearsal' })).toBeInTheDocument();
+
+    cleanup();
+    renderAt('/volunteer/passport');
+    expect(await screen.findByText('1 practice run completed')).toBeInTheDocument();
+    expect(screen.getByText(/Latest: \d+s · 1 retry/)).toBeInTheDocument();
   });
 
   it('walks the organiser scenario from a cancellation to a stamp in the volunteer’s Passport', async () => {

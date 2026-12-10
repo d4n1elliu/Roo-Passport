@@ -1,6 +1,17 @@
+import type { ReactNode } from 'react';
 import { PixelAvatar } from './PixelAvatar';
 
-export function PassportArcade({ name, avatar, shiftsDone }: { name: string; avatar: string; shiftsDone: number }) {
+export function PassportArcade({
+  name,
+  avatar,
+  shiftsDone,
+  action,
+}: {
+  name: string;
+  avatar: string;
+  shiftsDone: number;
+  action?: ReactNode;
+}) {
   return (
     <section
       aria-label="Volunteer"
@@ -14,6 +25,7 @@ export function PassportArcade({ name, avatar, shiftsDone }: { name: string; ava
           {name}
         </h2>
         <p className="mt-1.5 text-[#eeeeff]">{shiftsDone > 0 ? 'Returning volunteer' : 'Newcomer'}</p>
+        {action && <div className="mt-3">{action}</div>}
       </div>
     </section>
   );

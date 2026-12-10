@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadState, saveState } from '../mocks/state';
@@ -227,6 +227,43 @@ describe('Passport', () => {
     const banner = within(await screen.findByRole('region', { name: 'Volunteer' }));
     expect(banner.getByRole('heading', { name: 'Alex Chen' })).toBeInTheDocument();
     expect(banner.getByText('Returning volunteer')).toBeInTheDocument();
+  });
+
+  it('saves a new display name and avatar, and organisers see the new name', async () => {
+    signInAs('alex');
+    renderAt('/volunteer/passport');
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit Passport' }));
+
+    const name = screen.getByRole('textbox', { name: /Your name/ });
+    expect(name).toHaveValue('Alex Chen');
+    expect(screen.getByRole('radio', { name: 'Teal' })).toBeChecked();
+    await userEvent.clear(name);
+    await userEvent.click(screen.getByRole('button', { name: 'Save Passport' }));
+    expect(await screen.findByText('Enter your name.')).toBeInTheDocument();
+
+    await userEvent.type(name, 'Lex Chen');
+    await userEvent.click(screen.getByRole('radio', { name: 'Pink' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save Passport' }));
+
+    expect(await screen.findByText('Your Volunteer Passport was saved.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Lex Chen', level: 2 })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Edit your Passport' })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Signed in as').parentElement).toHaveTextContent('Lex Chen');
+    });
+
+    cleanup();
+    signInAs('priya');
+    renderAt('/organiser');
+    expect(await screen.findByRole('heading', { name: 'Lex Chen' })).toBeInTheDocument();
+  });
+
+  it('invites a volunteer with no practice runs to try the briefing game', async () => {
+    signInAs('maya');
+    renderAt('/volunteer/passport');
+
+    expect(await screen.findByText('Practise the Hacks of Kindness opening before your shift.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open briefing game' })).toHaveAttribute('href', '/volunteer/missions');
   });
 
   it('shows the reliability tier, what it means, and any recorded no-show', async () => {

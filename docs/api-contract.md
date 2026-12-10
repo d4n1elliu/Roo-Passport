@@ -65,11 +65,11 @@ Returns the signed-in user. The frontend calls it on load to restore a session f
 
 **Response `200`**: `User`
 
-| Field  | Type                         | Notes                                 |
-| ------ | ---------------------------- | ------------------------------------- |
-| `id`   | string                       |                                       |
-| `name` | string                       |                                       |
-| `role` | `"volunteer" \| "organiser"` | Decides which pages the user can open |
+| Field  | Type                         | Notes                                               |
+| ------ | ---------------------------- | --------------------------------------------------- |
+| `id`   | string                       |                                                     |
+| `name` | string                       | For a volunteer, the display name on their Passport |
+| `role` | `"volunteer" \| "organiser"` | Decides which pages the user can open               |
 
 **Response `401`**: problem details, when the token is missing or not recognised.
 
@@ -540,12 +540,30 @@ The signed-in volunteer's portable record. Volunteers only.
 | `skills`       | object[]               | `{ name, verified }`. Verified means used on a verified shift                                                                                                                          |
 | `reliability`  | string                 | `"new"`, `"building"` or `"consistent"`. See the rule below                                                                                                                            |
 | `noShowEvents` | string[]               | Names of events where an organiser recorded a no-show, oldest first                                                                                                                    |
+| `practice`     | object                 | `{ runs, latest }` for the Doors Open practice game. `latest` is `{ seconds, retries }`, or `null` before the first run                                                                |
 | `records`      | object[]               | Verified shifts, oldest first: `{ eventName, date, taskTitle, hours, points, onTime, mentored, feedback, stamp }`. `stamp` is true for a shift recorded by the Shift Missions scenario |
 | `briefings`    | object[]               | Oldest first: `{ eventName, taskTitle, score, outOf }`                                                                                                                                 |
 
 **Reliability tier.** Only shifts where attendance was recorded count: verified shifts and confirmed no-shows.
 Released spots and unanswered offers do not. With no such outcome the tier is `new`. With at least three, and on-time
 arrival for at least two of every three, it is `consistent`. Otherwise it is `building`.
+
+### `PUT /volunteers/me/profile`
+
+Sets how the signed-in volunteer appears on their Passport, on rosters and in standings. Volunteers only.
+
+**Request and response `200`**: `{ "name": string, "avatar": string }`. `name` is 1 to 50 characters after trimming.
+`avatar` is one of `coral`, `teal`, `yellow`, `blue`, `orange` or `pink`.
+
+**Response `400`** when either is missing or invalid.
+
+### `POST /volunteers/me/practice-runs`
+
+Records one finished run of the Doors Open practice game. Volunteers only.
+
+**Request**: `{ "seconds": number, "retries": number }`, whole numbers, `seconds` at least 1.
+
+**Response `201`**: `{ runs, latest }`, as `practice` on the Passport.
 
 ### `GET /volunteers/standings`
 

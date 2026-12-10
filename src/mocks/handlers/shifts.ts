@@ -21,7 +21,8 @@ import {
 import { API_BASE_URL } from '../../config';
 import { pointsFor } from '../../rules/points';
 import { conflict, forbidden, invalid, isOrganiser, notFound, volunteerFor } from '../auth';
-import { PEOPLE, type PersonId } from '../fixtures/people';
+import { type PersonId } from '../fixtures/people';
+import { nameOf } from '../profile';
 import { issuePassCode } from '../passCode';
 import { toBriefing, toShift } from '../mappers';
 import { candidates, offer } from '../selection';
@@ -64,7 +65,7 @@ function handOn(state: MockState, posting: MockPosting, task: MockTask, shift: M
   const next = candidates(state, posting, task)[0];
   if (!next) return null;
   posting.shifts.push(offer(state, posting, task, next.person, REPLACEMENT_REASON));
-  return PEOPLE[next.person].name;
+  return nameOf(state, next.person);
 }
 
 export const shiftHandlers = [
@@ -126,7 +127,7 @@ export const shiftHandlers = [
     if (!input.success) return invalid('Choose to wait or to offer the place to the next person.');
     if (shift.lateArrival !== 'asked') return conflict('There is no late arrival to decide for this shift.');
 
-    const volunteerName = PEOPLE[shift.person].name;
+    const volunteerName = nameOf(state, shift.person);
     const result: LateArrivalResult = { volunteerName, replacedBy: null };
     if (input.data.decision === 'wait') {
       shift.lateArrival = 'waiting';
@@ -155,7 +156,7 @@ export const shiftHandlers = [
     }
 
     const result: RemovalResult = {
-      volunteerName: PEOPLE[shift.person].name,
+      volunteerName: nameOf(state, shift.person),
       replacedBy: handOn(state, posting, task, shift),
     };
     saveState(state);

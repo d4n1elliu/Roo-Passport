@@ -26,6 +26,7 @@ import {
   seatsFilled,
   shiftOf,
 } from './selection';
+import { avatarOf, nameOf } from './profile';
 import type { MockPosting, MockShift, MockState, MockTask } from './state';
 
 const MINUTES_PER_HOUR = 60;
@@ -257,7 +258,7 @@ export function toRoster(state: MockState, posting: MockPosting): Roster {
         .filter((shift) => shift.taskId === task.id)
         .map((shift) => ({
           id: shift.id,
-          volunteerName: PEOPLE[shift.person].name,
+          volunteerName: nameOf(state, shift.person),
           status: shift.status,
           offerReason: shift.reason,
           late: shift.late,
@@ -266,13 +267,13 @@ export function toRoster(state: MockState, posting: MockPosting): Roster {
       candidates: hasOpenSeat(posting, task)
         ? candidates(state, posting, task).map(({ person, total }) => ({
             volunteerId: person,
-            name: PEOPLE[person].name,
+            name: nameOf(state, person),
             total,
             chosen: choseTask(posting.applications[person], task),
           }))
         : [],
       invitable: hasOpenSeat(posting, task)
-        ? invitable(state, posting, task).map((person) => ({ volunteerId: person, name: PEOPLE[person].name }))
+        ? invitable(state, posting, task).map((person) => ({ volunteerId: person, name: nameOf(state, person) }))
         : [],
     })),
   };
@@ -292,7 +293,7 @@ export function toEventMetrics(state: MockState, posting: MockPosting): EventMet
         const record = state.records.find(mine);
         return {
           volunteerId: shift.person,
-          name: PEOPLE[shift.person].name,
+          name: nameOf(state, shift.person),
           taskTitle: task.title,
           status: shift.status,
           late: shift.late,
@@ -323,8 +324,8 @@ export function toEventMetrics(state: MockState, posting: MockPosting): EventMet
     volunteers,
     released: posting.released
       .filter((person) => !posting.noShows.includes(person))
-      .map((person) => PEOPLE[person].name),
-    noShows: posting.noShows.map((person) => PEOPLE[person].name),
+      .map((person) => nameOf(state, person)),
+    noShows: posting.noShows.map((person) => nameOf(state, person)),
   };
 }
 
@@ -354,7 +355,7 @@ export function toLeaderboard(state: MockState, posting: MockPosting, scoreAgain
       return {
         rank,
         volunteerId: person,
-        name: PEOPLE[person].name,
+        name: nameOf(state, person),
         daysWaiting: PEOPLE[person].daysWaiting,
         prioritised,
         scoredTask: { id: task.id, title: task.title },
@@ -393,8 +394,8 @@ const recordsOf = (state: MockState, person: PersonId) => state.records.filter((
 const pointsOf = (state: MockState, person: PersonId): number =>
   recordsOf(state, person).reduce((sum, r) => sum + r.points, 0);
 
-export function toMission(): Mission {
-  const candidate = (person: PersonId) => ({ volunteerId: person, name: PEOPLE[person].name });
+export function toMission(state: MockState): Mission {
+  const candidate = (person: PersonId) => ({ volunteerId: person, name: nameOf(state, person) });
   return {
     eventName: MISSION.event.name,
     listingUrl: MISSION.event.listingUrl,
@@ -404,7 +405,7 @@ export function toMission(): Mission {
     meetTime: MISSION.meetTime,
     lateTime: MISSION.lateTime,
     hours: MISSION.hours,
-    leadName: PEOPLE[MISSION.lead].name,
+    leadName: nameOf(state, MISSION.lead),
     buddy: candidate(MISSION.buddy),
     waitlist: MISSION.waitlist.map(candidate),
   };
@@ -413,6 +414,12 @@ export function toMission(): Mission {
 export function toMissionStampResult(state: MockState, person: PersonId): MissionStampResult {
   const points = pointsOf(state, person);
   return { points, tier: tierFor(points)?.name ?? null };
+}
+
+export function toPracticeSummary(state: MockState, person: PersonId) {
+  const runs = state.practiceRuns.filter((run) => run.person === person);
+  const latest = runs.at(-1);
+  return { runs: runs.length, latest: latest ? { seconds: latest.seconds, retries: latest.retries } : null };
 }
 
 export function toPassport(state: MockState, person: PersonId): Passport {
@@ -427,8 +434,8 @@ export function toPassport(state: MockState, person: PersonId): Passport {
   const skillNames = [...new Set([...verifiedSkills, ...PEOPLE[person].skills])];
 
   return {
-    name: PEOPLE[person].name,
-    avatar: PEOPLE[person].avatar,
+    name: nameOf(state, person),
+    avatar: avatarOf(state, person),
     memberNo: PEOPLE[person].memberNo,
     points,
     hours: records.reduce((sum, r) => sum + r.hours, 0),
@@ -441,6 +448,7 @@ export function toPassport(state: MockState, person: PersonId): Passport {
       earned: progress[id] === BADGE_GOALS[id],
       progress: { count: progress[id], goal: BADGE_GOALS[id] },
     })),
+    practice: toPracticeSummary(state, person),
     skills: skillNames.map((name) => ({ name, verified: verifiedSkills.has(name) })),
     reliability: reliabilityTier(metricsFor(state, person)),
     noShowEvents: state.postings.filter((posting) => posting.noShows.includes(person)).map((p) => p.eventName),
@@ -465,6 +473,6 @@ export function toPassport(state: MockState, person: PersonId): Passport {
 export function toStandings(state: MockState) {
   return PERSON_IDS.map((person) => {
     const points = pointsOf(state, person);
-    return { volunteerId: person, name: PEOPLE[person].name, points, tier: tierFor(points)?.name ?? null };
+    return { volunteerId: person, name: nameOf(state, person), points, tier: tierFor(points)?.name ?? null };
   }).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
 }

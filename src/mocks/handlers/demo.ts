@@ -17,7 +17,7 @@ export const demoHandlers = [
   }),
 
   http.get(`${API_BASE_URL}${MISSION_PATH}`, ({ request }) =>
-    accountFor(request) ? HttpResponse.json(toMission()) : unauthorized(),
+    accountFor(request) ? HttpResponse.json(toMission(loadState())) : unauthorized(),
   ),
 
   http.post(`${API_BASE_URL}${MISSION_STAMPS_PATH}`, async ({ request }) => {
