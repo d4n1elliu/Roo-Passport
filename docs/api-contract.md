@@ -417,19 +417,22 @@ replacements use the same order.
 
 **Response `200`**: `LeaderboardRow[]`
 
-| Field         | Type            | Notes                                                                                                                                           |
-| ------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rank`        | number          | From 1                                                                                                                                          |
-| `volunteerId` | string          |                                                                                                                                                 |
-| `name`        | string          |                                                                                                                                                 |
-| `daysWaiting` | number          |                                                                                                                                                 |
-| `scoredTask`  | `{ id, title }` | The task this row is scored against                                                                                                             |
-| `chosenTask`  | `{ id, title }` |                                                                                                                                                 |
-| `slotLabels`  | string[]        | The time slots they offered                                                                                                                     |
-| `total`       | number          | 0 to 100                                                                                                                                        |
-| `scores`      | object          | One number from 0 to 1 per criterion, before weighting                                                                                          |
-| `metrics`     | object          | `events`, `hours`, `committed`, `attended`, `released`, `noShows`, and `showUp`, `punctuality`, `briefingAverage` (each `null` without history) |
-| `standing`    | object          | What the organiser can do about this applicant. See below                                                                                       |
+| Field            | Type            | Notes                                                                                                                                           |
+| ---------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rank`           | number          | From 1                                                                                                                                          |
+| `volunteerId`    | string          |                                                                                                                                                 |
+| `name`           | string          |                                                                                                                                                 |
+| `daysWaiting`    | number          |                                                                                                                                                 |
+| `scoredTask`     | `{ id, title }` | The task this row is scored against                                                                                                             |
+| `chosenTask`     | `{ id, title }` |                                                                                                                                                 |
+| `slotLabels`     | string[]        | The time slots they offered                                                                                                                     |
+| `total`          | number          | 0 to 100                                                                                                                                        |
+| `scores`         | object          | One number from 0 to 1 per criterion, before weighting                                                                                          |
+| `metrics`        | object          | `events`, `hours`, `committed`, `attended`, `released`, `noShows`, and `showUp`, `punctuality`, `briefingAverage` (each `null` without history) |
+| `reliability`    | string          | The applicant's reliability tier, as on the Passport                                                                                            |
+| `history`        | object[]        | Verified shifts at any event, newest first: `{ eventName, taskTitle }`                                                                          |
+| `verifiedSkills` | string[]        | Skills used on a verified shift                                                                                                                 |
+| `standing`       | object          | What the organiser can do about this applicant. See below                                                                                       |
 
 `standing.kind` is one of `"can-offer"`, `"has-shift"` (with `taskTitle` and `status`), `"released"`, `"no-show"`, `"ineligible"`
 (with `reason`) or `"task-filled"`.
@@ -514,20 +517,26 @@ The signed-in volunteer's portable record. Volunteers only.
 
 **Response `200`**: `Passport`
 
-| Field       | Type                   | Notes                                                                                                                                                                                  |
-| ----------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`      | string                 |                                                                                                                                                                                        |
-| `avatar`    | string                 | Which colours the volunteer's pixel character wears: `coral`, `teal`, `yellow`, `blue`, `orange` or `pink`. The client draws an unknown value in teal.                                 |
-| `memberNo`  | string                 |                                                                                                                                                                                        |
-| `points`    | number                 |                                                                                                                                                                                        |
-| `hours`     | number                 |                                                                                                                                                                                        |
-| `tier`      | string \| null         | `null` below the first tier                                                                                                                                                            |
-| `nextTier`  | `{ name, at }` \| null | `null` at the top tier                                                                                                                                                                 |
-| `tiers`     | `{ name, at }[]`       | Every tier, lowest first                                                                                                                                                               |
-| `badges`    | object[]               | `{ id, name, how, earned, progress: { count, goal } }`. `count` never passes `goal`; the badge is earned when they are equal                                                           |
-| `skills`    | object[]               | `{ name, verified }`. Verified means used on a verified shift                                                                                                                          |
-| `records`   | object[]               | Verified shifts, oldest first: `{ eventName, date, taskTitle, hours, points, onTime, mentored, feedback, stamp }`. `stamp` is true for a shift recorded by the Shift Missions scenario |
-| `briefings` | object[]               | Oldest first: `{ eventName, taskTitle, score, outOf }`                                                                                                                                 |
+| Field          | Type                   | Notes                                                                                                                                                                                  |
+| -------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`         | string                 |                                                                                                                                                                                        |
+| `avatar`       | string                 | Which colours the volunteer's pixel character wears: `coral`, `teal`, `yellow`, `blue`, `orange` or `pink`. The client draws an unknown value in teal.                                 |
+| `memberNo`     | string                 |                                                                                                                                                                                        |
+| `points`       | number                 |                                                                                                                                                                                        |
+| `hours`        | number                 |                                                                                                                                                                                        |
+| `tier`         | string \| null         | `null` below the first tier                                                                                                                                                            |
+| `nextTier`     | `{ name, at }` \| null | `null` at the top tier                                                                                                                                                                 |
+| `tiers`        | `{ name, at }[]`       | Every tier, lowest first                                                                                                                                                               |
+| `badges`       | object[]               | `{ id, name, how, earned, progress: { count, goal } }`. `count` never passes `goal`; the badge is earned when they are equal                                                           |
+| `skills`       | object[]               | `{ name, verified }`. Verified means used on a verified shift                                                                                                                          |
+| `reliability`  | string                 | `"new"`, `"building"` or `"consistent"`. See the rule below                                                                                                                            |
+| `noShowEvents` | string[]               | Names of events where an organiser recorded a no-show, oldest first                                                                                                                    |
+| `records`      | object[]               | Verified shifts, oldest first: `{ eventName, date, taskTitle, hours, points, onTime, mentored, feedback, stamp }`. `stamp` is true for a shift recorded by the Shift Missions scenario |
+| `briefings`    | object[]               | Oldest first: `{ eventName, taskTitle, score, outOf }`                                                                                                                                 |
+
+**Reliability tier.** Only shifts where attendance was recorded count: verified shifts and confirmed no-shows.
+Released spots and unanswered offers do not. With no such outcome the tier is `new`. With at least three, and on-time
+arrival for at least two of every three, it is `consistent`. Otherwise it is `building`.
 
 ### `GET /volunteers/standings`
 

@@ -229,6 +229,33 @@ describe('Passport', () => {
     expect(banner.getByText('Returning volunteer')).toBeInTheDocument();
   });
 
+  it('shows the reliability tier, what it means, and any recorded no-show', async () => {
+    const state = loadState();
+    const posting = state.postings.find((p) => p.id === SEED_POSTING_ID);
+    if (!posting) throw new Error('The seed posting is missing.');
+    posting.released.push('alex');
+    posting.noShows.push('alex');
+    saveState(state);
+    signInAs('alex');
+    renderAt('/volunteer/passport');
+
+    const heading = await screen.findByRole('heading', { name: 'Reliability tier' });
+    const card = within(heading.closest('section') ?? document.body);
+    expect(card.getByText(/On time for at least two of every three recorded shifts\./)).toBeInTheDocument();
+    expect(card.getByText(/^Consistent/, { selector: 'li[aria-current="step"] > span' })).toBeInTheDocument();
+    expect(card.getByText('Community AI Night')).toBeInTheDocument();
+  });
+
+  it('calls a volunteer with no recorded attendance new', async () => {
+    signInAs('maya');
+    renderAt('/volunteer/passport');
+
+    const heading = await screen.findByRole('heading', { name: 'Reliability tier' });
+    expect(
+      within(heading.closest('section') ?? document.body).getByText(/No attendance recorded yet\./),
+    ).toBeInTheDocument();
+  });
+
   it('lists verified shifts with Australian dates, newest first', async () => {
     signInAs('alex');
     renderAt('/volunteer/passport');

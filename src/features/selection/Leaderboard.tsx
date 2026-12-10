@@ -4,6 +4,7 @@ import { Button, Card, Pill, selectClass, type Tone } from '../../components/ui'
 import { CRITERION_IDS } from '../../rules/scoring';
 import { formatPercent } from '../../shared/lib/formatPercent';
 import { Loadable } from '../../shared/Loadable';
+import { RELIABILITY_LABEL } from '../passport';
 import { SHIFT_STATUS } from '../shifts';
 import { CRITERIA_TEXT } from './criteriaText';
 import { useLeaderboard, useOffer } from './useSelection';
@@ -105,7 +106,11 @@ function Row({ postingId, row }: { postingId: string; row: LeaderboardRow }) {
         </span>
         <div className="min-w-40 flex-1">
           <h3 className="font-semibold">{row.name}</h3>
-          {row.prioritised && <Pill tone="accent">First-timer priority</Pill>}
+          <span className="flex flex-wrap gap-1">
+            <Pill>{row.history.length > 0 ? 'Returning' : 'Newcomer'}</Pill>
+            <Pill>Reliability · {RELIABILITY_LABEL[row.reliability]}</Pill>
+            {row.prioritised && <Pill tone="accent">First-timer priority</Pill>}
+          </span>
           <p className="text-sm text-muted">
             Chose {row.chosenTask.title} · {row.slotLabels.join(', ')}
           </p>
@@ -136,6 +141,26 @@ function Row({ postingId, row }: { postingId: string; row: LeaderboardRow }) {
       </div>
 
       <p className="mt-2 text-xs text-muted">{facts.join(' · ')}</p>
+
+      <details className="mt-2 text-sm">
+        <summary className="cursor-pointer font-medium">
+          Verified event history ({row.history.length})<span className="sr-only"> for {row.name}</span>
+        </summary>
+        {row.history.length === 0 ? (
+          <p className="mt-1 text-muted">No verified shifts yet.</p>
+        ) : (
+          <>
+            <ul className="mt-1 list-disc pl-5">
+              {row.history.map((shift, index) => (
+                <li key={index}>
+                  {shift.eventName} · {shift.taskTitle}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-muted">Verified skills: {row.verifiedSkills.join(' · ')}</p>
+          </>
+        )}
+      </details>
 
       <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 xl:grid-cols-6">
         {CRITERION_IDS.map((id) => {

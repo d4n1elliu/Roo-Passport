@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { RELIABILITY_TIERS } from '../../rules/reliability';
 
 const TierSchema = z.object({ name: z.string(), at: z.number() });
 
@@ -54,6 +55,10 @@ export const PassportSchema = z.object({
   ),
   /** `verified` means the skill was used on a verified shift, not only self-declared. */
   skills: z.array(z.object({ name: z.string(), verified: z.boolean() })),
+  /** How dependable the volunteer's attendance record is. */
+  reliability: z.enum(RELIABILITY_TIERS),
+  /** Names of events where an organiser recorded a no-show, oldest first. */
+  noShowEvents: z.array(z.string()),
   records: z.array(PassportRecordSchema),
   briefings: z.array(BriefingRecordSchema),
 });

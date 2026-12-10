@@ -134,6 +134,23 @@ describe('selection criteria', () => {
 });
 
 describe('leaderboard', () => {
+  it('shows each applicant’s reliability tier and verified event history', async () => {
+    renderAt('/organiser');
+    await leaderboardNames();
+    const alex = screen.getByRole('heading', { name: 'Alex Chen' }).closest('li');
+    const sam = screen.getByRole('heading', { name: 'Sam Nguyen' }).closest('li');
+    if (!alex || !sam) throw new Error('A leaderboard row is missing.');
+
+    expect(within(alex).getByText('Returning')).toBeInTheDocument();
+    expect(within(alex).getByText('Reliability · Consistent')).toBeInTheDocument();
+    expect(within(alex).getByText(/Verified event history \(5\)/)).toBeInTheDocument();
+    expect(within(alex).getByText('LLM Study Group · Check-in lead')).toBeInTheDocument();
+
+    expect(within(sam).getByText('Newcomer')).toBeInTheDocument();
+    expect(within(sam).getByText('Reliability · New')).toBeInTheDocument();
+    expect(within(sam).getByText('No verified shifts yet.')).toBeInTheDocument();
+  });
+
   it('scores everyone against one task when asked to', async () => {
     renderAt('/organiser');
     await leaderboardNames();

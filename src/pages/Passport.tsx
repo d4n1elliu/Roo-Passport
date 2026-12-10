@@ -6,6 +6,7 @@ import {
   HistoryCard,
   PassportArcade,
   PassportCard,
+  ReliabilityCard,
   ShareCard,
   SkillsCard,
   encodeSnapshot,
@@ -59,6 +60,8 @@ function PassportDetails({ passport }: { passport: PassportData }) {
         <Metric label="Verified shifts" value={passport.records.length} />
         <Metric label="Hours" value={passport.hours} />
       </div>
+
+      <ReliabilityCard passport={passport} />
 
       <HistoryCard records={passport.records} />
 
