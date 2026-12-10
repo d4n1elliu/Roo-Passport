@@ -19,7 +19,7 @@ export function seedShift(
   const task = posting?.tasks.find((t) => t.id === taskId);
   if (!posting || !task) throw new Error('The seed posting is missing.');
 
-  posting.applications[person] ??= { taskId, slotIds: ['main'] };
+  posting.applications[person] ??= { taskId, alsoTaskIds: [], slotIds: ['main'] };
   posting.shifts.push({
     ...offer(state, posting, task, person, 'Top-ranked applicant'),
     status,

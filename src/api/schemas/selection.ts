@@ -22,7 +22,15 @@ const RosterTaskSchema = z.object({
   /** One per seat that has a volunteer. Fewer than `seats` while the task has open places. */
   shifts: z.array(RosterShiftSchema),
   /** Applicants who could be offered an open seat right now, best match first. Empty once the task is full. */
-  candidates: z.array(z.object({ volunteerId: z.string(), name: z.string(), total: z.number() })),
+  candidates: z.array(
+    z.object({
+      volunteerId: z.string(),
+      name: z.string(),
+      total: z.number(),
+      /** False when the task is not one the applicant said they would take. */
+      chosen: z.boolean(),
+    }),
+  ),
   /** Eligible volunteers who have not applied and can be invited directly, by name. Empty once the task is full. */
   invitable: z.array(z.object({ volunteerId: z.string(), name: z.string() })),
 });
@@ -65,6 +73,10 @@ const LeaderboardRowSchema = z.object({
   /** The task this row is scored against. */
   scoredTask: TaskRefSchema,
   chosenTask: TaskRefSchema,
+  /** Other tasks they said they would take, in the posting's order. */
+  alsoTasks: z.array(TaskRefSchema),
+  /** Every task at the posting they are eligible for, whether or not they chose it. */
+  eligibleTasks: z.array(TaskRefSchema),
   slotLabels: z.array(z.string()),
   /** 0 to 100. */
   total: z.number(),

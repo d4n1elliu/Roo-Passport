@@ -17,6 +17,7 @@ import { PEOPLE, PERSON_IDS, type PersonId } from './fixtures/people';
 import { FLOOR, SEED_TASKS } from './fixtures/postings';
 import {
   candidates,
+  choseTask,
   hasOpenSeat,
   invitable,
   ineligibleReason,
@@ -267,6 +268,7 @@ export function toRoster(state: MockState, posting: MockPosting): Roster {
             volunteerId: person,
             name: PEOPLE[person].name,
             total,
+            chosen: choseTask(posting.applications[person], task),
           }))
         : [],
       invitable: hasOpenSeat(posting, task)
@@ -357,6 +359,8 @@ export function toLeaderboard(state: MockState, posting: MockPosting, scoreAgain
         prioritised,
         scoredTask: { id: task.id, title: task.title },
         chosenTask: { id: chosen.id, title: chosen.title },
+        alsoTasks: posting.tasks.filter((t) => application.alsoTaskIds.includes(t.id)).map(toTaskRef),
+        eligibleTasks: posting.tasks.filter((t) => ineligibleReason(state, posting, person, t) === null).map(toTaskRef),
         slotLabels: posting.slots.filter((slot) => application.slotIds.includes(slot.id)).map((slot) => slot.label),
         total,
         scores,
@@ -381,6 +385,8 @@ export function toLeaderboard(state: MockState, posting: MockPosting, scoreAgain
     },
   );
 }
+
+const toTaskRef = ({ id, title }: MockTask) => ({ id, title });
 
 const recordsOf = (state: MockState, person: PersonId) => state.records.filter((r) => r.person === person);
 

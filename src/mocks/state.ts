@@ -10,7 +10,7 @@ import { SEED_TASKS, seedPostings, seedTemplates } from './fixtures/postings';
 import { SCENARIOS } from './fixtures/scenarios';
 
 /** Bump the version when MockState changes shape, so stale saves are ignored rather than misread. */
-const STATE_KEY = 'volunteer-passport:mock:v10';
+const STATE_KEY = 'volunteer-passport:mock:v11';
 
 const PersonIdSchema = z.enum(PERSON_IDS);
 
@@ -32,7 +32,11 @@ const TaskSchema = z.object({
 
 export type MockTask = z.infer<typeof TaskSchema>;
 
-const ApplicationSchema = z.object({ taskId: z.string(), slotIds: z.array(z.string()) });
+const ApplicationSchema = z.object({
+  taskId: z.string(),
+  alsoTaskIds: z.array(z.string()),
+  slotIds: z.array(z.string()),
+});
 
 export type MockApplication = z.infer<typeof ApplicationSchema>;
 

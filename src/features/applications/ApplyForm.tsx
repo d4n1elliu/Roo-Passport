@@ -5,7 +5,7 @@ import { ApplicationInputSchema, type ApplicationInput } from '../../api/schemas
 import type { Posting, PostingTask } from '../../api/schemas/posting';
 import { Button, Card, Facts, FieldError, Fieldset, Option, Pill, Toolbar } from '../../components/ui';
 import { useAnnounce } from '../../shared/announcer';
-import { isFull } from '../postings';
+import { GATE_TEXT, isFull } from '../postings';
 import { formatTime, formatTimeRange } from '../../shared/lib/formatDate';
 import { useApply } from './useApplication';
 
@@ -28,6 +28,7 @@ export function ApplyForm({
     onDone();
   });
   const briefingErrorId = useId();
+  const otherTasks = posting.tasks.filter((other) => other.id !== task.id);
   const meetTime = formatTime(posting.meetTime);
   const {
     register,
@@ -37,6 +38,7 @@ export function ApplyForm({
     resolver: zodResolver(ApplicationInputSchema),
     defaultValues: {
       taskId: task.id,
+      alsoTaskIds: [],
       // The main window starts ticked because every task is needed for it.
       slotIds: posting.slots.filter((slot) => slot.isMain).map((slot) => slot.id),
       briefingAcknowledged: false,
@@ -73,6 +75,27 @@ export function ApplyForm({
             <FieldError id={briefingErrorId}>{errors.briefingAcknowledged.message}</FieldError>
           )}
         </div>
+
+        {otherTasks.length > 0 && (
+          <Fieldset
+            legend="Other tasks you would take"
+            hint="Optional. Tick any other task you are happy to be offered. You can only choose tasks you are eligible for."
+          >
+            {otherTasks.map((other) =>
+              other.ineligibleReason ? (
+                <Option key={other.id} disabled label={other.title} hint={`Not eligible · ${other.ineligibleReason}`} />
+              ) : (
+                <Option
+                  key={other.id}
+                  value={other.id}
+                  label={other.title}
+                  hint={GATE_TEXT[other.gate]}
+                  {...register('alsoTaskIds')}
+                />
+              ),
+            )}
+          </Fieldset>
+        )}
 
         <Fieldset
           legend="Availability"

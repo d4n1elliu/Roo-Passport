@@ -67,6 +67,19 @@ describe('shift coverage', () => {
     expect(screen.getByText('1 of 3 filled')).toBeInTheDocument();
   });
 
+  it('marks an applicant who did not choose the task and records an offer made outside their choices', async () => {
+    renderAt('/organiser');
+    const floor = row((await screen.findByRole('heading', { name: 'Event floor support' })).textContent);
+    const picker = floor.getByRole('combobox', { name: 'Offer Event floor support to' });
+    expect(within(picker).getByRole('option', { name: /Alex Chen · \d+\/100 match$/ })).toBeInTheDocument();
+    const sam = within(picker).getByRole('option', { name: /Sam Nguyen .* task not chosen/ });
+
+    await userEvent.selectOptions(picker, sam);
+    await userEvent.click(floor.getByRole('button', { name: 'Offer' }));
+
+    expect(await screen.findByText(/Chosen by the organiser, outside their task choices/)).toBeInTheDocument();
+  });
+
   it('invites a volunteer who has not applied, and they see the offer', async () => {
     renderAt('/organiser');
     const buddy = row((await screen.findByRole('heading', { name: 'Check-in buddy' })).textContent);
@@ -160,7 +173,7 @@ describe('selection criteria', () => {
 });
 
 describe('leaderboard', () => {
-  it('shows each applicant’s reliability tier and verified event history', async () => {
+  it('shows each applicant’s reliability tier, task choices, eligibility and verified event history', async () => {
     renderAt('/organiser');
     await leaderboardNames();
     const alex = screen.getByRole('heading', { name: 'Alex Chen' }).closest('li');
@@ -172,6 +185,9 @@ describe('leaderboard', () => {
     expect(within(alex).getByText(/Verified event history \(5\)/)).toBeInTheDocument();
     expect(within(alex).getByText('LLM Study Group · Check-in lead')).toBeInTheDocument();
 
+    expect(within(alex).getByText(/^Chose Check-in lead, Event floor support ·/)).toBeInTheDocument();
+    expect(within(alex).getByText('Eligible for Check-in lead, Event floor support')).toBeInTheDocument();
+    expect(within(sam).getByText('Eligible for Check-in buddy, Event floor support')).toBeInTheDocument();
     expect(within(sam).getByText('Newcomer')).toBeInTheDocument();
     expect(within(sam).getByText('Reliability · New')).toBeInTheDocument();
     expect(within(sam).getByText('No verified shifts yet.')).toBeInTheDocument();
