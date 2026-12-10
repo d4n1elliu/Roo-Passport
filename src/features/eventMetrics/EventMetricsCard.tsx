@@ -32,6 +32,7 @@ function Loaded({ metrics }: { metrics: EventMetrics }) {
         <Metric label="Hours volunteered" value={metrics.hours} hint="Verified shifts" />
         <Metric label="Points awarded" value={metrics.points} />
         <Metric label="Spots released" value={metrics.released.length} />
+        <Metric label="No-shows" value={metrics.noShows.length} hint="Recorded by an organiser" />
       </div>
 
       <h3 className="mt-5 mb-2 font-semibold">What each volunteer did</h3>
@@ -76,6 +77,9 @@ function Loaded({ metrics }: { metrics: EventMetrics }) {
 
       {metrics.released.length > 0 && (
         <p className="mt-3 text-sm text-muted">Released their spot: {metrics.released.join(', ')}.</p>
+      )}
+      {metrics.noShows.length > 0 && (
+        <p className="mt-3 text-sm text-muted">Recorded as a no-show: {metrics.noShows.join(', ')}.</p>
       )}
     </>
   );

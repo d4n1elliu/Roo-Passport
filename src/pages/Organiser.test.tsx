@@ -268,3 +268,39 @@ describe('late arrival', () => {
     expect(row('Check-in lead').getByText('Alex Chen · Offered')).toBeInTheDocument();
   });
 });
+
+describe('taking a volunteer off a shift', () => {
+  it('asks before recording a no-show, then reopens the shift and shows it in the leaderboard and the numbers', async () => {
+    seedShift('maya', 'buddy', 'confirmed');
+    renderAt('/organiser');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Mark as no-show: Maya Patel' }));
+    expect(screen.getByText(/Confirm that Maya Patel missed this confirmed shift/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(row('Check-in buddy').getByText('Maya Patel · Confirmed')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mark as no-show: Maya Patel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Record no-show and reopen the shift' }));
+
+    expect(
+      await screen.findByText(/^No-show recorded for Maya Patel\. .+ was offered the place\.$/),
+    ).toBeInTheDocument();
+    expect(row('Check-in buddy').queryByText(/Maya Patel/)).not.toBeInTheDocument();
+    expect(await screen.findByText('Recorded as a no-show: Maya Patel.')).toBeInTheDocument();
+    expect(await screen.findByText('No-show')).toBeInTheDocument();
+  });
+
+  it('releases a shift whose briefing was never finished without recording a no-show', async () => {
+    seedShift('maya', 'buddy');
+    renderAt('/organiser');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Release incomplete briefing: Maya Patel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Release and reopen the shift' }));
+
+    expect(
+      await screen.findByText(/^Maya Patel's briefing was incomplete, so their shift was released\./),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('Released their spot: Maya Patel.')).toBeInTheDocument();
+    expect(screen.queryByText(/Recorded as a no-show/)).not.toBeInTheDocument();
+  });
+});

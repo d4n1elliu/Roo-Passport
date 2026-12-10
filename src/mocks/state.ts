@@ -10,7 +10,7 @@ import { SEED_TASKS, seedPostings, seedTemplates } from './fixtures/postings';
 import { SCENARIOS } from './fixtures/scenarios';
 
 /** Bump the version when MockState changes shape, so stale saves are ignored rather than misread. */
-const STATE_KEY = 'volunteer-passport:mock:v9';
+const STATE_KEY = 'volunteer-passport:mock:v10';
 
 const PersonIdSchema = z.enum(PERSON_IDS);
 
@@ -69,6 +69,8 @@ const PostingSchema = z.object({
   applications: z.partialRecord(PersonIdSchema, ApplicationSchema),
   shifts: z.array(ShiftSchema),
   released: z.array(PersonIdSchema),
+  /** Volunteers recorded as missing a confirmed shift. Each is in `released` as well. */
+  noShows: z.array(PersonIdSchema),
 });
 
 export type MockPosting = z.infer<typeof PostingSchema>;

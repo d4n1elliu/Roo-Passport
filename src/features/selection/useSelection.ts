@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../api/queryKeys';
-import type { LateArrivalDecision } from '../../api/schemas/participation';
+import type { LateArrivalDecision, RemovalReason } from '../../api/schemas/participation';
 import type { OfferInput } from '../../api/schemas/selection';
 import type { Weights } from '../../api/schemas/weights';
 import {
@@ -11,7 +11,7 @@ import {
   saveWeights,
   sendSuggestedOffers,
 } from '../../api/selection';
-import { decideLateArrival } from '../../api/shifts';
+import { decideLateArrival, removeFromShift } from '../../api/shifts';
 import { DEFAULT_WEIGHTS } from '../../rules/scoring';
 import { useAnnounce } from '../../shared/announcer';
 
@@ -61,6 +61,33 @@ export function useLateArrivalDecision(postingId: string, shiftId: string) {
           ? `${volunteerName}'s place was offered to ${replacedBy}.`
           : `You will wait for ${volunteerName}. Their place stays unfilled until they check in.`,
       );
+      return refresh();
+    },
+    onError: (error) => {
+      announce(error.message);
+      return refresh();
+    },
+  });
+}
+
+const REMOVAL_TEXT: Record<RemovalReason, (volunteerName: string) => string> = {
+  'incomplete-briefing': (name) => `${name}'s briefing was incomplete, so their shift was released.`,
+  'no-show': (name) => `No-show recorded for ${name}.`,
+};
+
+/** Takes a volunteer off a shift, for an unfinished briefing or a no-show, and reopens the place. */
+export function useRemoveFromShift(postingId: string, shiftId: string) {
+  const queryClient = useQueryClient();
+  const announce = useAnnounce();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.posting(postingId) });
+
+  return useMutation({
+    mutationFn: (reason: RemovalReason) => removeFromShift(shiftId, reason),
+    onSuccess: ({ volunteerName, replacedBy }, reason) => {
+      const next = replacedBy
+        ? `${replacedBy} was offered the place.`
+        : 'Nobody eligible is waiting, so the shift is open again.';
+      announce(`${REMOVAL_TEXT[reason](volunteerName)} ${next}`);
       return refresh();
     },
     onError: (error) => {

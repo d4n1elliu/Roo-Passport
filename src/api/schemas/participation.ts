@@ -48,6 +48,8 @@ export const ParticipationSchema = z.object({
   shift: ShiftSchema.nullable(),
   /** True once they have handed a shift back. They cannot apply to this posting again. */
   released: z.boolean(),
+  /** True when an organiser recorded that they missed a confirmed shift here. `released` is then true as well. */
+  noShow: z.boolean(),
 });
 
 export type Participation = z.infer<typeof ParticipationSchema>;
@@ -73,3 +75,21 @@ export const LateArrivalResultSchema = z.object({
 });
 
 export type LateArrivalResult = z.infer<typeof LateArrivalResultSchema>;
+
+/**
+ * Why an organiser takes a volunteer off a shift: the briefing was never finished, or they did not turn up for a
+ * confirmed shift.
+ */
+const RemovalReasonSchema = z.enum(['incomplete-briefing', 'no-show']);
+
+export type RemovalReason = z.infer<typeof RemovalReasonSchema>;
+
+export const RemovalInputSchema = z.object({ reason: RemovalReasonSchema });
+
+export const RemovalResultSchema = z.object({
+  volunteerName: z.string(),
+  /** Name of the volunteer now offered the place, or null when nobody eligible was waiting. */
+  replacedBy: z.string().nullable(),
+});
+
+export type RemovalResult = z.infer<typeof RemovalResultSchema>;

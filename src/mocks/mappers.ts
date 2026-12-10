@@ -74,6 +74,7 @@ export function toMockPosting(input: NewPosting): MockPosting {
     applications: {},
     shifts: [],
     released: [],
+    noShows: [],
   };
 }
 
@@ -229,6 +230,7 @@ export function toParticipation(state: MockState, posting: MockPosting, person: 
     application: posting.applications[person] ?? null,
     shift: shift ? toShift(state, posting, shift) : null,
     released: posting.released.includes(person),
+    noShow: posting.noShows.includes(person),
   };
 }
 
@@ -314,7 +316,10 @@ export function toEventMetrics(state: MockState, posting: MockPosting): EventMet
     hours: volunteers.reduce((sum, v) => sum + (v.verified?.hours ?? 0), 0),
     points: volunteers.reduce((sum, v) => sum + (v.verified?.points ?? 0), 0),
     volunteers,
-    released: posting.released.map((person) => PEOPLE[person].name),
+    released: posting.released
+      .filter((person) => !posting.noShows.includes(person))
+      .map((person) => PEOPLE[person].name),
+    noShows: posting.noShows.map((person) => PEOPLE[person].name),
   };
 }
 
@@ -329,6 +334,7 @@ function toStanding(
     const held = posting.tasks.find((t) => t.id === shift.taskId);
     return { kind: 'has-shift', taskTitle: held?.title ?? '', status: shift.status };
   }
+  if (posting.noShows.includes(person)) return { kind: 'no-show' };
   if (posting.released.includes(person)) return { kind: 'released' };
   const reason = ineligibleReason(state, posting, person, task);
   if (reason) return { kind: 'ineligible', reason };

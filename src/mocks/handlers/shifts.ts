@@ -3,7 +3,9 @@ import { BriefingResultInputSchema } from '../../api/schemas/briefing';
 import {
   LateArrivalDecisionSchema,
   LateInputSchema,
+  RemovalInputSchema,
   type LateArrivalResult,
+  type RemovalResult,
   type ReleaseResult,
 } from '../../api/schemas/participation';
 import { VerificationInputSchema } from '../../api/schemas/selection';
@@ -13,6 +15,7 @@ import {
   lateArrivalPath,
   latePath,
   releasePath,
+  removalPath,
   verificationPath,
 } from '../../api/shifts';
 import { API_BASE_URL } from '../../config';
@@ -132,6 +135,29 @@ export const shiftHandlers = [
       // Nothing is saved, so the late volunteer keeps the place when there is nobody to give it to.
       if (result.replacedBy === null) return conflict('Nobody else eligible is waiting for this task.');
     }
+    saveState(state);
+    return HttpResponse.json(result);
+  }),
+
+  http.post(`${API_BASE_URL}${removalPath(SHIFT)}`, async ({ request, params }) => {
+    if (!isOrganiser(request)) return forbidden();
+    const found = findShift(params.shiftId);
+    if (!found) return notFound('shift');
+    const { state, posting, task, shift } = found;
+    const input = RemovalInputSchema.safeParse(await request.json());
+    if (!input.success) return invalid('Say why the volunteer is being taken off the shift.');
+
+    if (input.data.reason === 'no-show') {
+      if (shift.status !== 'confirmed') return conflict('Only a confirmed shift can be recorded as a no-show.');
+      posting.noShows.push(shift.person);
+    } else if (shift.status !== 'offered') {
+      return conflict('The briefing for this shift is already done.');
+    }
+
+    const result: RemovalResult = {
+      volunteerName: PEOPLE[shift.person].name,
+      replacedBy: handOn(state, posting, task, shift),
+    };
     saveState(state);
     return HttpResponse.json(result);
   }),

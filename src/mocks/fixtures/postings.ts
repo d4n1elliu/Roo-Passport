@@ -216,4 +216,5 @@ export const seedPostings = (): MockPosting[] =>
     applications: structuredClone(SEED_APPLICATIONS),
     shifts: [],
     released: [],
+    noShows: [],
   }));

@@ -128,6 +128,22 @@ describe('a shift the volunteer has been offered', () => {
 });
 
 describe('a confirmed shift', () => {
+  it('tells a volunteer when the organiser recorded a no-show', async () => {
+    seedShift('maya', 'buddy', 'confirmed');
+    const state = loadState();
+    const posting = state.postings.find((p) => p.id === SEED_POSTING_ID);
+    if (!posting) throw new Error('The seed posting is missing.');
+    posting.shifts = [];
+    posting.released.push('maya');
+    posting.noShows.push('maya');
+    saveState(state);
+    signInAs('maya');
+    renderAt('/volunteer');
+
+    expect(await screen.findByRole('heading', { name: 'No-show recorded' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'You released your spot' })).not.toBeInTheDocument();
+  });
+
   it('shows the quiz score out of however many questions the quiz had', async () => {
     seedShift('maya', 'buddy', 'confirmed');
     const state = loadState();

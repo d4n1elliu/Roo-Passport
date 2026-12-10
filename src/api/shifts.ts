@@ -2,9 +2,11 @@ import { get, post, put } from './client';
 import { BriefingSchema } from './schemas/briefing';
 import {
   LateArrivalResultSchema,
+  RemovalResultSchema,
   ReleaseResultSchema,
   ShiftSchema,
   type LateArrivalDecision,
+  type RemovalReason,
   type ReleaseResult,
   type Shift,
 } from './schemas/participation';
@@ -15,6 +17,7 @@ export const releasePath = (shiftId: string): string => `${shiftPath(shiftId)}/r
 export const latePath = (shiftId: string): string => `${shiftPath(shiftId)}/late`;
 export const lateArrivalPath = (shiftId: string): string => `${shiftPath(shiftId)}/late-arrival`;
 export const lateArrivalDecisionPath = (shiftId: string): string => `${lateArrivalPath(shiftId)}/decision`;
+export const removalPath = (shiftId: string): string => `${shiftPath(shiftId)}/removal`;
 export const briefingPath = (shiftId: string): string => `${shiftPath(shiftId)}/briefing`;
 export const verificationPath = (shiftId: string): string => `${shiftPath(shiftId)}/verification`;
 
@@ -30,6 +33,10 @@ export const askToArriveLate = (shiftId: string): Promise<Shift> =>
 
 export const decideLateArrival = (shiftId: string, decision: LateArrivalDecision) =>
   put(lateArrivalDecisionPath(shiftId), { decision }, LateArrivalResultSchema);
+
+/** Takes a volunteer off their shift and offers the place to the next eligible applicant. Organisers only. */
+export const removeFromShift = (shiftId: string, reason: RemovalReason) =>
+  post(removalPath(shiftId), { reason }, RemovalResultSchema);
 
 export const getBriefing = (shiftId: string) => get(briefingPath(shiftId), BriefingSchema);
 

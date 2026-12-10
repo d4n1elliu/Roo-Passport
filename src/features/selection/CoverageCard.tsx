@@ -3,6 +3,7 @@ import type { Roster, RosterShift, RosterTask } from '../../api/schemas/selectio
 import { Button, Card, Pill, Toolbar, selectClass } from '../../components/ui';
 import { GATE_TEXT, optionNotes } from '../postings';
 import { SHIFT_STATUS, VerifyForm } from '../shifts';
+import { RemoveFromShift } from './RemoveFromShift';
 import { useLateArrivalDecision, useOffer, useSuggestedOffers } from './useSelection';
 
 const WAITING_FOR: Partial<Record<keyof typeof SHIFT_STATUS, string>> = {
@@ -106,6 +107,10 @@ function ShiftRow({ postingId, shift, taskTitle }: { postingId: string; shift: R
       ) : (
         WAITING_FOR[shift.status] && <p className="mt-1 text-xs text-muted">{WAITING_FOR[shift.status]}</p>
       )}
+      {shift.status === 'offered' && shift.lateArrival !== 'asked' && (
+        <RemoveFromShift postingId={postingId} shift={shift} reason="incomplete-briefing" />
+      )}
+      {shift.status === 'confirmed' && <RemoveFromShift postingId={postingId} shift={shift} reason="no-show" />}
       {shift.status === 'checked-in' && <VerifyForm postingId={postingId} shift={shift} taskTitle={taskTitle} />}
     </li>
   );

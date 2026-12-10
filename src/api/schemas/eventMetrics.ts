@@ -41,6 +41,8 @@ export const EventMetricsSchema = z.object({
   volunteers: z.array(VolunteerActivitySchema),
   /** Names of volunteers who released their spot. */
   released: z.array(z.string()),
+  /** Names of volunteers an organiser recorded as missing a confirmed shift. */
+  noShows: z.array(z.string()),
 });
 
 export type EventMetrics = z.infer<typeof EventMetricsSchema>;
