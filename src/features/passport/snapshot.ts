@@ -2,7 +2,8 @@ import { z } from 'zod';
 import type { Passport } from '../../api/schemas/passport';
 import { formatEventDate } from '../../shared/lib/formatDate';
 
-const SNAPSHOT_VERSION = 1;
+// Raised whenever the shape changes, so a link made by an older version is refused, not misread.
+const SNAPSHOT_VERSION = 2;
 
 /** A read-only copy of a Passport, small enough to be carried in a link. */
 const SnapshotSchema = z.object({
@@ -13,7 +14,7 @@ const SnapshotSchema = z.object({
   points: z.number(),
   hours: z.number(),
   issued: z.string(),
-  badges: z.array(z.string()),
+  badges: z.array(z.object({ id: z.string(), name: z.string() })),
   skills: z.array(z.string()),
   shifts: z.array(z.object({ event: z.string(), date: z.string(), role: z.string(), points: z.number() })),
 });
@@ -29,7 +30,7 @@ export function toSnapshot(passport: Passport, issued: string): Snapshot {
     points: passport.points,
     hours: passport.hours,
     issued,
-    badges: passport.badges.filter((badge) => badge.earned).map((badge) => badge.name),
+    badges: passport.badges.filter((badge) => badge.earned).map(({ id, name }) => ({ id, name })),
     skills: passport.skills.filter((skill) => skill.verified).map((skill) => skill.name),
     shifts: passport.records.map((record) => ({
       event: record.eventName,

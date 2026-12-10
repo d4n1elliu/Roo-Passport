@@ -169,7 +169,7 @@ describe('Awards', () => {
     expect(await screen.findByText('20 more points to reach Bronze.')).toBeInTheDocument();
     expect(screen.getByText('0 of 5 earned')).toBeInTheDocument();
     const reliable = screen.getByRole('heading', { name: 'Reliable Volunteer' }).closest('li');
-    expect(reliable).toHaveTextContent('0 of 3');
+    expect(reliable).toHaveTextContent('Locked · 0/3');
     const you = (await screen.findByText('(you)')).closest('li');
     expect(you).toHaveAttribute('aria-current', 'true');
     expect(you).toHaveTextContent('Maya Patel');

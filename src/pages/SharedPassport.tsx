@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { Card, PAGE_TITLE, Pill } from '../components/ui';
-import { PassportCard, decodeSnapshot } from '../features/passport';
+import { EarnedMedals, PassportCard, decodeSnapshot } from '../features/passport';
 
 /** Read-only view of a Passport snapshot carried in the link. It never touches saved state. */
 export function SharedPassport() {
@@ -46,18 +46,16 @@ export function SharedPassport() {
             {snap.badges.length + snap.skills.length === 0 ? (
               <p className="text-muted">None yet.</p>
             ) : (
-              <ul className="flex flex-wrap gap-2">
-                {snap.badges.map((b) => (
-                  <li key={`badge:${b}`}>
-                    <Pill tone="accent">{b}</Pill>
-                  </li>
-                ))}
-                {snap.skills.map((s) => (
-                  <li key={`skill:${s}`}>
-                    <Pill tone="success">{s}</Pill>
-                  </li>
-                ))}
-              </ul>
+              <div className="grid gap-3">
+                <EarnedMedals badges={snap.badges} />
+                <ul aria-label="Verified skills" className="flex flex-wrap gap-2">
+                  {snap.skills.map((s) => (
+                    <li key={s}>
+                      <Pill tone="success">{s}</Pill>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
           </Card>
         </>
