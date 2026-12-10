@@ -121,14 +121,16 @@ export interface EventInfo {
   id: EventId;
   name: string;
   host: string;
-  date: string;
+  /** ISO date, or null when the organiser's own listing is the only source for it. */
+  date: string | null;
   /** Present for real listings: the roster is a demo and this is the official page. */
   listingUrl?: string;
+  /** Times are 24-hour HH:mm, local to the venue. */
   meetTime: string;
   checkIn: string;
   floor: string;
   hours: number;
-  slots: Record<SlotId, string>;
+  slots: Record<SlotId, { startTime: string; endTime: string }>;
 }
 
 export const EVENTS: Record<EventId, EventInfo> = {
@@ -136,59 +138,79 @@ export const EVENTS: Record<EventId, EventInfo> = {
     id: 'ai-night',
     name: 'Community AI Night',
     host: 'MLAI',
-    date: 'Thu 17 Dec 2026',
-    meetTime: '5:15 pm',
+    date: '2026-12-17',
+    meetTime: '17:15',
     checkIn: 'Front desk, Level 2 foyer',
     floor: 'Main hall, by the stage door',
     hours: 4,
-    slots: { setup: '5:00 – 6:00 pm', main: '6:00 – 8:30 pm', packdown: '8:30 – 9:00 pm' },
+    slots: {
+      setup: { startTime: '17:00', endTime: '18:00' },
+      main: { startTime: '18:00', endTime: '20:30' },
+      packdown: { startTime: '20:30', endTime: '21:00' },
+    },
   },
   'skills-workshop': {
     id: 'skills-workshop',
     name: 'AI Skills Workshop',
     host: 'MLAI',
-    date: 'Sat 16 Jan 2027',
-    meetTime: '9:00 am',
+    date: '2027-01-16',
+    meetTime: '09:00',
     checkIn: 'Ground floor reception',
     floor: 'Workshop room B',
     hours: 5,
-    slots: { setup: '8:45 – 9:30 am', main: '9:30 am – 1:00 pm', packdown: '1:00 – 1:45 pm' },
+    slots: {
+      setup: { startTime: '08:45', endTime: '09:30' },
+      main: { startTime: '09:30', endTime: '13:00' },
+      packdown: { startTime: '13:00', endTime: '13:45' },
+    },
   },
   'sydney-festival': {
     id: 'sydney-festival',
     name: 'Sydney Festival',
     host: 'Sydney Festival',
-    date: 'See the official listing for dates',
+    date: null,
     listingUrl: 'https://www.sydneyfestival.org.au/',
-    meetTime: '4:30 pm',
+    meetTime: '16:30',
     checkIn: 'Volunteer tent, venue entrance',
     floor: 'Audience foyer',
     hours: 5,
-    slots: { setup: '4:15 – 5:30 pm', main: '5:30 – 8:30 pm', packdown: '8:30 – 9:15 pm' },
+    slots: {
+      setup: { startTime: '16:15', endTime: '17:30' },
+      main: { startTime: '17:30', endTime: '20:30' },
+      packdown: { startTime: '20:30', endTime: '21:15' },
+    },
   },
   'vivid-sydney': {
     id: 'vivid-sydney',
     name: 'Vivid Sydney',
     host: 'Vivid Sydney',
-    date: 'See the official listing for dates',
+    date: null,
     listingUrl: 'https://www.vividsydney.com/',
-    meetTime: '5:00 pm',
+    meetTime: '17:00',
     checkIn: 'Volunteer hub, information booth',
     floor: 'Light walk, marshal point 3',
     hours: 5,
-    slots: { setup: '4:45 – 6:00 pm', main: '6:00 – 9:00 pm', packdown: '9:00 – 9:45 pm' },
+    slots: {
+      setup: { startTime: '16:45', endTime: '18:00' },
+      main: { startTime: '18:00', endTime: '21:00' },
+      packdown: { startTime: '21:00', endTime: '21:45' },
+    },
   },
   city2surf: {
     id: 'city2surf',
     name: 'City2Surf',
     host: 'City2Surf',
-    date: 'See the official listing for dates',
+    date: null,
     listingUrl: 'https://city2surf.com.au/',
-    meetTime: '6:00 am',
+    meetTime: '06:00',
     checkIn: 'Bib collection marquee',
     floor: 'Start-line corral C',
     hours: 6,
-    slots: { setup: '5:45 – 7:00 am', main: '7:00 – 11:00 am', packdown: '11:00 – 11:45 am' },
+    slots: {
+      setup: { startTime: '05:45', endTime: '07:00' },
+      main: { startTime: '07:00', endTime: '11:00' },
+      packdown: { startTime: '11:00', endTime: '11:45' },
+    },
   },
 };
 

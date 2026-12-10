@@ -138,8 +138,6 @@ export const STATUS: Record<ShiftStatus, { label: string; tone: Tone }> = {
   verified: { label: 'Verified', tone: 'success' },
 };
 
-export const percent = (ratio: number | null): string => (ratio === null ? '–' : `${Math.round(ratio * 100)}%`);
-
 // ---------- Metrics ----------
 
 /** Seeded track plus what has happened in this demo: verified shifts and released spots. */

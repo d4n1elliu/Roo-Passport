@@ -2,13 +2,8 @@ import { http, HttpResponse } from 'msw/http';
 import { CredentialsSchema, type DemoAccount, type Session, type User } from '../../api/schemas/session';
 import { DEMO_ACCOUNTS_PATH, SESSION_PATH } from '../../api/session';
 import { API_BASE_URL } from '../../config';
+import { accountFor, mockTokenFor, unauthorized } from '../auth';
 import { ACCOUNTS, type Account } from '../fixtures/accounts';
-
-const TOKEN_PREFIX = 'mock-session:';
-const BEARER_PREFIX = 'Bearer ';
-
-/** The mock keeps no session table: the token names the account, which is enough to tell demo users apart. */
-export const mockTokenFor = (userId: User['id']): string => `${TOKEN_PREFIX}${userId}`;
 
 const toUser = ({ id, name, role }: Account): User => ({ id, name, role });
 
@@ -19,16 +14,6 @@ const toDemoAccount = ({ name, role, description, email, password }: Account): D
   email,
   password,
 });
-
-function accountFor(request: Request): Account | undefined {
-  const header = request.headers.get('Authorization');
-  if (!header?.startsWith(BEARER_PREFIX)) return undefined;
-  const token = header.slice(BEARER_PREFIX.length);
-  return ACCOUNTS.find((account) => mockTokenFor(account.id) === token);
-}
-
-const unauthorized = (detail: string) =>
-  HttpResponse.json({ title: 'Not signed in', status: 401, detail }, { status: 401 });
 
 export const sessionHandlers = [
   http.post(`${API_BASE_URL}${SESSION_PATH}`, async ({ request }) => {
@@ -43,7 +28,7 @@ export const sessionHandlers = [
 
   http.get(`${API_BASE_URL}${SESSION_PATH}`, ({ request }) => {
     const account = accountFor(request);
-    return account ? HttpResponse.json(toUser(account)) : unauthorized('Sign in to continue.');
+    return account ? HttpResponse.json(toUser(account)) : unauthorized();
   }),
 
   http.delete(`${API_BASE_URL}${SESSION_PATH}`, () => new HttpResponse(null, { status: 204 })),

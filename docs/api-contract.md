@@ -125,3 +125,136 @@ Lists the events that volunteers can browse.
   }
 ]
 ```
+
+### `GET /postings/{postingId}`
+
+One posting: the event, its time slots and its roles. Volunteers only.
+
+**Response `200`**: `Posting`
+
+| Field        | Type             | Notes                                                            |
+| ------------ | ---------------- | ---------------------------------------------------------------- |
+| `id`         | string           |                                                                  |
+| `eventName`  | string           |                                                                  |
+| `host`       | string           |                                                                  |
+| `date`       | ISO date \| null | `null` when the organiser's own listing is the only source       |
+| `listingUrl` | URL \| null      | The organiser's own page, for events this app keeps a roster for |
+| `meetTime`   | `HH:mm`          | When volunteers meet, local to the venue                         |
+| `hours`      | number           | Approximate length of a shift                                    |
+| `slots`      | `Slot[]`         |                                                                  |
+| `roles`      | `Role[]`         |                                                                  |
+
+`Slot`
+
+| Field       | Type    | Notes                               |
+| ----------- | ------- | ----------------------------------- |
+| `id`        | string  |                                     |
+| `label`     | string  |                                     |
+| `startTime` | `HH:mm` |                                     |
+| `endTime`   | `HH:mm` |                                     |
+| `isMain`    | boolean | The window every role is needed for |
+
+`Role`
+
+| Field              | Type           | Notes                                                             |
+| ------------------ | -------------- | ----------------------------------------------------------------- |
+| `id`               | string         |                                                                   |
+| `title`            | string         |                                                                   |
+| `group`            | string         |                                                                   |
+| `summary`          | string         |                                                                   |
+| `skill`            | string         |                                                                   |
+| `requirement`      | string         | Who the role is for, in words                                     |
+| `duties`           | string[]       | The briefing points                                               |
+| `meetingPlace`     | string         |                                                                   |
+| `filled`           | boolean        | A filled role still takes applications, as a waitlist             |
+| `applicantCount`   | number         |                                                                   |
+| `ineligibleReason` | string \| null | Why the signed-in volunteer cannot apply, or `null` when they can |
+
+**Response `403`** for an organiser account. **Response `404`** for an unknown posting.
+
+### `GET /postings/{postingId}/participation`
+
+Where the signed-in volunteer stands with a posting. Volunteers only.
+
+**Response `200`**: `Participation`
+
+| Field         | Type                  | Notes                                                      |
+| ------------- | --------------------- | ---------------------------------------------------------- |
+| `application` | `Application` \| null | Kept after an offer is made                                |
+| `shift`       | `Shift` \| null       |                                                            |
+| `released`    | boolean               | `true` once they have handed a shift back for this posting |
+
+`Shift`
+
+| Field           | Type                                                     | Notes                                               |
+| --------------- | -------------------------------------------------------- | --------------------------------------------------- |
+| `id`            | string                                                   |                                                     |
+| `roleId`        | string                                                   |                                                     |
+| `status`        | `"offered" \| "confirmed" \| "checked-in" \| "verified"` |                                                     |
+| `offerReason`   | string                                                   | Why this volunteer was chosen, with the match score |
+| `late`          | boolean                                                  |                                                     |
+| `briefingScore` | number \| null                                           | `null` until the briefing is done                   |
+| `pointsAwarded` | number \| null                                           | `null` until an organiser verifies the shift        |
+
+### `POST /postings/{postingId}/applications`
+
+Applies for a role. Volunteers only.
+
+**Request**
+
+| Field                  | Type     | Notes          |
+| ---------------------- | -------- | -------------- |
+| `roleId`               | string   |                |
+| `slotIds`              | string[] | At least one   |
+| `briefingAcknowledged` | boolean  | Must be `true` |
+
+**Response `201`**: `Application`
+
+| Field     | Type     | Notes                           |
+| --------- | -------- | ------------------------------- |
+| `roleId`  | string   |                                 |
+| `slotIds` | string[] | In the posting's own slot order |
+
+**Response `400`** when the body is invalid. **Response `409`** when the volunteer has already applied, has released
+a shift at this posting, or is not eligible for the role.
+
+### `DELETE /postings/{postingId}/applications/mine`
+
+Withdraws the signed-in volunteer's application. **Response `204`**, also when there was nothing to withdraw.
+
+### `POST /shifts/{shiftId}/release`
+
+Hands a shift back. The place is offered to the next eligible applicant straight away. Only the volunteer who holds
+the shift can call the three shift endpoints: anyone else gets `404`.
+
+**Response `200`**
+
+| Field        | Type           | Notes                                                               |
+| ------------ | -------------- | ------------------------------------------------------------------- |
+| `replacedBy` | string \| null | Name of the volunteer now offered the place, or `null` if nobody is |
+
+**Response `409`** once the shift is checked in or verified.
+
+### `POST /shifts/{shiftId}/check-in`
+
+Checks the volunteer in. **Response `200`**: `Shift`. **Response `409`** unless the shift is confirmed.
+
+### `PUT /shifts/{shiftId}/late`
+
+Sets or clears the running-late flag.
+
+**Request**: `{ "late": boolean }`
+
+**Response `200`**: `Shift`. **Response `409`** unless the shift is confirmed.
+
+### `GET /volunteers/me/metrics`
+
+The signed-in volunteer's track record. Volunteers only.
+
+**Response `200`**
+
+| Field         | Type           | Notes                                                |
+| ------------- | -------------- | ---------------------------------------------------- |
+| `events`      | number         | Shifts completed                                     |
+| `showUp`      | number \| null | 0 to 1. `null` when there is no history to divide by |
+| `punctuality` | number \| null | 0 to 1. `null` when there is no history              |

@@ -30,3 +30,13 @@ export function formatDateRange(startDate: string, endDate: string): string {
 export function formatTime(isoTime: string): string {
   return clock.format(new Date(`1970-01-01T${isoTime}Z`));
 }
+
+/** "6:00 pm – 10:00 pm". */
+export function formatTimeRange(startTime: string, endTime: string): string {
+  return `${formatTime(startTime)} – ${formatTime(endTime)}`;
+}
+
+/** A one-day event's date in full, or a pointer to the organiser when no date has been published. */
+export function formatEventDate(isoDate: string | null): string {
+  return isoDate === null ? 'See the official listing for dates' : formatDateRange(isoDate, isoDate);
+}

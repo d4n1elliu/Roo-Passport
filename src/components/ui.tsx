@@ -1,6 +1,6 @@
 // Small Tailwind primitives shared by every page.
 
-import { useId, type ButtonHTMLAttributes, type ComponentProps, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useId, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
 import type { Tone } from '../lib/logic';
 
@@ -93,12 +93,38 @@ export function Columns({ children }: { children: ReactNode }) {
   return <div className="grid items-start gap-4 lg:grid-cols-2">{children}</div>;
 }
 
-export function Fieldset({ legend, hint, children }: { legend: string; hint?: string; children: ReactNode }) {
+/** The validation message for one field. Its id lets the field point at it with aria-describedby. */
+export function FieldError({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <fieldset className="min-w-0">
+    <p id={id} className="text-sm text-danger">
+      {children}
+    </p>
+  );
+}
+
+export function Fieldset({
+  legend,
+  hint,
+  error,
+  children,
+}: {
+  legend: string;
+  hint?: string;
+  error?: string;
+  children: ReactNode;
+}) {
+  const errorId = useId();
+
+  return (
+    <fieldset className="min-w-0" aria-describedby={error ? errorId : undefined}>
       <legend className="mb-2 text-sm font-semibold">{legend}</legend>
       {hint && <p className="-mt-1 mb-2 text-xs text-muted">{hint}</p>}
       <div className="grid gap-2">{children}</div>
+      {error && (
+        <div className="mt-2">
+          <FieldError id={errorId}>{error}</FieldError>
+        </div>
+      )}
     </fieldset>
   );
 }
@@ -109,7 +135,7 @@ export function Option({
   hint,
   type = 'checkbox',
   ...props
-}: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
+}: Omit<ComponentProps<'input'>, 'type'> & {
   label: ReactNode;
   hint?: ReactNode;
   type?: 'checkbox' | 'radio';
@@ -142,11 +168,27 @@ export function TextField({ label, error, ...props }: ComponentProps<'input'> & 
         className="min-h-9 w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink aria-invalid:border-danger"
         {...props}
       />
-      {error && (
-        <p id={errorId} className="text-sm text-danger">
-          {error}
-        </p>
-      )}
+      {error && <FieldError id={errorId}>{error}</FieldError>}
+    </div>
+  );
+}
+
+export function LoadingMessage({ children }: { children: ReactNode }) {
+  return (
+    <p role="status" className="text-muted">
+      {children}
+    </p>
+  );
+}
+
+/** What went wrong, with a button to make the same request again. */
+export function ErrorMessage({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
+      <p>{message}</p>
+      <Button className="mt-2" onClick={onRetry}>
+        Try again
+      </Button>
     </div>
   );
 }

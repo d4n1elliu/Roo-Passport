@@ -1,5 +1,5 @@
 import type { Event, EventKind } from '../../api/schemas/event';
-import { Button, Card, Pill } from '../../components/ui';
+import { Card, ErrorMessage, LoadingMessage, Pill } from '../../components/ui';
 import { eventWhen } from './eventWhen';
 import { useEvents } from './useEvents';
 
@@ -18,16 +18,9 @@ export function EventListings() {
         Each link opens the organiser&apos;s own page in a new tab. This demo is not affiliated with the organisers.
       </p>
       {isPending ? (
-        <p role="status" className="text-muted">
-          Loading events…
-        </p>
+        <LoadingMessage>Loading events…</LoadingMessage>
       ) : isError ? (
-        <div role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
-          <p>Could not load the event listings. {error.message}</p>
-          <Button className="mt-2" onClick={() => void refetch()}>
-            Try again
-          </Button>
-        </div>
+        <ErrorMessage message={`Could not load the event listings. ${error.message}`} onRetry={() => void refetch()} />
       ) : events.length === 0 ? (
         <p className="text-muted">No events are listed yet.</p>
       ) : (
