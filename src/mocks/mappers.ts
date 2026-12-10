@@ -11,8 +11,9 @@ import { BADGE_GOALS, BADGE_IDS, badgeProgress } from '../rules/badges';
 import { TIERS, nextTierFor, tierFor } from '../rules/points';
 import { formatTime } from '../shared/lib/formatDate';
 import { BADGE_TEXT } from './fixtures/badges';
-import { GENERIC_EXCEPTION, RELAY_EXCEPTIONS } from './fixtures/relay';
+import { GENERIC_EXCEPTION, PRACTICE_INTRO, PUBLISHED_RELAYS, RELAY_EXCEPTIONS } from './fixtures/relay';
 import { PEOPLE, PERSON_IDS, type PersonId } from './fixtures/people';
+import { FLOOR } from './fixtures/postings';
 import {
   candidates,
   hasOpenSeat,
@@ -203,14 +204,21 @@ function stationRound(posting: MockPosting, task: MockTask): RelayRound {
   };
 }
 
-export function toBriefing(posting: MockPosting, task: MockTask): Briefing {
+/** A posting with a relay written from its published programme uses it, except for roles away from the desk. */
+function relayFor(posting: MockPosting, task: MockTask): Pick<Briefing, 'relay' | 'relayIntro' | 'relayLinks'> {
+  const published = PUBLISHED_RELAYS[posting.id];
+  if (published && task.roleName !== FLOOR) return published;
+
   const timeline = timelineRound(posting, task);
   return {
-    taskTitle: task.title,
-    duties: task.duties,
-    scenarios: task.scenarios,
     relay: [...(timeline ? [timeline] : []), stationRound(posting, task)],
+    relayIntro: PRACTICE_INTRO,
+    relayLinks: [],
   };
+}
+
+export function toBriefing(posting: MockPosting, task: MockTask): Briefing {
+  return { taskTitle: task.title, duties: task.duties, scenarios: task.scenarios, ...relayFor(posting, task) };
 }
 
 export function toParticipation(state: MockState, posting: MockPosting, person: PersonId): Participation {

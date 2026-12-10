@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { RelayRound } from '../../api/schemas/briefing';
+import type { Briefing } from '../../api/schemas/briefing';
 import { Button, Card, Pill, Toolbar } from '../../components/ui';
 
 const CARD_TYPE = 'text/plain';
@@ -23,10 +23,14 @@ interface RelayResult {
  */
 export function SkillsRelay({
   rounds,
+  intro,
+  links,
   finishing,
   onDone,
 }: {
-  rounds: RelayRound[];
+  rounds: Briefing['relay'];
+  intro: Briefing['relayIntro'];
+  links: Briefing['relayLinks'];
   /** True while the finished briefing is being saved. */
   finishing: boolean;
   onDone: (result: RelayResult) => void;
@@ -53,8 +57,21 @@ export function SkillsRelay({
   if (startedAt === null) {
     return (
       <Card title="Volunteer Skills Relay" aside={<Pill tone="accent">Drag and drop</Pill>}>
-        <p>Practise the tasks on your role card. Finish accurately, then try to beat your time.</p>
-        <p className="mt-2 text-sm text-muted">The timer is for practice and never blocks completion.</p>
+        <p>{intro} Finish accurately, then try to beat your time.</p>
+        {links.length > 0 && (
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+            {links.map((link) => (
+              <li key={link.url}>
+                <a href={link.url} target="_blank" rel="noreferrer" className="font-medium text-accent underline">
+                  {link.label} ↗<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="mt-2 text-sm text-muted">
+          The situations are simulated. The timer is for practice and never blocks completion.
+        </p>
         <Toolbar className="mt-4">
           <Button
             variant="primary"

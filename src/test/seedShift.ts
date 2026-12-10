@@ -7,10 +7,15 @@ import { loadState, saveState } from '../mocks/state';
 
 export const SEED_POSTING_ID = 'ai-night';
 
-/** Saves a roster in which this volunteer holds a shift at Community AI Night, applying for it first if needed. */
-export function seedShift(person: PersonId, taskId: SeedTaskId, status: ShiftStatus = 'offered'): void {
+/** Saves a roster in which this volunteer holds a shift, at Community AI Night unless told otherwise. */
+export function seedShift(
+  person: PersonId,
+  taskId: SeedTaskId,
+  status: ShiftStatus = 'offered',
+  postingId: string = SEED_POSTING_ID,
+): void {
   const state = loadState();
-  const posting = state.postings.find((p) => p.id === SEED_POSTING_ID);
+  const posting = state.postings.find((p) => p.id === postingId);
   const task = posting?.tasks.find((t) => t.id === taskId);
   if (!posting || !task) throw new Error('The seed posting is missing.');
 

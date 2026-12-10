@@ -197,6 +197,9 @@ Mock Service Worker. The typefaces are the prototype's, self-hosted through `@fo
   are real events. Each one links to its organiser's own page, and this project is not affiliated with the
   organisers. Their cover images are the organisers' own and are loaded from the organisers' sites, not stored in
   this repository. If one stops loading, the card shows the event name instead.
+- **AI Engineer Sydney 2026** is also in the Event picker with a demo roster. For its check-in roles the Skills
+  Relay uses the conference's published opening programme (times and speakers as the organiser listed them on
+  11 December 2026) and links to the organiser's programme and ticket pages. The guests in it are made up.
 - The **MLAI mascot** in the sidebar (`public/mlai-mascot.png`) is a scaled-down copy of
   `https://mlai.au/press-kit/mascot-teal.png`. It belongs to MLAI.
 - Community AI Night and AI Skills Workshop are fictional MLAI events.
