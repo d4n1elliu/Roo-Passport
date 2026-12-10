@@ -1,5 +1,8 @@
 // Typed seed data and rules. Everything here is static; live state lives in logic.ts / store.tsx.
 
+import type { Gate } from '../rules/eligibility';
+import type { CriterionId } from '../rules/scoring';
+
 export const PERSON_IDS = ['maya', 'alex', 'sam', 'ellie', 'jordan', 'aria'] as const;
 export type PersonId = (typeof PERSON_IDS)[number];
 
@@ -11,9 +14,6 @@ export type RoleId = (typeof ROLE_IDS)[number];
 
 export const SLOT_IDS = ['setup', 'main', 'packdown'] as const;
 export type SlotId = (typeof SLOT_IDS)[number];
-
-export const CRITERION_IDS = ['reliability', 'experience', 'fit', 'availability', 'briefing', 'fairness'] as const;
-export type CriterionId = (typeof CRITERION_IDS)[number];
 
 const guard =
   <T extends string>(ids: readonly T[]) =>
@@ -202,6 +202,7 @@ export interface Role {
   group: RoleGroup;
   skill: string;
   summary: string;
+  gate: Gate;
   requirement: string;
   duties: [string, string, string];
 }
@@ -213,6 +214,7 @@ export const ROLES: Record<RoleId, Role> = {
     group: 'Check-in',
     skill: 'Team coordination',
     summary: 'Run the front desk, keep the queue moving and look after the check-in buddy.',
+    gate: 'lead-experience',
     requirement: 'Needs lead experience',
     duties: [
       'Open the check-in desk and test the guest list before doors.',
@@ -226,6 +228,7 @@ export const ROLES: Record<RoleId, Role> = {
     group: 'Check-in',
     skill: 'Guest welcome',
     summary: 'A supported first shift: greet guests and hand out name tags alongside the lead.',
+    gate: 'first-timer',
     requirement: 'Reserved for first-time volunteers',
     duties: [
       'Greet every guest and find their name on the list.',
@@ -239,6 +242,7 @@ export const ROLES: Record<RoleId, Role> = {
     group: 'Floor',
     skill: 'Event operations',
     summary: 'Keep the room running: seating, microphones, catering and a tidy pack-down.',
+    gate: 'open',
     requirement: 'Open to all volunteers',
     duties: [
       'Set out chairs and signage, and keep walkways clear.',
@@ -360,7 +364,6 @@ export const SEED_GAMES: { person: PersonId; eventName: string; role: RoleId; sc
 export interface Criterion {
   id: CriterionId;
   label: string;
-  weight: number;
   help: string;
 }
 
@@ -368,48 +371,33 @@ export const CRITERIA: Record<CriterionId, Criterion> = {
   reliability: {
     id: 'reliability',
     label: 'Reliability',
-    weight: 30,
     help: 'Show-up rate, punctuality and how rarely they release a spot. No history scores 60.',
   },
   experience: {
     id: 'experience',
     label: 'Experience',
-    weight: 20,
     help: 'Verified events done, capped at five.',
   },
   fit: {
     id: 'fit',
     label: 'Role fit',
-    weight: 20,
     help: 'They chose this task (or one in the same group) and have its skill.',
   },
   availability: {
     id: 'availability',
     label: 'Availability',
-    weight: 15,
     help: 'Windows covered out of three, halved if the main event is missing.',
   },
   briefing: {
     id: 'briefing',
     label: 'Briefing readiness',
-    weight: 5,
     help: 'Average first-try briefing game score. No games scores 50.',
   },
   fairness: {
     id: 'fairness',
     label: 'Fair access',
-    weight: 10,
     help: 'Days waiting for a shift, capped at 30.',
   },
-};
-
-export const DEFAULT_WEIGHTS: Record<CriterionId, number> = {
-  reliability: CRITERIA.reliability.weight,
-  experience: CRITERIA.experience.weight,
-  fit: CRITERIA.fit.weight,
-  availability: CRITERIA.availability.weight,
-  briefing: CRITERIA.briefing.weight,
-  fairness: CRITERIA.fairness.weight,
 };
 
 // ---------- Briefing game ----------
