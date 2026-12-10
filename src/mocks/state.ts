@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PracticeRunSchema, ProfileSchema } from '../api/schemas/profile';
 import { ScenarioSchema } from '../api/schemas/briefing';
 import { LateArrivalSchema, ShiftStatusSchema } from '../api/schemas/participation';
 import { GateSchema, POSTING_OPTIONS, RoleTemplateSchema } from '../api/schemas/posting';
@@ -10,7 +11,7 @@ import { SEED_TASKS, seedPostings, seedTemplates } from './fixtures/postings';
 import { SCENARIOS } from './fixtures/scenarios';
 
 /** Bump the version when MockState changes shape, so stale saves are ignored rather than misread. */
-const STATE_KEY = 'volunteer-passport:mock:v11';
+const STATE_KEY = 'volunteer-passport:mock:v12';
 
 const PersonIdSchema = z.enum(PERSON_IDS);
 
@@ -112,6 +113,10 @@ const StateSchema = z.object({
   templates: z.array(RoleTemplateSchema),
   records: z.array(RecordSchema),
   briefings: z.array(BriefingResultSchema),
+  /** Display names and avatars volunteers have chosen. Anyone absent keeps what their account started with. */
+  profiles: z.partialRecord(PersonIdSchema, ProfileSchema),
+  /** Finished Doors Open practice runs, oldest first. */
+  practiceRuns: z.array(PracticeRunSchema.extend({ person: PersonIdSchema })),
 });
 
 export type MockState = z.infer<typeof StateSchema>;
@@ -134,6 +139,8 @@ function initialState(): MockState {
       taskTitle: SEED_TASKS[task].title,
       outOf: SCENARIOS[task].length,
     })),
+    profiles: {},
+    practiceRuns: [],
   };
 }
 

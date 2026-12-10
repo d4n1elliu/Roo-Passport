@@ -3,7 +3,7 @@ import { PATHS } from '../app/paths';
 import { Button, ButtonLink, Card, PageHeader, Toolbar } from '../components/ui';
 import { useUser } from '../features/auth';
 import { DoorsOpen, MissionScenario, retriesText, useMission, type DrillResult } from '../features/missions';
-import { PixelAvatar, usePassport } from '../features/passport';
+import { PixelAvatar, usePassport, useRecordPractice } from '../features/passport';
 import { useAnnounce } from '../shared/announcer';
 import { Loadable } from '../shared/Loadable';
 
@@ -12,6 +12,7 @@ export function Missions() {
   const passport = usePassport();
   const mission = useMission();
   const announce = useAnnounce();
+  const recordPractice = useRecordPractice();
   const [playing, setPlaying] = useState(false);
   const [result, setResult] = useState<DrillResult | null>(null);
 
@@ -71,6 +72,7 @@ export function Missions() {
                 finishLabel="Finish practice"
                 onDone={(done) => {
                   setResult(done);
+                  recordPractice.mutate({ seconds: done.seconds, retries: done.retries });
                   announce(`Practice complete in ${done.seconds}s with ${retriesText(done.retries)}.`);
                 }}
               />

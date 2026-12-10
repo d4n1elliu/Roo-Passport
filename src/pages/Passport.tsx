@@ -1,11 +1,14 @@
-import { certificatePath } from '../app/paths';
+import { useState } from 'react';
+import { PATHS, certificatePath } from '../app/paths';
 import type { Passport as PassportData } from '../api/schemas/passport';
-import { ButtonLink, Card, Columns, Metric, PageHeader } from '../components/ui';
+import { Button, ButtonLink, Card, Columns, Metric, PageHeader } from '../components/ui';
 import {
   BriefingHistory,
+  EditProfile,
   HistoryCard,
   PassportArcade,
   PassportCard,
+  PracticeCard,
   ReliabilityCard,
   ShareCard,
   SkillsCard,
@@ -36,10 +39,34 @@ export function Passport() {
 function PassportDetails({ passport }: { passport: PassportData }) {
   const issued = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
   const sharePath = certificatePath(encodeSnapshot(toSnapshot(passport, issued)));
+  const [editing, setEditing] = useState(false);
 
   return (
     <div className="grid gap-4">
-      <PassportArcade name={passport.name} avatar={passport.avatar} shiftsDone={passport.records.length} />
+      <PassportArcade
+        name={passport.name}
+        avatar={passport.avatar}
+        shiftsDone={passport.records.length}
+        action={
+          <Button
+            aria-expanded={editing}
+            onClick={() => {
+              setEditing(!editing);
+            }}
+          >
+            Edit Passport
+          </Button>
+        }
+      />
+      {editing && (
+        <EditProfile
+          name={passport.name}
+          avatar={passport.avatar}
+          onClose={() => {
+            setEditing(false);
+          }}
+        />
+      )}
       <Columns>
         <PassportCard name={passport.name} tier={passport.tier} points={passport.points} />
         <ShareCard
@@ -62,6 +89,16 @@ function PassportDetails({ passport }: { passport: PassportData }) {
       </div>
 
       <ReliabilityCard passport={passport} />
+
+      <PracticeCard
+        practice={passport.practice}
+        links={
+          <>
+            <ButtonLink to={PATHS.missions}>Open briefing game</ButtonLink>
+            <ButtonLink to={PATHS.awards}>See awards and badges</ButtonLink>
+          </>
+        }
+      />
 
       <HistoryCard records={passport.records} />
 

@@ -14,10 +14,11 @@ import {
 } from '../../api/selection';
 import { API_BASE_URL } from '../../config';
 import { conflict, forbidden, invalid, isOrganiser, notFound } from '../auth';
-import { PEOPLE, isPerson } from '../fixtures/people';
+import { isPerson } from '../fixtures/people';
+import { nameOf } from '../profile';
 import { toEventMetrics, toLeaderboard, toRoster } from '../mappers';
 import { candidates, choseTask, hasOpenSeat, invitable, offer } from '../selection';
-import { loadState, saveState, type MockShift, type MockTask } from '../state';
+import { loadState, saveState, type MockShift, type MockState, type MockTask } from '../state';
 
 const POSTING = ':postingId';
 const TOP_REASON = 'Top of the leaderboard for this task';
@@ -25,9 +26,9 @@ const PICKED_REASON = 'Chosen by the organiser from the leaderboard';
 const OUTSIDE_REASON = 'Chosen by the organiser, outside their task choices';
 const INVITED_REASON = 'Direct invitation from the organiser';
 
-const toOffer = (task: MockTask, made: MockShift) => ({
+const toOffer = (state: MockState, task: MockTask, made: MockShift) => ({
   taskTitle: task.title,
-  volunteerName: PEOPLE[made.person].name,
+  volunteerName: nameOf(state, made.person),
   score: made.score,
 });
 
@@ -93,7 +94,7 @@ export const selectionHandlers = [
         if (!top) break;
         const made = offer(state, posting, task, top.person, TOP_REASON);
         posting.shifts.push(made);
-        offers.push(toOffer(task, made));
+        offers.push(toOffer(state, task, made));
       }
     }
     saveState(state);
@@ -115,7 +116,7 @@ export const selectionHandlers = [
     const invited = invitable(state, posting, task).includes(volunteerId);
     const applied = ranked.some((candidate) => candidate.person === volunteerId);
     if (!hasOpenSeat(posting, task) || !(applied || invited)) {
-      return conflict(`${PEOPLE[volunteerId].name} can no longer be offered ${task.title}.`);
+      return conflict(`${nameOf(state, volunteerId)} can no longer be offered ${task.title}.`);
     }
     const why = invited
       ? INVITED_REASON
@@ -127,7 +128,7 @@ export const selectionHandlers = [
     const made = offer(state, posting, task, volunteerId, why);
     posting.shifts.push(made);
     saveState(state);
-    return HttpResponse.json(toOffer(task, made), { status: 201 });
+    return HttpResponse.json(toOffer(state, task, made), { status: 201 });
   }),
 
   http.post(`${API_BASE_URL}${checkInsPath(POSTING)}`, async ({ request, params }) => {
@@ -141,7 +142,7 @@ export const selectionHandlers = [
     const shift = posting.shifts.find((s) => s.passCode === input.data.passCode);
     const task = posting.tasks.find((t) => t.id === shift?.taskId);
     if (!shift || !task) return notFound('pass for this event');
-    const volunteerName = PEOPLE[shift.person].name;
+    const volunteerName = nameOf(state, shift.person);
     // A pass exists only once the briefing is done, so a shift that is not confirmed is already past check-in.
     if (shift.status !== 'confirmed') return conflict(`${volunteerName} is already checked in.`);
 

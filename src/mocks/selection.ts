@@ -5,6 +5,7 @@ import { metrics as summarise, type Metrics } from '../rules/metrics';
 import { compareRank } from '../rules/ranking';
 import { criterionScores, matchTotal, type CriterionScores, type Preference } from '../rules/scoring';
 import { PEOPLE, PERSON_IDS, type PersonId } from './fixtures/people';
+import { nameOf } from './profile';
 import type { MockApplication, MockPosting, MockShift, MockState, MockTask } from './state';
 
 /** Seeded track plus what has happened in this demo: verified shifts, released spots and recorded no-shows. */
@@ -86,15 +87,16 @@ function matchScore(
 
 interface Scored {
   person: PersonId;
+  name: string;
   total: number;
   prioritised: boolean;
 }
 
-const rankKey = ({ person, total, prioritised }: Scored) => ({
+const rankKey = ({ person, name, total, prioritised }: Scored) => ({
   total,
   prioritised,
   daysWaiting: PEOPLE[person].daysWaiting,
-  name: PEOPLE[person].name,
+  name,
 });
 
 const byRank = (a: Scored, b: Scored): number => compareRank(rankKey(a), rankKey(b));
@@ -109,7 +111,7 @@ const canBeOffered = (state: MockState, posting: MockPosting, person: PersonId, 
 export function invitable(state: MockState, posting: MockPosting, task: MockTask): PersonId[] {
   return PERSON_IDS.filter(
     (person) => posting.applications[person] === undefined && canBeOffered(state, posting, person, task),
-  ).sort((a, b) => PEOPLE[a].name.localeCompare(PEOPLE[b].name));
+  ).sort((a, b) => nameOf(state, a).localeCompare(nameOf(state, b)));
 }
 
 export function candidates(state: MockState, posting: MockPosting, task: MockTask): Scored[] {
@@ -118,6 +120,7 @@ export function candidates(state: MockState, posting: MockPosting, task: MockTas
   )
     .map((person) => ({
       person,
+      name: nameOf(state, person),
       total: matchScore(state, posting, person, task).total,
       prioritised: isPrioritised(state, posting, person),
     }))
@@ -170,7 +173,17 @@ export function rankApplicants(
     if (!application || !chosen) return [];
     const task = scoreAgainst ?? chosen;
     const prioritised = isPrioritised(state, posting, person);
-    return [{ person, task, chosen, application, prioritised, ...matchScore(state, posting, person, task) }];
+    return [
+      {
+        person,
+        name: nameOf(state, person),
+        task,
+        chosen,
+        application,
+        prioritised,
+        ...matchScore(state, posting, person, task),
+      },
+    ];
   })
     .sort(byRank)
     .map((row, index) => ({ ...row, rank: index + 1 }));

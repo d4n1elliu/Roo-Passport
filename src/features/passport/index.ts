@@ -1,11 +1,14 @@
 export { BadgesCard } from './BadgesCard';
 export { BriefingHistory } from './BriefingHistory';
+export { EditProfile } from './EditProfile';
 export { EarnedMedals } from './EarnedMedals';
 export { HistoryCard } from './HistoryCard';
 export { PassportArcade } from './PassportArcade';
 export { PassportCard } from './PassportCard';
 export { PixelAvatar } from './PixelAvatar';
 export { PointsGuide } from './PointsGuide';
+export { PracticeCard } from './PracticeCard';
+export { useRecordPractice } from './useProfile';
 export { RELIABILITY_LABEL, ReliabilityCard } from './ReliabilityCard';
 export { ShareCard } from './ShareCard';
 export { SkillsCard } from './SkillsCard';
