@@ -93,6 +93,11 @@ function PostingSection({ postingId }: { postingId: string }) {
               Start the briefing
             </ButtonLink>
           }
+          passLink={
+            <ButtonLink variant="primary" to={PATHS.passport}>
+              Open event pass
+            </ButtonLink>
+          }
           verifiedLinks={
             <>
               <ButtonLink variant="primary" to={PATHS.passport}>

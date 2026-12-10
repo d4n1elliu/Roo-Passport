@@ -7,7 +7,8 @@ import { API_BASE_URL } from '../../config';
 import { pointsFor } from '../../rules/points';
 import { conflict, forbidden, invalid, isOrganiser, notFound, volunteerFor } from '../auth';
 import { PEOPLE, type PersonId } from '../fixtures/people';
-import { toBriefing, toShift } from '../mappers';
+import { issuePassCode } from '../passCode';
+import { toShift } from '../mappers';
 import { candidates, offer } from '../selection';
 import { loadState, saveState, type MockPosting, type MockShift, type MockState, type MockTask } from '../state';
 
@@ -108,6 +109,7 @@ export const shiftHandlers = [
     if (shift.status !== 'offered') return conflict('This briefing has already been completed.');
 
     shift.status = 'confirmed';
+    shift.passCode = issuePassCode();
     // A briefing with no scenarios has no score, so it leaves no result to average or reward.
     if (outOf > 0) {
       state.briefings.push({

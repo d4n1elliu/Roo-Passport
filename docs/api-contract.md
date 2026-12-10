@@ -189,15 +189,16 @@ Where the signed-in volunteer stands with a posting. Volunteers only.
 
 `Shift`
 
-| Field           | Type                                                     | Notes                                                                                      |
-| --------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `id`            | string                                                   |                                                                                            |
-| `taskId`        | string                                                   |                                                                                            |
-| `status`        | `"offered" \| "confirmed" \| "checked-in" \| "verified"` |                                                                                            |
-| `offerReason`   | string                                                   | Why this volunteer was chosen, with the match score                                        |
-| `late`          | boolean                                                  |                                                                                            |
-| `briefing`      | `{ score, outOf }` \| null                               | Quiz questions right first try. `null` until the quiz is done, and for a task with no quiz |
-| `pointsAwarded` | number \| null                                           | `null` until an organiser verifies the shift                                               |
+| Field           | Type                                                     | Notes                                                                                           |
+| --------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `id`            | string                                                   |                                                                                                 |
+| `taskId`        | string                                                   |                                                                                                 |
+| `status`        | `"offered" \| "confirmed" \| "checked-in" \| "verified"` |                                                                                                 |
+| `offerReason`   | string                                                   | Why this volunteer was chosen, with the match score                                             |
+| `late`          | boolean                                                  |                                                                                                 |
+| `passCode`      | string \| null                                           | The code on the volunteer's event pass, such as `VP-3F9A1C07`. Issued when the briefing is done |
+| `briefing`      | `{ score, outOf }` \| null                               | Quiz questions right first try. `null` until the quiz is done, and for a task with no quiz      |
+| `pointsAwarded` | number \| null                                           | `null` until an organiser verifies the shift                                                    |
 
 ### `POST /postings/{postingId}/applications`
 

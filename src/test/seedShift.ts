@@ -1,6 +1,7 @@
 import type { ShiftStatus } from '../api/schemas/participation';
 import type { PersonId } from '../mocks/fixtures/people';
 import type { SeedTaskId } from '../mocks/fixtures/postings';
+import { issuePassCode } from '../mocks/passCode';
 import { offer } from '../mocks/selection';
 import { loadState, saveState } from '../mocks/state';
 
@@ -14,6 +15,11 @@ export function seedShift(person: PersonId, taskId: SeedTaskId, status: ShiftSta
   if (!posting || !task) throw new Error('The seed posting is missing.');
 
   posting.applications[person] ??= { taskId, slotIds: ['main'] };
-  posting.shifts.push({ ...offer(state, posting, task, person, 'Top-ranked applicant'), status });
+  posting.shifts.push({
+    ...offer(state, posting, task, person, 'Top-ranked applicant'),
+    status,
+    // A pass is issued when the briefing is done, so every status past the offer has one.
+    passCode: status === 'offered' ? null : issuePassCode(),
+  });
   saveState(state);
 }

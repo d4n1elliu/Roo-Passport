@@ -128,6 +128,7 @@ export function offer(
     reason: `${why} · ${total}/100 match`,
     score: total,
     late: false,
+    passCode: null,
   };
 }
 

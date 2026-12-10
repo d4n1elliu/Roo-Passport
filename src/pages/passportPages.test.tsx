@@ -82,49 +82,36 @@ describe('Briefing', () => {
   });
 });
 
-describe('Skills relay', () => {
-  it('accepts a dragged card and asks for a card when a destination is selected with none in hand', async () => {
+describe('Event pass', () => {
+  it('is not issued before the briefing is done', async () => {
     seedShift('maya', 'buddy');
     signInAs('maya');
-    renderAt('/volunteer/briefing');
-    await finishQuiz();
-    await userEvent.click(screen.getByRole('button', { name: 'Start skills relay' }));
+    renderAt('/volunteer/passport');
 
-    await userEvent.click(screen.getByRole('button', { name: /^5:15 pm/ }));
-    expect(screen.getByText('Select a card first.')).toBeInTheDocument();
-
-    const data = new Map<string, string>();
-    const dataTransfer = {
-      setData: (type: string, value: string) => data.set(type, value),
-      getData: (type: string) => data.get(type) ?? '',
-    };
-    fireEvent.dragStart(screen.getByRole('button', { name: /^Meet your team/ }), { dataTransfer });
-    fireEvent.drop(screen.getByRole('button', { name: /^5:15 pm/ }), { dataTransfer });
-
-    expect(screen.getByRole('button', { name: /^5:15 pm.*✓ Meet your team/ })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Meet your team/ })).not.toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Event history' });
+    expect(screen.queryByRole('heading', { name: 'Volunteer event pass' })).not.toBeInTheDocument();
   });
 
-  it('gives a task with no quiz its briefing points to read, then the relay built from its own details', async () => {
-    const state = loadState();
-    const posting = state.postings.find((p) => p.id === SEED_POSTING_ID);
-    const buddy = posting?.tasks.find((task) => task.id === 'buddy');
-    if (!buddy) throw new Error('The seed task is missing.');
-    buddy.scenarios = [];
-    buddy.roleName = 'Welcome crew';
-    saveState(state);
-    seedShift('maya', 'buddy');
+  it('shows the pass code as text and as a QR code that can be downloaded', async () => {
+    seedShift('maya', 'buddy', 'confirmed');
     signInAs('maya');
-    renderAt('/volunteer/briefing');
+    renderAt('/volunteer/passport');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'I have read this, continue' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Start skills relay' }));
-    await placeCard(/^Meet your team/, /^5:15 pm/);
-    await placeCard(/^Main event starts/, /^6:00 pm/);
-    await placeCard(/^Main event finishes/, /^8:30 pm/);
-    await userEvent.click(screen.getByRole('button', { name: 'Next round' }));
+    const pass = (await screen.findByRole('heading', { name: 'Volunteer event pass' })).closest('section');
+    if (!pass) throw new Error('No event pass');
+    const code = within(pass).getByText(/^VP-[0-9A-F]{8}$/).textContent;
+    expect(within(pass).getByText('Maya Patel · Check-in buddy')).toBeInTheDocument();
+    expect(await within(pass).findByRole('img', { name: 'QR code for organiser check-in' })).toBeInTheDocument();
+    expect(within(pass).getByRole('link', { name: 'Download QR' })).toHaveAttribute('download', `${code}.png`);
+  });
 
-    expect(screen.getByRole('button', { name: /^Something unexpected comes up/ })).toBeInTheDocument();
+  it('becomes a receipt once the volunteer is checked in', async () => {
+    seedShift('maya', 'buddy', 'checked-in');
+    signInAs('maya');
+    renderAt('/volunteer/passport');
+
+    expect(await screen.findByText('Check-in recorded. Keep this as your event receipt.')).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'QR code for organiser check-in' })).not.toBeInTheDocument();
   });
 });
 

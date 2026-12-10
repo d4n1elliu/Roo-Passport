@@ -11,6 +11,8 @@ import {
   toSnapshot,
   usePassport,
 } from '../features/passport';
+import { EventPass } from '../features/eventPass';
+import { useParticipation, usePosting, useSelectedPostingId } from '../features/postings';
 import { Loadable } from '../shared/Loadable';
 
 export function Passport() {
@@ -47,6 +49,8 @@ function PassportDetails({ passport }: { passport: PassportData }) {
         />
       </Columns>
 
+      <MyEventPass volunteerName={passport.name} />
+
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Metric label="Tier" value={passport.tier ?? '–'} />
         <Metric label="Points" value={passport.points} />
@@ -67,5 +71,29 @@ function PassportDetails({ passport }: { passport: PassportData }) {
         </Card>
       </Columns>
     </div>
+  );
+}
+
+/** The pass for the selected event, once the volunteer's briefing is done. Nothing is shown before that. */
+function MyEventPass({ volunteerName }: { volunteerName: string }) {
+  const postingId = useSelectedPostingId();
+  const posting = usePosting(postingId);
+  const participation = useParticipation(postingId);
+  const shift = participation.data?.shift;
+  const task = posting.data?.tasks.find((t) => t.id === shift?.taskId);
+
+  if (participation.isError || posting.isError) {
+    return <p className="text-sm text-danger">Could not load your event pass. Reload the page to try again.</p>;
+  }
+  if (!shift?.passCode || !posting.data || !task) return null;
+
+  return (
+    <EventPass
+      volunteerName={volunteerName}
+      taskTitle={task.title}
+      eventName={posting.data.eventName}
+      code={shift.passCode}
+      checkedIn={shift.status === 'checked-in' || shift.status === 'verified'}
+    />
   );
 }
