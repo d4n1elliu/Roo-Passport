@@ -137,6 +137,35 @@ describe('role templates', () => {
   });
 });
 
+describe('posting options', () => {
+  it('creates a posting that puts first-timers first and is for members only', async () => {
+    renderAt('/organiser/hiring');
+    await screen.findByRole('heading', { name: 'Hiring' });
+    await fillEvent();
+    await fillFirstTask();
+    await userEvent.click(screen.getByRole('checkbox', { name: /Prioritise first-time volunteers/ }));
+    await userEvent.click(screen.getByRole('checkbox', { name: /MLAI community members only/ }));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Create posting' }));
+
+    expect(await screen.findByText('Only MLAI community members can apply.')).toBeInTheDocument();
+    expect(screen.getByText('First-time volunteers are offered places before everyone else.')).toBeInTheDocument();
+  });
+
+  it('ranks first-timers ahead of higher scores when the posting prioritises them', async () => {
+    const state = loadState();
+    const posting = state.postings.find((p) => p.id === SEED_POSTING_ID);
+    if (!posting) throw new Error('The seed posting is missing.');
+    posting.prioritiseFirstTimers = true;
+    saveState(state);
+    renderAt('/organiser');
+
+    const top = (await screen.findByText('First-timer priority')).closest('li');
+    expect(top).toHaveTextContent('Sam Nguyen');
+    expect(top).toHaveTextContent('Rank #1');
+  });
+});
+
 describe('a task that needs more than one person', () => {
   it('is offered to as many applicants as it has seats', async () => {
     const state = loadState();

@@ -62,6 +62,8 @@ export function toMockPosting(input: NewPosting): MockPosting {
       })),
     ),
     weights: input.weights,
+    prioritiseFirstTimers: input.prioritiseFirstTimers,
+    mlaiMembersOnly: input.mlaiMembersOnly,
     applications: {},
     shifts: [],
     released: [],
@@ -69,7 +71,8 @@ export function toMockPosting(input: NewPosting): MockPosting {
 }
 
 export function toPosting(state: MockState, posting: MockPosting, person: PersonId): Posting {
-  const { id, eventName, host, date, listingUrl, meetTime, hours, slots } = posting;
+  const { id, eventName, host, date, listingUrl, meetTime, hours, slots, prioritiseFirstTimers, mlaiMembersOnly } =
+    posting;
   return {
     id,
     eventName,
@@ -79,6 +82,8 @@ export function toPosting(state: MockState, posting: MockPosting, person: Person
     meetTime,
     hours,
     slots,
+    prioritiseFirstTimers,
+    mlaiMembersOnly,
     tasks: posting.tasks.map((task) => ({
       id: task.id,
       roleName: task.roleName,
@@ -91,7 +96,7 @@ export function toPosting(state: MockState, posting: MockPosting, person: Person
       seats: task.seats,
       seatsFilled: seatsFilled(posting, task),
       applicantCount: Object.values(posting.applications).filter((a) => a.taskId === task.id).length,
-      ineligibleReason: ineligibleReason(state, person, task),
+      ineligibleReason: ineligibleReason(state, posting, person, task),
     })),
   };
 }
@@ -131,6 +136,8 @@ export function toRoster(state: MockState, posting: MockPosting): Roster {
     eventName: posting.eventName,
     date: posting.date,
     applicantCount: Object.keys(posting.applications).length,
+    prioritiseFirstTimers: posting.prioritiseFirstTimers,
+    mlaiMembersOnly: posting.mlaiMembersOnly,
     tasks: posting.tasks.map((task) => ({
       id: task.id,
       title: task.title,
@@ -168,14 +175,14 @@ function toStanding(
     return { kind: 'has-shift', taskTitle: held?.title ?? '', status: shift.status };
   }
   if (posting.released.includes(person)) return { kind: 'released' };
-  const reason = ineligibleReason(state, person, task);
+  const reason = ineligibleReason(state, posting, person, task);
   if (reason) return { kind: 'ineligible', reason };
   return hasOpenSeat(posting, task) ? { kind: 'can-offer' } : { kind: 'task-filled' };
 }
 
 export function toLeaderboard(state: MockState, posting: MockPosting, scoreAgainst: MockTask | null): LeaderboardRow[] {
   return rankApplicants(state, posting, scoreAgainst).map(
-    ({ rank, person, task, chosen, application, total, scores }) => {
+    ({ rank, person, task, chosen, application, total, prioritised, scores }) => {
       const { events, hours, committed, attended, released, noShows, showUp, punctuality, gameAvg } = metricsFor(
         state,
         person,
@@ -185,6 +192,7 @@ export function toLeaderboard(state: MockState, posting: MockPosting, scoreAgain
         volunteerId: person,
         name: PEOPLE[person].name,
         daysWaiting: PEOPLE[person].daysWaiting,
+        prioritised,
         scoredTask: { id: task.id, title: task.title },
         chosenTask: { id: chosen.id, title: chosen.title },
         slotLabels: posting.slots.filter((slot) => application.slotIds.includes(slot.id)).map((slot) => slot.label),

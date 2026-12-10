@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ScenarioSchema } from '../api/schemas/briefing';
 import { ShiftStatusSchema } from '../api/schemas/participation';
-import { GateSchema, RoleTemplateSchema } from '../api/schemas/posting';
+import { GateSchema, POSTING_OPTIONS, RoleTemplateSchema } from '../api/schemas/posting';
 import { WeightsSchema } from '../api/schemas/weights';
 import { pointsFor } from '../rules/points';
 import { SEED_GAMES, SEED_RECORDS } from './fixtures/history';
@@ -10,7 +10,7 @@ import { SEED_TASKS, seedPostings, seedTemplates } from './fixtures/postings';
 import { SCENARIOS } from './fixtures/scenarios';
 
 /** Bump the version when MockState changes shape, so stale saves are ignored rather than misread. */
-const STATE_KEY = 'volunteer-passport:mock:v4';
+const STATE_KEY = 'volunteer-passport:mock:v5';
 
 const PersonIdSchema = z.enum(PERSON_IDS);
 
@@ -62,6 +62,7 @@ const PostingSchema = z.object({
   ),
   tasks: z.array(TaskSchema),
   weights: WeightsSchema,
+  ...POSTING_OPTIONS,
   applications: z.partialRecord(PersonIdSchema, ApplicationSchema),
   shifts: z.array(ShiftSchema),
   released: z.array(PersonIdSchema),

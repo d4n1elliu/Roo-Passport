@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, FormProvider, useFieldArray, useForm } from 'react-hook-form';
 import type { NewPosting, PostingSummary } from '../../api/schemas/posting';
-import { Button, Card, Toolbar } from '../../components/ui';
+import { Button, Card, Option, Toolbar } from '../../components/ui';
 import { CRITERION_IDS } from '../../rules/scoring';
 import { WeightSlider } from '../selection';
 import { EventFields } from './EventFields';
@@ -61,6 +61,21 @@ export function PostingForm({ onCreated }: { onCreated: (posting: PostingSummary
               Add a role
             </Button>
           </Toolbar>
+        </Card>
+
+        <Card title="Who gets places">
+          <div className="grid gap-2">
+            <Option
+              label="Prioritise first-time volunteers"
+              hint="Applicants with no verified shift yet are ranked ahead of everyone else. Among themselves they are ranked by score."
+              {...form.register('prioritiseFirstTimers')}
+            />
+            <Option
+              label="MLAI community members only"
+              hint="Volunteers who are not members see the tasks but cannot apply."
+              {...form.register('mlaiMembersOnly')}
+            />
+          </div>
         </Card>
 
         <Card title="Selection criteria">

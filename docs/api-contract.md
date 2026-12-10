@@ -132,17 +132,19 @@ One posting: the event, its time slots and its tasks. Volunteers only.
 
 **Response `200`**: `Posting`
 
-| Field        | Type             | Notes                                                            |
-| ------------ | ---------------- | ---------------------------------------------------------------- |
-| `id`         | string           |                                                                  |
-| `eventName`  | string           |                                                                  |
-| `host`       | string           |                                                                  |
-| `date`       | ISO date \| null | `null` when the organiser's own listing is the only source       |
-| `listingUrl` | URL \| null      | The organiser's own page, for events this app keeps a roster for |
-| `meetTime`   | `HH:mm`          | When volunteers meet, local to the venue                         |
-| `hours`      | number           | Approximate length of a shift                                    |
-| `slots`      | `Slot[]`         |                                                                  |
-| `tasks`      | `Task[]`         |                                                                  |
+| Field                   | Type             | Notes                                                            |
+| ----------------------- | ---------------- | ---------------------------------------------------------------- |
+| `id`                    | string           |                                                                  |
+| `eventName`             | string           |                                                                  |
+| `host`                  | string           |                                                                  |
+| `date`                  | ISO date \| null | `null` when the organiser's own listing is the only source       |
+| `listingUrl`            | URL \| null      | The organiser's own page, for events this app keeps a roster for |
+| `meetTime`              | `HH:mm`          | When volunteers meet, local to the venue                         |
+| `hours`                 | number           | Approximate length of a shift                                    |
+| `slots`                 | `Slot[]`         |                                                                  |
+| `tasks`                 | `Task[]`         |                                                                  |
+| `prioritiseFirstTimers` | boolean          | First-time volunteers are ranked ahead of everyone else          |
+| `mlaiMembersOnly`       | boolean          | Only MLAI community members can apply                            |
 
 `Slot`
 
@@ -272,18 +274,20 @@ Opens an event for volunteers. Organisers only. Postings are created by hand: no
 
 **Request**: `NewPosting`
 
-| Field             | Type        | Notes                                                                     |
-| ----------------- | ----------- | ------------------------------------------------------------------------- |
-| `eventName`       | string      | 1 to 80 characters                                                        |
-| `host`            | string      | 1 to 80 characters                                                        |
-| `date`            | ISO date    |                                                                           |
-| `meetTime`        | `HH:mm`     | When volunteers should arrive                                             |
-| `startTime`       | `HH:mm`     |                                                                           |
-| `endTime`         | `HH:mm`     | Later than `startTime`                                                    |
-| `setupStartTime`  | `HH:mm`     | Optional. Earlier than `startTime`. Adds a Setup slot                     |
-| `packdownEndTime` | `HH:mm`     | Optional. Later than `endTime`. Adds a Pack-down slot                     |
-| `roles`           | `NewRole[]` | At least one                                                              |
-| `weights`         | `Weights`   | The selection criteria weights, as in `PUT /postings/{postingId}/weights` |
+| Field                   | Type        | Notes                                                                     |
+| ----------------------- | ----------- | ------------------------------------------------------------------------- |
+| `eventName`             | string      | 1 to 80 characters                                                        |
+| `host`                  | string      | 1 to 80 characters                                                        |
+| `date`                  | ISO date    |                                                                           |
+| `meetTime`              | `HH:mm`     | When volunteers should arrive                                             |
+| `startTime`             | `HH:mm`     |                                                                           |
+| `endTime`               | `HH:mm`     | Later than `startTime`                                                    |
+| `setupStartTime`        | `HH:mm`     | Optional. Earlier than `startTime`. Adds a Setup slot                     |
+| `packdownEndTime`       | `HH:mm`     | Optional. Later than `endTime`. Adds a Pack-down slot                     |
+| `roles`                 | `NewRole[]` | At least one                                                              |
+| `prioritiseFirstTimers` | boolean     | See `Posting`                                                             |
+| `mlaiMembersOnly`       | boolean     | See `Posting`                                                             |
+| `weights`               | `Weights`   | The selection criteria weights, as in `PUT /postings/{postingId}/weights` |
 
 `NewRole`: `{ name, meetingPlace, tasks: NewTask[], saveAsTemplate: boolean }`, with at least one task. A role sent
 with `saveAsTemplate: true` is kept as a role template, replacing any template with the same name.
@@ -314,13 +318,15 @@ The organiser's view of a posting. Organisers only, as are the next five endpoin
 
 **Response `200`**: `Roster`
 
-| Field            | Type             | Notes |
-| ---------------- | ---------------- | ----- |
-| `postingId`      | string           |       |
-| `eventName`      | string           |       |
-| `date`           | ISO date \| null |       |
-| `applicantCount` | number           |       |
-| `tasks`          | `RosterTask[]`   |       |
+| Field                   | Type             | Notes |
+| ----------------------- | ---------------- | ----- |
+| `postingId`             | string           |       |
+| `eventName`             | string           |       |
+| `date`                  | ISO date \| null |       |
+| `applicantCount`        | number           |       |
+| `tasks`                 | `RosterTask[]`   |       |
+| `prioritiseFirstTimers` | boolean          |       |
+| `mlaiMembersOnly`       | boolean          |       |
 
 `RosterTask`
 
@@ -350,6 +356,10 @@ Replaces the weights. **Request** and **Response `200`**: `Weights`. **Response 
 ### `GET /postings/{postingId}/leaderboard`
 
 Every applicant, ranked by match score. Ties break by days waiting, then by name.
+
+When the posting has `prioritiseFirstTimers`, applicants with no verified shift
+come first, ordered by score among themselves, and their rows have `prioritised: true`. Offers and automatic
+replacements use the same order.
 
 **Query**: `scoreAgainst` (optional), a task id. Without it each applicant is scored against the task they chose.
 

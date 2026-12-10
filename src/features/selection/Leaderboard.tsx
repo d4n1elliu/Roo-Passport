@@ -104,6 +104,7 @@ function Row({ postingId, row }: { postingId: string; row: LeaderboardRow }) {
         </span>
         <div className="min-w-40 flex-1">
           <h3 className="font-semibold">{row.name}</h3>
+          {row.prioritised && <Pill tone="accent">First-timer priority</Pill>}
           <p className="text-sm text-muted">
             Chose {row.chosenTask.title} · {row.slotLabels.join(', ')}
           </p>

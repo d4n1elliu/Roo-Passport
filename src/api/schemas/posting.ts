@@ -36,6 +36,14 @@ const TaskSchema = z.object({
   ineligibleReason: z.string().nullable(),
 });
 
+/** The two choices an organiser makes about who gets places at a posting. */
+export const POSTING_OPTIONS = {
+  /** First-time volunteers are ranked ahead of everyone else, whatever their score. */
+  prioritiseFirstTimers: z.boolean(),
+  /** Only members of the MLAI community can apply. */
+  mlaiMembersOnly: z.boolean(),
+};
+
 export const PostingSchema = z.object({
   id: z.string(),
   eventName: z.string(),
@@ -48,6 +56,7 @@ export const PostingSchema = z.object({
   hours: z.number(),
   slots: z.array(SlotSchema),
   tasks: z.array(TaskSchema),
+  ...POSTING_OPTIONS,
 });
 
 /** Just enough of a posting to list it and choose it. */
@@ -122,6 +131,7 @@ export const NewPostingSchema = z
     packdownEndTime: z.iso.time('Enter a time, or leave this empty.').optional(),
     roles: z.array(NewRoleSchema).min(1, 'Add at least one role.'),
     weights: WeightsSchema,
+    ...POSTING_OPTIONS,
   })
   .check((ctx) => {
     // HH:mm strings in 24-hour time sort in clock order, so they can be compared as text.

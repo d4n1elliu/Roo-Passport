@@ -1,6 +1,6 @@
 // Read-only questions about who can be offered what. State in, answers out: nothing here changes the state.
 
-import { ineligibleReason as gateReason } from '../rules/eligibility';
+import { ineligibleReason as gateReason, isFirstTimer } from '../rules/eligibility';
 import { metrics as summarise, type Metrics } from '../rules/metrics';
 import { compareRank } from '../rules/ranking';
 import { criterionScores, matchTotal, type CriterionScores, type Preference } from '../rules/scoring';
@@ -25,12 +25,25 @@ export function metricsFor(state: MockState, person: PersonId): Metrics {
 }
 
 /** Returns the reason a person cannot take a task, or null if they can. */
-export function ineligibleReason(state: MockState, person: PersonId, task: MockTask): string | null {
-  return gateReason(task.gate, {
-    leadExperience: PEOPLE[person].leadExperience,
-    events: metricsFor(state, person).events,
-  });
+export function ineligibleReason(
+  state: MockState,
+  posting: MockPosting,
+  person: PersonId,
+  task: MockTask,
+): string | null {
+  return gateReason(
+    { gate: task.gate, mlaiMembersOnly: posting.mlaiMembersOnly },
+    {
+      leadExperience: PEOPLE[person].leadExperience,
+      mlaiMember: PEOPLE[person].mlaiMember,
+      events: metricsFor(state, person).events,
+    },
+  );
 }
+
+/** True when the posting puts first-timers first and this person is one. */
+const isPrioritised = (state: MockState, posting: MockPosting, person: PersonId): boolean =>
+  posting.prioritiseFirstTimers && isFirstTimer(metricsFor(state, person));
 
 export const shiftOf = (posting: MockPosting, person: PersonId): MockShift | undefined =>
   posting.shifts.find((shift) => shift.person === person);
@@ -66,29 +79,35 @@ function matchScore(
   return { scores, total: matchTotal(scores, posting.weights) };
 }
 
-const rankKey = ({ person, total }: { person: PersonId; total: number }) => ({
+interface Scored {
+  person: PersonId;
+  total: number;
+  prioritised: boolean;
+}
+
+const rankKey = ({ person, total, prioritised }: Scored) => ({
   total,
+  prioritised,
   daysWaiting: PEOPLE[person].daysWaiting,
   name: PEOPLE[person].name,
 });
 
-const byRank = (a: { person: PersonId; total: number }, b: { person: PersonId; total: number }): number =>
-  compareRank(rankKey(a), rankKey(b));
+const byRank = (a: Scored, b: Scored): number => compareRank(rankKey(a), rankKey(b));
 
 /** Applicants who could be offered this task right now, best match first. */
-export function candidates(
-  state: MockState,
-  posting: MockPosting,
-  task: MockTask,
-): { person: PersonId; total: number }[] {
+export function candidates(state: MockState, posting: MockPosting, task: MockTask): Scored[] {
   return PERSON_IDS.filter(
     (person) =>
       posting.applications[person] !== undefined &&
       !posting.released.includes(person) &&
       shiftOf(posting, person) === undefined &&
-      ineligibleReason(state, person, task) === null,
+      ineligibleReason(state, posting, person, task) === null,
   )
-    .map((person) => ({ person, total: matchScore(state, posting, person, task).total }))
+    .map((person) => ({
+      person,
+      total: matchScore(state, posting, person, task).total,
+      prioritised: isPrioritised(state, posting, person),
+    }))
     .sort(byRank);
 }
 
@@ -120,6 +139,7 @@ export interface RankedApplicant {
   chosen: MockTask;
   application: MockApplication;
   total: number;
+  prioritised: boolean;
   scores: CriterionScores;
 }
 
@@ -134,7 +154,8 @@ export function rankApplicants(
     const chosen = posting.tasks.find((task) => task.id === application?.taskId);
     if (!application || !chosen) return [];
     const task = scoreAgainst ?? chosen;
-    return [{ person, task, chosen, application, ...matchScore(state, posting, person, task) }];
+    const prioritised = isPrioritised(state, posting, person);
+    return [{ person, task, chosen, application, prioritised, ...matchScore(state, posting, person, task) }];
   })
     .sort(byRank)
     .map((row, index) => ({ ...row, rank: index + 1 }));

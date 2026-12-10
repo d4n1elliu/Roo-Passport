@@ -54,4 +54,6 @@ export const emptyPosting = (): PostingDraft => ({
   endTime: '',
   roles: [emptyRole()],
   weights: { ...DEFAULT_WEIGHTS },
+  prioritiseFirstTimers: false,
+  mlaiMembersOnly: false,
 });

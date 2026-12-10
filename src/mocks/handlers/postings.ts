@@ -69,7 +69,7 @@ export const postingHandlers = [
     if (posting.applications[person] || shiftOf(posting, person)) {
       return conflict('You have already applied for this event.');
     }
-    const blocked = ineligibleReason(state, person, task);
+    const blocked = ineligibleReason(state, posting, person, task);
     if (blocked) return conflict(`${blocked}.`);
 
     const application: Application = { taskId: task.id, slotIds };
