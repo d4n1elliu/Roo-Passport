@@ -87,7 +87,7 @@ export function BriefingQuiz({
 
         <Toolbar>
           <Button type="submit" variant="primary">
-            {outcome === 'right' ? (last ? 'Continue to the matching game' : 'Next question') : 'Check answer'}
+            {outcome === 'right' ? (last ? 'Continue to the skills relay' : 'Next question') : 'Check answer'}
           </Button>
         </Toolbar>
       </form>

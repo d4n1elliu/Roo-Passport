@@ -4,9 +4,9 @@ import { queryKeys } from '../../api/queryKeys';
 import type { Briefing } from '../../api/schemas/briefing';
 import { getBriefing } from '../../api/shifts';
 import { Loadable } from '../../shared/Loadable';
-import { BriefingGame } from './BriefingGame';
 import { BriefingQuiz } from './BriefingQuiz';
 import { ReadFirst } from './ReadFirst';
+import { SkillsRelay } from './SkillsRelay';
 import { useFinishBriefing } from './useFinishBriefing';
 
 /** The briefing for an offered shift. Finishing it confirms the shift. */
@@ -20,9 +20,9 @@ export function ShiftBriefing({ postingId, shiftId }: { postingId: string; shift
   );
 }
 
-/** Two steps: the quiz (or, for a task with none, the points to read), then the matching game. */
+/** Two steps: the quiz (or, for a task with none, the points to read), then the Skills Relay. */
 function Steps({ postingId, shiftId, briefing }: { postingId: string; shiftId: string; briefing: Briefing }) {
-  const { taskTitle, duties, scenarios, game } = briefing;
+  const { taskTitle, duties, scenarios, relay } = briefing;
   const finish = useFinishBriefing(postingId, shiftId);
   /** Set once the first step is done. Zero for a task with no quiz. */
   const [quizScore, setQuizScore] = useState<number | null>(null);
@@ -30,15 +30,12 @@ function Steps({ postingId, shiftId, briefing }: { postingId: string; shiftId: s
   if (quizScore !== null) {
     const result = scenarios.length > 0 ? `Quiz ${quizScore}/${scenarios.length} first try. ` : '';
     return (
-      <BriefingGame
-        taskTitle={taskTitle}
-        game={game}
+      <SkillsRelay
+        rounds={relay}
         finishing={finish.isPending}
-        onDone={() => {
-          finish.mutate({
-            score: quizScore,
-            message: `Briefing done. ${result}Your ${taskTitle} shift is confirmed.`,
-          });
+        onDone={({ seconds, retries }) => {
+          const run = `Skills relay done in ${seconds}s with ${retries} ${retries === 1 ? 'retry' : 'retries'}.`;
+          finish.mutate({ score: quizScore, message: `${run} ${result}Your ${taskTitle} shift is confirmed.` });
         }}
       />
     );

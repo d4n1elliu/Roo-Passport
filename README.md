@@ -34,7 +34,7 @@ is downloaded the first time it is visited.
 | `/sign-in`            | Sign-in screen with the demo accounts                    |
 | `/`                   | Redirects to the signed-in user's home page              |
 | `/volunteer`          | Choose a task and follow your shift                      |
-| `/volunteer/briefing` | Briefing: quiz, then matching game                       |
+| `/volunteer/briefing` | Briefing: quiz, then the Skills Relay game               |
 | `/volunteer/awards`   | Tier, badges and standings                               |
 | `/volunteer/passport` | Passport and the share link                              |
 | `/organiser`          | Coverage, criteria, the leaderboard and event metrics    |
@@ -88,8 +88,8 @@ sidebar to switch. Start from a clean slate with **Reset demo** (also in the sid
      (Aria).
 3. **Sign in as Maya.** _Your shift_ shows "Why you were offered this shift" with her match score. Press
    **Start the briefing**, answer the three quiz questions (a wrong answer gives coaching and another go), then play the
-   matching game: drag each card (arrival time, meeting place, start and finish) onto the question it answers, or
-   select a card and then a question. Finishing confirms the shift. Then press **Check in** (or flag **I'm running late** first).
+   **Skills Relay**: two timed rounds where you drag each card onto where it belongs (or select a card, then a
+   destination). A wrong drop explains why and counts as a retry. Finishing confirms the shift. Then press **Check in** (or flag **I'm running late** first).
 4. **Sign in as Priya.** Tick what applies and press **Verify shift**. Points land in Maya's Passport, and
    **Event metrics** at the bottom of the page shows what each volunteer did: status, briefing score, hours, points
    and what was recorded.
@@ -105,7 +105,7 @@ role**, and ticking **Save this role as a template** keeps it for the next posti
 **prioritise first-time volunteers** (they rank ahead of everyone else, whatever their score) and be restricted to
 **MLAI community members** (Alex Chen is the one demo account outside the community, so he cannot apply to one). The new event opens on the Organiser page and
 is in the picker for volunteers. A task created this way has no quiz questions, so its briefing is the briefing points
-to read, followed by the matching game.
+to read, followed by the Skills Relay.
 
 Use the **Event** picker in the sidebar to switch events. Each event has its own roster; the Passport is shared
 across all of them. The other four applicants (Sam, Ellie, Jordan and Aria) are seeded and have no account.
@@ -164,7 +164,7 @@ Briefing Ace (every quiz question right first try).
 | `src/features/postings`     | The posting overview, the task board and the "Event" picker.                                                                                                              |
 | `src/features/applications` | The apply form and the application card.                                                                                                                                  |
 | `src/features/shifts`       | The volunteer's shift card and the organiser's verify form.                                                                                                               |
-| `src/features/briefing`     | The briefing: the quiz and the drag-and-drop matching game.                                                                                                               |
+| `src/features/briefing`     | The briefing: the quiz and the drag-and-drop Skills Relay.                                                                                                                |
 | `src/features/hiring`       | The form an organiser fills in to create a posting: event, roles, tasks and criteria weights.                                                                             |
 | `src/features/eventMetrics` | The organiser's event metrics card: totals and what each volunteer did.                                                                                                   |
 | `src/features/selection`    | The organiser's tools: shift coverage, the criteria sliders and the leaderboard.                                                                                          |

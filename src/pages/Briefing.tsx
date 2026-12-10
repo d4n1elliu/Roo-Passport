@@ -16,7 +16,7 @@ export function Briefing() {
     <>
       <PageHeader
         title="Briefing"
-        lead="A short quiz on your task, then a matching game on your shift details. Finishing both confirms your shift."
+        lead="A short quiz on your task, then the skills relay: drag each card to where it belongs. Finishing both confirms your shift."
       />
       <div className="grid gap-4">
         <Loadable query={participation} loading="Loading your shift…" failure="Could not load your shift.">

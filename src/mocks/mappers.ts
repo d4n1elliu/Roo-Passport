@@ -1,6 +1,6 @@
 // Turns the mock's saved state into the shapes the API contract promises.
 
-import type { Briefing } from '../api/schemas/briefing';
+import type { Briefing, RelayRound } from '../api/schemas/briefing';
 import type { EventMetrics } from '../api/schemas/eventMetrics';
 import type { VolunteerMetrics } from '../api/schemas/metrics';
 import type { Participation, Shift } from '../api/schemas/participation';
@@ -9,7 +9,9 @@ import type { NewPosting, Posting } from '../api/schemas/posting';
 import type { LeaderboardRow, Roster } from '../api/schemas/selection';
 import { BADGE_IDS, earnedBadges } from '../rules/badges';
 import { TIERS, nextTierFor, tierFor } from '../rules/points';
+import { formatTime } from '../shared/lib/formatDate';
 import { BADGE_TEXT } from './fixtures/badges';
+import { GENERIC_EXCEPTION, RELAY_EXCEPTIONS } from './fixtures/relay';
 import { PEOPLE, PERSON_IDS, type PersonId } from './fixtures/people';
 import {
   candidates,
@@ -120,39 +122,92 @@ export function toShift(state: MockState, posting: MockPosting, shift: MockShift
   };
 }
 
-/**
- * The briefing for a task, with a matching game built from the details every shift has: when to arrive, where to
- * meet and when the main event runs. Other roles' meeting places are added as cards that fit nowhere.
- */
-export function toBriefing(posting: MockPosting, task: MockTask): Briefing {
+/** The times of the shift as a round of the relay: each card goes on the time it happens. */
+function timelineRound(posting: MockPosting, task: MockTask): RelayRound | null {
   const main = posting.slots.find((slot) => slot.isMain);
-  const questions = [
-    { id: 'arrive', prompt: 'When should you arrive?', value: posting.meetTime, isTime: true },
-    { id: 'place', prompt: 'Where do you meet?', value: task.meetingPlace, isTime: false },
-    ...(main
-      ? [
-          { id: 'start', prompt: 'When does the main event start?', value: main.startTime, isTime: true },
-          { id: 'end', prompt: 'When does the main event finish?', value: main.endTime, isTime: true },
-        ]
-      : []),
-    // Two questions with the same answer would make two identical cards, so only the first is asked.
-  ].filter((question, index, all) => all.findIndex((other) => other.value === question.value) === index);
-  const otherPlaces = [...new Set(posting.tasks.map((t) => t.meetingPlace))].filter(
-    (place) => place !== task.meetingPlace,
-  );
+  if (!main) return null;
+  const moments = [
+    {
+      id: 'arrive',
+      time: posting.meetTime,
+      label: 'Meet your team',
+      detail: task.meetingPlace,
+      feedback: `Volunteers meet at ${formatTime(posting.meetTime)}, before the event starts.`,
+    },
+    {
+      id: 'start',
+      time: main.startTime,
+      label: 'Main event starts',
+      detail: 'Guests are arriving',
+      feedback: `The main event starts at ${formatTime(main.startTime)}.`,
+    },
+    {
+      id: 'end',
+      time: main.endTime,
+      label: 'Main event finishes',
+      detail: 'Hand over before you leave',
+      feedback: `The main event finishes at ${formatTime(main.endTime)}.`,
+    },
+    // Two moments at the same time would make two identical destinations, so only the first is kept.
+  ].filter((moment, index, all) => all.findIndex((other) => other.time === moment.time) === index);
 
+  return {
+    id: 'timeline',
+    title: 'Build your shift timeline',
+    instruction: 'Put each card on the time it happens.',
+    destinations: moments.map(({ id, time }) => ({ id, label: formatTime(time) })),
+    // Handed over out of order, so the timeline has to be worked out.
+    cards: moments
+      .map(({ id, label, detail, feedback }) => ({ id, label, detail, destination: id, feedback }))
+      .sort((a, b) => a.label.localeCompare(b.label)),
+  };
+}
+
+/** What to do at the start of the shift, when something goes wrong, and at the end. */
+function stationRound(posting: MockPosting, task: MockTask): RelayRound {
+  const exception = RELAY_EXCEPTIONS[task.roleName] ?? GENERIC_EXCEPTION;
+  return {
+    id: 'station',
+    title: `Run your station: ${task.title}`,
+    instruction: 'Route each situation to the right next step.',
+    destinations: [
+      { id: 'station', label: task.meetingPlace },
+      { id: 'lead', label: 'Ask the lead' },
+      { id: 'finish', label: 'End of shift' },
+    ],
+    cards: [
+      {
+        id: 'start',
+        label: 'Start the shift',
+        detail: `Meet your team at ${formatTime(posting.meetTime)}`,
+        destination: 'station',
+        feedback: 'Start at the meeting place for your role.',
+      },
+      {
+        id: 'exception',
+        label: exception.label,
+        detail: 'A colleague asks you to handle the issue',
+        destination: 'lead',
+        feedback: exception.feedback,
+      },
+      {
+        id: 'handover',
+        label: 'Close the station',
+        detail: 'Your team is ready to pack down',
+        destination: 'finish',
+        feedback: 'Hand over any open issues before packing down.',
+      },
+    ],
+  };
+}
+
+export function toBriefing(posting: MockPosting, task: MockTask): Briefing {
+  const timeline = timelineRound(posting, task);
   return {
     taskTitle: task.title,
     duties: task.duties,
     scenarios: task.scenarios,
-    game: {
-      slots: questions.map(({ id, prompt }) => ({ id, prompt, answer: id })),
-      // Sorted by what they say, so the cards are not handed over in the order of the questions.
-      cards: [
-        ...questions.map(({ id, value, isTime }) => ({ id, value, isTime })),
-        ...otherPlaces.map((place, index) => ({ id: `other-place-${index}`, value: place, isTime: false })),
-      ].sort((a, b) => a.value.localeCompare(b.value)),
-    },
+    relay: [...(timeline ? [timeline] : []), stationRound(posting, task)],
   };
 }
 

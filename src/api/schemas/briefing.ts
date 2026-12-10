@@ -9,27 +9,33 @@ export const ScenarioSchema = z.object({
   coaching: z.string(),
 });
 
-const GameCardSchema = z.object({
+const RelayCardSchema = z.object({
   id: z.string(),
-  /** The text on the card, or an HH:mm time when `isTime` is set. */
-  value: z.string(),
-  isTime: z.boolean(),
+  label: z.string(),
+  detail: z.string(),
+  /** The id of the one destination this card belongs on. */
+  destination: z.string(),
+  /** Shown when the card is put on the wrong destination. */
+  feedback: z.string(),
 });
 
-/** The matching game: each question takes exactly one card. There can be more cards than questions. */
-const GameSchema = z.object({
-  slots: z.array(z.object({ id: z.string(), prompt: z.string(), answer: z.string() })),
-  cards: z.array(GameCardSchema),
+const RelayRoundSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  instruction: z.string(),
+  destinations: z.array(z.object({ id: z.string(), label: z.string() })),
+  cards: z.array(RelayCardSchema),
 });
 
-export type BriefingGame = z.infer<typeof GameSchema>;
+export type RelayRound = z.infer<typeof RelayRoundSchema>;
 
 export const BriefingSchema = z.object({
   taskTitle: z.string(),
   /** What the volunteer is asked to do, shown to read first when the task has no quiz. */
   duties: z.array(z.string()),
   scenarios: z.array(ScenarioSchema),
-  game: GameSchema,
+  /** The Skills Relay: rounds of cards to drag onto the right destination. Played after the quiz. */
+  relay: z.array(RelayRoundSchema),
 });
 
 export type Briefing = z.infer<typeof BriefingSchema>;
