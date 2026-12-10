@@ -182,7 +182,7 @@ Each feature folder has an `index.ts`, and other code imports a feature only thr
 with a Zod schema that the mock also validates against.
 
 Stack: React 19, TypeScript (strict), Tailwind CSS v4, Vite, React Router, TanStack Query, React Hook Form, Zod and
-Mock Service Worker.
+Mock Service Worker. The Oswald heading face on the event cards is self-hosted through `@fontsource/oswald`.
 
 ## Notes on the demo data
 

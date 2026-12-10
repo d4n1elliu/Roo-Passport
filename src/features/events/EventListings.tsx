@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Event, EventKind } from '../../api/schemas/event';
-import { Card, Pill } from '../../components/ui';
+import { Card } from '../../components/ui';
 import { Loadable } from '../../shared/Loadable';
 import { eventWhen } from './eventWhen';
 import { useEvents } from './useEvents';
@@ -25,7 +25,7 @@ export function EventListings() {
           list.length === 0 ? (
             <p className="text-muted">No events are listed yet.</p>
           ) : (
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid gap-4 pr-1 pb-1 sm:grid-cols-2">
               {list.map((event) => (
                 <EventListing key={event.id} event={event} />
               ))}
@@ -37,19 +37,22 @@ export function EventListings() {
   );
 }
 
+/** Styled after the prototype's event cards: square, with an ink outline and a hard offset shadow. */
 function EventListing({ event }: { event: Event }) {
   return (
-    <li className="flex flex-col overflow-hidden rounded-lg border border-line">
+    <li className="flex min-w-0 flex-col border-2 border-ink bg-white shadow-[4px_4px_0_var(--color-ink)]">
       <a href={event.listingUrl} target="_blank" rel="noreferrer" className="group block">
-        <EventCover name={event.name} coverUrl={event.coverUrl} />
-        <h3 className="px-4 pt-3 font-semibold text-accent underline underline-offset-2 group-hover:text-accent-strong">
-          {event.name} <span className="sr-only">(opens in a new tab)</span>
+        <EventCover name={event.name} coverUrl={event.coverUrl} background={event.coverBackground} />
+        <div className="flex items-start justify-between gap-2.5 px-3.5 pt-3 pb-1">
+          <h3 className="font-display text-xl leading-tight font-semibold underline-offset-4 group-hover:underline">
+            {event.name} <span className="sr-only">(opens in a new tab)</span>
+          </h3>
           <ExternalLinkIcon />
-        </h3>
+        </div>
       </a>
-      <div className="flex flex-col items-start gap-1.5 px-4 pt-1.5 pb-4">
-        <Pill tone="accent">{KIND_LABEL[event.kind]}</Pill>
-        <p className="text-sm">{eventWhen(event)}</p>
+      <div className="flex flex-col items-start gap-1.5 px-3.5 pt-1 pb-3">
+        <span className="rounded-[5px] bg-indigo-soft px-1.5 py-0.5 text-xs text-indigo">{KIND_LABEL[event.kind]}</span>
+        <p className="text-sm text-muted">{eventWhen(event)}</p>
         <p className="text-sm text-muted">{event.venue}</p>
       </div>
     </li>
@@ -60,12 +63,20 @@ function EventListing({ event }: { event: Event }) {
  * The organiser's cover image over a panel with the event name. The image is decorative and comes from another
  * site, so if it is missing or fails to load the name is what shows.
  */
-function EventCover({ name, coverUrl }: { name: string; coverUrl: string | null }) {
+function EventCover({
+  name,
+  coverUrl,
+  background,
+}: {
+  name: string;
+  coverUrl: string | null;
+  background: string | null;
+}) {
   const [failed, setFailed] = useState(false);
 
   return (
-    <div className="relative grid aspect-video place-items-center overflow-hidden bg-ink text-white">
-      <span aria-hidden="true" className="p-4 text-center text-xl font-semibold">
+    <div className="relative grid aspect-video place-items-center overflow-hidden border-b-2 border-ink bg-navy text-white">
+      <span aria-hidden="true" className="p-4 text-center font-display text-2xl leading-tight font-semibold">
         {name}
       </span>
       {coverUrl && !failed && (
@@ -78,7 +89,9 @@ function EventCover({ name, coverUrl }: { name: string; coverUrl: string | null 
           onError={() => {
             setFailed(true);
           }}
-          className="absolute inset-0 size-full bg-ink object-contain"
+          // The colour shows beside a cover that is narrower than the card. It also hides the name underneath.
+          style={background ? { backgroundColor: background } : undefined}
+          className="absolute inset-0 size-full bg-navy object-contain"
         />
       )}
     </div>
@@ -95,7 +108,7 @@ function ExternalLinkIcon() {
       strokeWidth="1.5"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="ml-1 inline size-3"
+      className="mt-1.5 size-3 shrink-0 text-indigo"
     >
       <path d="M4 2h6v6M10 2 2 10" />
     </svg>

@@ -16,6 +16,7 @@ export const EVENTS: Event[] = [
     venue: 'UTS Central, Sydney',
     listingUrl: 'https://mlai.au/kindness',
     coverUrl: 'https://images.lumacdn.com/uploads/x8/ca2c5681-3439-47e7-909f-8f011d862886.jpg',
+    coverBackground: '#00ffd7',
   },
   {
     id: 'ai-engineer-sydney',
@@ -28,6 +29,7 @@ export const EVENTS: Event[] = [
     venue: 'Hilton Sydney',
     listingUrl: 'https://webdirections.org/ai-engineer/',
     coverUrl: 'https://webdirections.org/ai-engineer/images/aie-syd-social-card.png?v=73d24136',
+    coverBackground: '#172538',
   },
   {
     id: 'koalas-after-dark',
@@ -40,6 +42,7 @@ export const EVENTS: Event[] = [
     venue: 'WILD LIFE Sydney Zoo, Darling Harbour',
     listingUrl: 'https://luma.com/hxduf68y',
     coverUrl: 'https://images.lumacdn.com/uploads/k6/cd84f977-060b-4d0b-9b37-005566c6bfd4.png',
+    coverBackground: '#191d36',
   },
   {
     id: 'beyond-earth',
@@ -52,5 +55,6 @@ export const EVENTS: Event[] = [
     venue: 'UTS Tech Lab, Botany',
     listingUrl: 'https://events.humanitix.com/beyond-earth-digital-space-hackathon',
     coverUrl: 'https://images.humanitix.com/i/5f3db76f-be13-42db-be2d-d1a89bbe5071.png@responsive-1600.webp',
+    coverBackground: null,
   },
 ];

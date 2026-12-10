@@ -15,6 +15,11 @@ export const EventSchema = z.object({
   listingUrl: z.url(),
   /** The organiser's own cover image, served from their site. null when there is none. */
   coverUrl: z.url().nullable(),
+  /** A hex colour that fills the space around the cover where it does not cover the card. null for the default. */
+  coverBackground: z
+    .string()
+    .regex(/^#[0-9a-f]{6}$/)
+    .nullable(),
 });
 
 export type Event = z.infer<typeof EventSchema>;

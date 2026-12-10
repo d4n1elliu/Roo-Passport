@@ -1,8 +1,11 @@
 @import 'tailwindcss';
+/* The prototype's heading face, used on the event cards. Self-hosted, so no request goes to a font service. */
+@import '@fontsource/oswald/latin-600.css';
 
 @theme {
   --font-sans:
     'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Oswald', Impact, sans-serif;
 
   /* MLAI palette: warm cream paper, near-black ink and a mint highlight. */
   --color-canvas: #f4efe8;
@@ -12,7 +15,6 @@
   /* Mint is a fill that always carries ink text. It is too light to use as a text colour. */
   --color-mint: #7afbd9;
   --color-mint-strong: #56eac3;
-  /* The teal disc behind the MLAI kangaroo logo. */
   /* Deep teal for links, bars, focus rings and other accents that sit on white or cream. */
   --color-accent: #0c6858;
   --color-accent-strong: #084c40;
@@ -23,6 +25,11 @@
   --color-pending-soft: #fdf1d3;
   --color-danger: #9b2f3a;
   --color-danger-soft: #fbe9eb;
+
+  /* The prototype's event cards: indigo for the category chip and link arrow, navy behind a cover image. */
+  --color-indigo: #2526a6;
+  --color-indigo-soft: #e9e8ff;
+  --color-navy: #101326;
 
   --radius-card: 13px;
 }
