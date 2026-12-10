@@ -24,6 +24,25 @@ npm run test     # unit tests only
 Deploy on Vercel with the **Vite** preset (build `npm run build`, output `dist`), with the two variables from
 `.env.example` set.
 
+## Pages and addresses
+
+Every page has its own address, so it can be linked to, refreshed and reached with the back button. Each page's code
+is downloaded the first time it is visited.
+
+| Address               | Page                                                     |
+| --------------------- | -------------------------------------------------------- |
+| `/`                   | Redirects to `/volunteer`                                |
+| `/volunteer`          | Choose a task and follow your shift                      |
+| `/volunteer/briefing` | Briefing game                                            |
+| `/volunteer/awards`   | Tier, badges and standings                               |
+| `/volunteer/passport` | Passport and the share link                              |
+| `/organiser`          | Coverage, criteria and the leaderboard                   |
+| `/certificates/:code` | Read-only Passport snapshot, shown without the workspace |
+| anything else         | Not found page                                           |
+
+A page that fails to load or crashes shows its own error screen with a **Try again** button, and the rest of the app
+keeps working. `vercel.json` sends every address to `index.html` so a refresh on a deep link works once deployed.
+
 ## Mock API
 
 The event listings are fetched from `/api/events` through the typed client in `src/api`. There is no backend yet, so
@@ -108,18 +127,19 @@ Briefing Ace (3/3 first try).
 
 ## Code map
 
-| File                    | What it holds                                                                                                                                                                                      |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/lib/data.ts`       | Typed seed data and rules: union ID types, type guards, people, events, roles, criteria, scenarios.                                                                                                |
-| `src/api/*`             | The typed API client, one file of endpoint functions per resource, and the Zod schemas the types are inferred from.                                                                                |
-| `src/mocks/*`           | Mock Service Worker handlers and the fixtures they serve. Used by the browser in development and by the tests.                                                                                     |
-| `src/features/events`   | The event listings card. `index.ts` is the feature's public entry.                                                                                                                                 |
-| `src/rules/*`           | The selection rules as plain functions with unit tests beside them: `metrics`, `ineligibleReason`, `criterionScores`, `matchTotal` and `compareRank`. No React and no app state.                   |
-| `src/lib/logic.ts`      | The `AppState` shape and the functions that read it: `profile`, `metrics`, `leaderboard`, `candidates`, `offer`, plus snapshot encode/decode. Scoring is delegated to `src/rules`.                 |
-| `src/lib/store.tsx`     | React context: state, view, person, event and the announcement. `act(draft => message)` clones state, applies the change, saves to `localStorage` under a versioned key and sets the announcement. |
-| `src/components/ui.tsx` | Tailwind primitives: Card, Pill, Button, Toolbar, Columns, Fieldset, Option, Metric.                                                                                                               |
-| `src/pages/*`           | One component per view (Volunteer, Game, Awards, Passport, Organiser) and the read-only SharedPassport.                                                                                            |
-| `src/index.css`         | Tailwind v4 import, `@theme` design tokens, and the Passport card's layered gradients.                                                                                                             |
+| File                    | What it holds                                                                                                                                                                                |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/data.ts`       | Typed seed data and rules: union ID types, type guards, people, events, roles, criteria, scenarios.                                                                                          |
+| `src/app/*`             | The route table, the app shell with the sidebar, the per-route error screen and the not-found page.                                                                                          |
+| `src/api/*`             | The typed API client, one file of endpoint functions per resource, and the Zod schemas the types are inferred from.                                                                          |
+| `src/mocks/*`           | Mock Service Worker handlers and the fixtures they serve. Used by the browser in development and by the tests.                                                                               |
+| `src/features/events`   | The event listings card. `index.ts` is the feature's public entry.                                                                                                                           |
+| `src/rules/*`           | The selection rules as plain functions with unit tests beside them: `metrics`, `ineligibleReason`, `criterionScores`, `matchTotal` and `compareRank`. No React and no app state.             |
+| `src/lib/logic.ts`      | The `AppState` shape and the functions that read it: `profile`, `metrics`, `leaderboard`, `candidates`, `offer`, plus snapshot encode/decode. Scoring is delegated to `src/rules`.           |
+| `src/lib/store.tsx`     | React context: state, person, event and the announcement. `act(draft => message)` clones state, applies the change, saves to `localStorage` under a versioned key and sets the announcement. |
+| `src/components/ui.tsx` | Tailwind primitives: Card, Pill, Button, Toolbar, Columns, Fieldset, Option, Metric.                                                                                                         |
+| `src/pages/*`           | One component per view (Volunteer, Game, Awards, Passport, Organiser) and the read-only SharedPassport.                                                                                      |
+| `src/index.css`         | Tailwind v4 import, `@theme` design tokens, and the Passport card's layered gradients.                                                                                                       |
 
 Stack: React 19, TypeScript (strict), Tailwind CSS v4 via `@tailwindcss/vite`, Vite. No other runtime dependencies.
 
@@ -137,5 +157,5 @@ Stack: React 19, TypeScript (strict), Tailwind CSS v4 via `@tailwindcss/vite`, V
 
 ## Accessibility
 
-Semantic landmarks, a skip link, `aria-pressed` on the view switcher, a `role="status"` line that confirms every
+Semantic landmarks, a skip link, navigation links that mark the current page with `aria-current`, a `role="status"` line that confirms every
 action, visible focus rings, and full keyboard operation. Leaderboard bars carry an `aria-label` with their value.

@@ -1,0 +1,83 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, type RouteObject } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { RouteError } from './RouteError';
+import { routes } from './routes';
+
+function renderAt(path: string, routeObjects: RouteObject[] = routes) {
+  const router = createMemoryRouter(routeObjects, { initialEntries: [path] });
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+  return router;
+}
+
+afterEach(() => {
+  localStorage.clear();
+  vi.restoreAllMocks();
+});
+
+describe('routes', () => {
+  it('sends the home address to the Volunteer page', async () => {
+    const router = renderAt('/');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hi Maya' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/volunteer');
+  });
+
+  it('opens a page directly from its address and marks it as current in the navigation', async () => {
+    renderAt('/organiser');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Organiser' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Organiser' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Volunteer' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('moves between pages with the navigation links', async () => {
+    const router = renderAt('/volunteer');
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Passport' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Passport' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/volunteer/passport');
+  });
+
+  it('shows a not found page, with the navigation still available, for an unknown address', async () => {
+    renderAt('/nowhere');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Page not found' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
+  });
+
+  it('opens the certificate page without the workspace around it', async () => {
+    renderAt('/certificates/not-a-real-code');
+
+    expect(await screen.findByRole('heading', { name: 'This link does not work' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+  });
+});
+
+describe('RouteError', () => {
+  it('replaces a page that crashes and shows it again after Try again', async () => {
+    // React reports the caught error to the console, which would otherwise fill the test output.
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let shouldCrash = true;
+    function FlakyPage() {
+      if (shouldCrash) throw new Error('Crashed while rendering');
+      return <h1>Recovered</h1>;
+    }
+    renderAt('/flaky', [{ path: '/flaky', Component: FlakyPage, ErrorBoundary: RouteError }]);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong');
+
+    shouldCrash = false;
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('heading', { name: 'Recovered' })).toBeInTheDocument();
+  });
+});

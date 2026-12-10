@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react';
-import { Button, Card, Facts, Fieldset, Metric, Option, PageHeader, Pill, Toolbar } from '../components/ui';
+import { Button, ButtonLink, Card, Facts, Fieldset, Metric, Option, PageHeader, Pill, Toolbar } from '../components/ui';
 import {
   EVENTS,
   PEOPLE,
@@ -24,6 +24,7 @@ import {
   type Assignment,
 } from '../lib/logic';
 import { EventListings } from '../features/events';
+import { PATHS } from '../app/paths';
 import { useStore } from '../lib/store';
 
 export function Volunteer() {
@@ -300,7 +301,7 @@ function ApplicationCard({ request, info }: { request: TaskRequest; info: EventI
 }
 
 function ShiftCard({ role: roleId, assignment, info }: { role: RoleId; assignment: Assignment; info: EventInfo }) {
-  const { state, person, event, act, setView } = useStore();
+  const { state, person, event, act } = useStore();
   const role = ROLES[roleId];
   const name = PEOPLE[person].name;
   const status = STATUS[assignment.status];
@@ -359,9 +360,9 @@ function ShiftCard({ role: roleId, assignment, info }: { role: RoleId; assignmen
             Play the three-question briefing game to confirm your place. It takes about a minute.
           </p>
           <Toolbar className="mt-3">
-            <Button variant="primary" onClick={() => setView('game')}>
+            <ButtonLink variant="primary" to={PATHS.briefing}>
               Play the briefing game
-            </Button>
+            </ButtonLink>
             <Button variant="danger" onClick={release}>
               Release my spot
             </Button>
@@ -409,10 +410,10 @@ function ShiftCard({ role: roleId, assignment, info }: { role: RoleId; assignmen
             Shift verified{record ? ` · +${record.points} points` : ''}. It is now part of your Passport.
           </p>
           <Toolbar className="mt-3">
-            <Button variant="primary" onClick={() => setView('passport')}>
+            <ButtonLink variant="primary" to={PATHS.passport}>
               See my Passport
-            </Button>
-            <Button onClick={() => setView('awards')}>See my awards</Button>
+            </ButtonLink>
+            <ButtonLink to={PATHS.awards}>See my awards</ButtonLink>
           </Toolbar>
         </>
       )}

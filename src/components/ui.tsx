@@ -1,6 +1,7 @@
 // Small Tailwind primitives shared by every page.
 
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import { Link, type LinkProps } from 'react-router';
 import type { Tone } from '../lib/logic';
 
 export function PageHeader({ title, lead, aside }: { title: string; lead?: ReactNode; aside?: ReactNode }) {
@@ -57,6 +58,9 @@ export function Pill({ tone = 'neutral', children }: { tone?: Tone; children: Re
   );
 }
 
+const BUTTON_BASE =
+  'inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg border px-3.5 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted';
+
 const BUTTON = {
   primary: 'bg-mint text-ink border-ink hover:bg-mint-strong',
   secondary: 'bg-white text-ink border-line hover:bg-canvas',
@@ -69,13 +73,16 @@ export function Button({
   type = 'button',
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof BUTTON }) {
-  return (
-    <button
-      type={type}
-      className={`inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg border px-3.5 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:border-line disabled:bg-canvas disabled:text-muted ${BUTTON[variant]} ${className}`}
-      {...props}
-    />
-  );
+  return <button type={type} className={`${BUTTON_BASE} ${BUTTON[variant]} ${className}`} {...props} />;
+}
+
+/** A link to another page that looks like a button. Navigation stays a link so it can be opened in a new tab. */
+export function ButtonLink({
+  variant = 'secondary',
+  className = '',
+  ...props
+}: LinkProps & { variant?: keyof typeof BUTTON }) {
+  return <Link className={`${BUTTON_BASE} ${BUTTON[variant]} ${className}`} {...props} />;
 }
 
 export function Toolbar({ children, className = '' }: { children: ReactNode; className?: string }) {
