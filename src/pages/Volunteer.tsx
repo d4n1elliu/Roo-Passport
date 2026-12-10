@@ -24,7 +24,7 @@ export function Volunteer() {
     <>
       <PageHeader
         title={`Hi ${user.name.split(' ')[0]}`}
-        lead="Pick a task, read the briefing and tell us when you are free. Offers are ranked on open criteria, so everyone gets a fair go."
+        lead="Pick a task and tell us when you are free. Places are offered on open criteria, so everyone gets a fair go."
       />
 
       <div className="grid gap-4">
