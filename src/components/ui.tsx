@@ -5,11 +5,15 @@ import { Link, type LinkProps } from 'react-router';
 
 export type Tone = 'neutral' | 'success' | 'pending' | 'accent' | 'danger';
 
+/** The prototype's page title: Oswald capitals. Shared with the pages that sit outside the app layout. */
+export const PAGE_TITLE =
+  'font-display text-[clamp(1.95rem,4.6vw,2.75rem)] leading-[1.08] font-bold tracking-[-0.025em] uppercase';
+
 export function PageHeader({ title, lead, aside }: { title: string; lead?: ReactNode; aside?: ReactNode }) {
   return (
     <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className={PAGE_TITLE}>{title}</h1>
         {lead && <p className="mt-1 max-w-2xl text-muted">{lead}</p>}
       </div>
       {aside}
@@ -32,7 +36,7 @@ export function Card({
     <section className={`rounded-card border border-line bg-white p-5 ${className}`}>
       {(title ?? aside) && (
         <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          {title && <h2 className="text-base font-semibold">{title}</h2>}
+          {title && <h2 className="text-xl leading-tight font-bold tracking-[-0.033em]">{title}</h2>}
           {aside}
         </header>
       )}
