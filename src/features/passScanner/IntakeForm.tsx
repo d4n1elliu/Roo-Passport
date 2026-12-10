@@ -5,7 +5,6 @@ import { Button, Card, Fieldset, Option, Toolbar } from '../../components/ui';
 import { RELIABILITY_LABEL } from '../passport';
 import { useAddScannedApplicant } from './useIntake';
 
-/** The scanned volunteer's profile, and the choices the organiser confirms with them before adding them. */
 export function IntakeForm({
   postingId,
   eventName,

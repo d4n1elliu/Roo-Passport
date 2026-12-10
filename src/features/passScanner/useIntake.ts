@@ -4,7 +4,6 @@ import type { IntakeInput } from '../../api/schemas/intake';
 import { addScannedApplicant, lookUpPassport } from '../../api/selection';
 import { useAnnounce } from '../../shared/announcer';
 
-/** Finds the volunteer behind a personal Passport code. Its result is the profile to review before adding them. */
 export function usePassportLookup(postingId: string) {
   const announce = useAnnounce();
 

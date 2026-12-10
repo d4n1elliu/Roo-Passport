@@ -58,7 +58,6 @@ export const PassportSchema = z.object({
   ),
   /** `verified` means the skill was used on a verified shift, not only self-declared. */
   skills: z.array(z.object({ name: z.string(), verified: z.boolean() })),
-  /** How dependable the volunteer's attendance record is. */
   reliability: z.enum(RELIABILITY_TIERS),
   /** Names of events where an organiser recorded a no-show, oldest first. */
   noShowEvents: z.array(z.string()),
