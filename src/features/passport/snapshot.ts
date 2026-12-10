@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Passport } from '../../api/schemas/passport';
 import { formatEventDate } from '../../shared/lib/formatDate';
+import { decodeFromUrl, encodeForUrl } from '../../shared/lib/urlCode';
 
 // Raised whenever the shape changes, so a link made by an older version is refused, not misread.
 const SNAPSHOT_VERSION = 3;
@@ -43,20 +44,12 @@ export function toSnapshot(passport: Passport, issued: string): Snapshot {
   };
 }
 
-/** Base64 that is safe in a URL path: no "+", "/" or padding. */
-export function encodeSnapshot(snapshot: Snapshot): string {
-  const bytes = new TextEncoder().encode(JSON.stringify(snapshot));
-  let binary = '';
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
+export const encodeSnapshot = (snapshot: Snapshot): string => encodeForUrl(snapshot);
 
 /** Decodes and validates a snapshot from a link. Anything malformed gives null. */
 export function decodeSnapshot(code: string): Snapshot | null {
   try {
-    const binary = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
-    const json = new TextDecoder().decode(Uint8Array.from(binary, (ch) => ch.charCodeAt(0)));
-    return SnapshotSchema.parse(JSON.parse(json));
+    return SnapshotSchema.parse(decodeFromUrl(code));
   } catch {
     return null;
   }

@@ -1,16 +1,24 @@
+import type { ReactNode } from 'react';
 import type { PassportRecord } from '../../api/schemas/passport';
 import { Card, Pill } from '../../components/ui';
 import { formatEventDate } from '../../shared/lib/formatDate';
 
 /** Every verified shift, newest first. */
-export function HistoryCard({ records }: { records: PassportRecord[] }) {
+export function HistoryCard({
+  records,
+  certificateLink,
+}: {
+  records: PassportRecord[];
+  /** The link to a shift's certificate, by the shift's place in `records`. */
+  certificateLink: (recordIndex: number) => ReactNode;
+}) {
   return (
     <Card title="Event history">
       {records.length === 0 ? (
         <p className="text-muted">No verified shifts yet. Your first one will appear here.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-sm">
+          <table className="w-full min-w-[600px] text-left text-sm">
             <thead className="text-xs text-muted">
               <tr className="border-b border-line">
                 <th scope="col" className="py-2 pr-3 font-medium">
@@ -25,8 +33,11 @@ export function HistoryCard({ records }: { records: PassportRecord[] }) {
                 <th scope="col" className="py-2 pr-3 text-right font-medium">
                   Hours
                 </th>
-                <th scope="col" className="py-2 text-right font-medium">
+                <th scope="col" className="py-2 pr-3 text-right font-medium">
                   Points
+                </th>
+                <th scope="col" className="py-2 text-right font-medium">
+                  Certificate
                 </th>
               </tr>
             </thead>
@@ -48,7 +59,8 @@ export function HistoryCard({ records }: { records: PassportRecord[] }) {
                     </span>
                   </td>
                   <td className="py-2 pr-3 text-right tabular-nums">{record.hours}</td>
-                  <td className="py-2 text-right font-semibold tabular-nums">+{record.points}</td>
+                  <td className="py-2 pr-3 text-right font-semibold tabular-nums">+{record.points}</td>
+                  <td className="py-2 text-right">{certificateLink(records.length - 1 - i)}</td>
                 </tr>
               ))}
             </tbody>

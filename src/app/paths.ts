@@ -17,4 +17,8 @@ export const HOME: Record<Role, string> = { volunteer: PATHS.volunteer, organise
 
 export const CERTIFICATE_ROUTE = '/certificates/:code';
 
+export const SHIFT_CERTIFICATE_ROUTE = '/certificates/shifts/:code';
+
+export const shiftCertificatePath = (code: string): string => `/certificates/shifts/${code}`;
+
 export const certificatePath = (code: string): string => `/certificates/${code}`;
