@@ -1,12 +1,9 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { offer } from '../mocks/selection';
-import { loadState, saveState } from '../mocks/state';
 import { renderAt } from '../test/renderAt';
+import { seedShift } from '../test/seedShift';
 import { signInAs } from '../test/signInAs';
-
-const EVENT = 'ai-night';
 
 const row = (title: string) => {
   const item = screen.getByRole('heading', { name: title }).closest('li');
@@ -30,7 +27,7 @@ afterEach(() => {
 });
 
 describe('shift coverage', () => {
-  it('starts with every role open and the applicants ranked', async () => {
+  it('starts with every task open and the applicants ranked', async () => {
     renderAt('/organiser');
 
     expect(await screen.findByText('0 of 3 filled')).toBeInTheDocument();
@@ -38,7 +35,7 @@ describe('shift coverage', () => {
     expect(await leaderboardNames()).toHaveLength(5);
   });
 
-  it('sends suggested offers to the top eligible applicant for each role', async () => {
+  it('sends suggested offers to the top eligible applicant for each task', async () => {
     renderAt('/organiser');
 
     await userEvent.click(await screen.findByRole('button', { name: 'Send suggested offers' }));
@@ -51,7 +48,7 @@ describe('shift coverage', () => {
     expect(screen.getByRole('button', { name: 'Send suggested offers' })).toBeDisabled();
   });
 
-  it('offers a role to a volunteer picked by hand and records that it was the organiser’s choice', async () => {
+  it('offers a task to a volunteer picked by hand and records that it was the organiser’s choice', async () => {
     renderAt('/organiser');
     const floor = row((await screen.findByRole('heading', { name: 'Event floor support' })).textContent);
     const picker = floor.getByRole('combobox', { name: 'Offer Event floor support to' });
@@ -66,9 +63,7 @@ describe('shift coverage', () => {
   });
 
   it('verifies a checked-in shift and adds the points chosen', async () => {
-    const state = loadState();
-    state.rosters[EVENT].assignments.lead = { ...offer(state, EVENT, 'lead', 'alex', 'Top'), status: 'checked-in' };
-    saveState(state);
+    seedShift('alex', 'lead', 'checked-in');
     renderAt('/organiser');
 
     await userEvent.click(await screen.findByRole('checkbox', { name: /Helped a newcomer/ }));
@@ -102,7 +97,7 @@ describe('selection criteria', () => {
 });
 
 describe('leaderboard', () => {
-  it('scores everyone against one role when asked to', async () => {
+  it('scores everyone against one task when asked to', async () => {
     renderAt('/organiser');
     await leaderboardNames();
 
@@ -111,7 +106,7 @@ describe('leaderboard', () => {
     expect(await screen.findAllByText('for Event floor support')).not.toHaveLength(0);
   });
 
-  it('offers a role straight from a row', async () => {
+  it('offers a task straight from a row', async () => {
     renderAt('/organiser');
 
     await userEvent.click(await screen.findByRole('button', { name: 'Offer Check-in lead to Alex Chen' }));

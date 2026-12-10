@@ -1,21 +1,6 @@
 import { z } from 'zod';
 import { ShiftStatusSchema } from './participation';
-
-export const MAX_WEIGHT = 50;
-
-const WeightSchema = z.number().int().min(0).max(MAX_WEIGHT);
-
-/** How much each selection criterion counts. Scores are normalised by the total, so it need not be 100. */
-export const WeightsSchema = z.object({
-  reliability: WeightSchema,
-  experience: WeightSchema,
-  fit: WeightSchema,
-  availability: WeightSchema,
-  briefing: WeightSchema,
-  fairness: WeightSchema,
-});
-
-export type Weights = z.infer<typeof WeightsSchema>;
+import { GateSchema } from './posting';
 
 const RosterShiftSchema = z.object({
   id: z.string(),
@@ -27,38 +12,39 @@ const RosterShiftSchema = z.object({
 
 export type RosterShift = z.infer<typeof RosterShiftSchema>;
 
-const RosterRoleSchema = z.object({
+const RosterTaskSchema = z.object({
   id: z.string(),
   title: z.string(),
-  requirement: z.string(),
-  /** null while the role is open. */
-  shift: RosterShiftSchema.nullable(),
-  /** Applicants who could be offered this role right now, best match first. Empty once it is filled. */
+  gate: GateSchema,
+  seats: z.number(),
+  /** One per seat that has a volunteer. Fewer than `seats` while the task has open places. */
+  shifts: z.array(RosterShiftSchema),
+  /** Applicants who could be offered an open seat right now, best match first. Empty once the task is full. */
   candidates: z.array(z.object({ volunteerId: z.string(), name: z.string(), total: z.number() })),
 });
 
-export type RosterRole = z.infer<typeof RosterRoleSchema>;
+export type RosterTask = z.infer<typeof RosterTaskSchema>;
 
-/** The organiser's view of one posting: who holds each role and who could be offered the open ones. */
+/** The organiser's view of one posting: who holds each task and who could be offered the open ones. */
 export const RosterSchema = z.object({
   postingId: z.string(),
   eventName: z.string(),
   date: z.iso.date().nullable(),
   applicantCount: z.number(),
-  roles: z.array(RosterRoleSchema),
+  tasks: z.array(RosterTaskSchema),
 });
 
 export type Roster = z.infer<typeof RosterSchema>;
 
-const RoleRefSchema = z.object({ id: z.string(), title: z.string() });
+const TaskRefSchema = z.object({ id: z.string(), title: z.string() });
 
 /** What an organiser can do about one applicant right now. */
 const StandingSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('can-offer') }),
-  z.object({ kind: z.literal('has-shift'), roleTitle: z.string(), status: ShiftStatusSchema }),
+  z.object({ kind: z.literal('has-shift'), taskTitle: z.string(), status: ShiftStatusSchema }),
   z.object({ kind: z.literal('released') }),
   z.object({ kind: z.literal('ineligible'), reason: z.string() }),
-  z.object({ kind: z.literal('role-filled') }),
+  z.object({ kind: z.literal('task-filled') }),
 ]);
 
 const Ratio = z.number().min(0).max(1);
@@ -68,9 +54,9 @@ const LeaderboardRowSchema = z.object({
   volunteerId: z.string(),
   name: z.string(),
   daysWaiting: z.number(),
-  /** The role this row is scored against. */
-  scoredRole: RoleRefSchema,
-  chosenRole: RoleRefSchema,
+  /** The task this row is scored against. */
+  scoredTask: TaskRefSchema,
+  chosenTask: TaskRefSchema,
   slotLabels: z.array(z.string()),
   /** 0 to 100. */
   total: z.number(),
@@ -102,11 +88,11 @@ export type LeaderboardRow = z.infer<typeof LeaderboardRowSchema>;
 
 export const LeaderboardSchema = z.array(LeaderboardRowSchema);
 
-export const OfferInputSchema = z.object({ roleId: z.string(), volunteerId: z.string() });
+export const OfferInputSchema = z.object({ taskId: z.string(), volunteerId: z.string() });
 
 export type OfferInput = z.infer<typeof OfferInputSchema>;
 
-export const OfferSchema = z.object({ roleTitle: z.string(), volunteerName: z.string(), score: z.number() });
+export const OfferSchema = z.object({ taskTitle: z.string(), volunteerName: z.string(), score: z.number() });
 
 export const SuggestedOffersSchema = z.object({ offers: z.array(OfferSchema) });
 

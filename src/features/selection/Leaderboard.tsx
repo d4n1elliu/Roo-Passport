@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { LeaderboardRow, RosterRole } from '../../api/schemas/selection';
+import type { LeaderboardRow, RosterTask } from '../../api/schemas/selection';
 import { Button, Card, Pill, selectClass, type Tone } from '../../components/ui';
 import { CRITERION_IDS } from '../../rules/scoring';
 import { formatPercent } from '../../shared/lib/formatPercent';
@@ -12,7 +12,7 @@ const CHOSEN = 'chosen';
 const TOP_RANK = 1;
 
 /** Every applicant ranked by match score, with the numbers behind the score in the open. */
-export function Leaderboard({ postingId, roles }: { postingId: string; roles: RosterRole[] }) {
+export function Leaderboard({ postingId, tasks }: { postingId: string; tasks: RosterTask[] }) {
   const [scoreAgainst, setScoreAgainst] = useState<string | null>(null);
   const leaderboard = useLeaderboard(postingId, scoreAgainst);
 
@@ -30,9 +30,9 @@ export function Leaderboard({ postingId, roles }: { postingId: string; roles: Ro
             }}
           >
             <option value={CHOSEN}>Each applicant's chosen task</option>
-            {roles.map((role) => (
-              <option key={role.id} value={role.id}>
-                {role.title}
+            {tasks.map((task) => (
+              <option key={task.id} value={task.id}>
+                {task.title}
               </option>
             ))}
           </select>
@@ -63,13 +63,13 @@ function standingPill(standing: Exclude<LeaderboardRow['standing'], { kind: 'can
   switch (standing.kind) {
     case 'has-shift': {
       const status = SHIFT_STATUS[standing.status];
-      return { label: `${standing.roleTitle} · ${status.label}`, tone: status.tone };
+      return { label: `${standing.taskTitle} · ${status.label}`, tone: status.tone };
     }
     case 'released':
       return { label: 'Released', tone: 'danger' };
     case 'ineligible':
       return { label: standing.reason, tone: 'neutral' };
-    case 'role-filled':
+    case 'task-filled':
       return { label: 'Task filled', tone: 'neutral' };
   }
 }
@@ -105,14 +105,14 @@ function Row({ postingId, row }: { postingId: string; row: LeaderboardRow }) {
         <div className="min-w-40 flex-1">
           <h3 className="font-semibold">{row.name}</h3>
           <p className="text-sm text-muted">
-            Chose {row.chosenRole.title} · {row.slotLabels.join(', ')}
+            Chose {row.chosenTask.title} · {row.slotLabels.join(', ')}
           </p>
         </div>
         <p className="text-right leading-none">
           <span className="text-3xl font-semibold tabular-nums">{row.total}</span>
           <span className="text-sm text-muted">/100</span>
-          {row.scoredRole.id !== row.chosenRole.id && (
-            <span className="mt-1 block text-xs text-muted">for {row.scoredRole.title}</span>
+          {row.scoredTask.id !== row.chosenTask.id && (
+            <span className="mt-1 block text-xs text-muted">for {row.scoredTask.title}</span>
           )}
         </p>
         <div className="flex basis-full justify-start sm:basis-auto sm:justify-end">
@@ -122,12 +122,12 @@ function Row({ postingId, row }: { postingId: string; row: LeaderboardRow }) {
             <Button
               variant="primary"
               disabled={offer.isPending}
-              aria-label={`Offer ${row.scoredRole.title} to ${row.name}`}
+              aria-label={`Offer ${row.scoredTask.title} to ${row.name}`}
               onClick={() => {
-                offer.mutate({ roleId: row.scoredRole.id, volunteerId: row.volunteerId });
+                offer.mutate({ taskId: row.scoredTask.id, volunteerId: row.volunteerId });
               }}
             >
-              Offer {row.scoredRole.title}
+              Offer {row.scoredTask.title}
             </Button>
           )}
         </div>

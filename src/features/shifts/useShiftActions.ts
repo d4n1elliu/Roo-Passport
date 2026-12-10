@@ -7,7 +7,7 @@ import { useAnnounce } from '../../shared/announcer';
  * The three things a volunteer can do to their own shift. Each announces its result and refreshes the posting.
  * The announcements are made here, not by the card, because the card may be gone by the time the refresh ends.
  */
-export function useShiftActions(postingId: string, shiftId: string, roleTitle: string) {
+export function useShiftActions(postingId: string, shiftId: string, taskTitle: string) {
   const queryClient = useQueryClient();
   const announce = useAnnounce();
   const refreshPosting = () => queryClient.invalidateQueries({ queryKey: queryKeys.posting(postingId) });
@@ -20,8 +20,8 @@ export function useShiftActions(postingId: string, shiftId: string, roleTitle: s
     onSuccess: ({ replacedBy }) => {
       announce(
         replacedBy
-          ? `You released ${roleTitle}. ${replacedBy} was offered the place automatically.`
-          : `You released ${roleTitle}. Nobody eligible is waiting, so the shift is open again.`,
+          ? `You released ${taskTitle}. ${replacedBy} was offered the place automatically.`
+          : `You released ${taskTitle}. Nobody eligible is waiting, so the shift is open again.`,
       );
       // A released spot also counts against the volunteer's track record.
       return Promise.all([refreshPosting(), queryClient.invalidateQueries({ queryKey: queryKeys.myMetrics })]);
@@ -32,7 +32,7 @@ export function useShiftActions(postingId: string, shiftId: string, roleTitle: s
   const checkIn = useMutation({
     mutationFn: () => checkInToShift(shiftId),
     onSuccess: () => {
-      announce(`You are checked in for ${roleTitle}.`);
+      announce(`You are checked in for ${taskTitle}.`);
       return refreshPosting();
     },
     onError,

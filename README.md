@@ -96,7 +96,12 @@ sidebar to switch. Start from a clean slate with **Reset demo** (also in the sid
 To see the waitlist: after step 2, sign in as Maya and press **Release my spot**. Sam Nguyen, the next eligible
 newcomer, is offered the buddy place automatically.
 
-Use the **Demo event** picker in the sidebar to switch events. Each event has its own roster; the Passport is shared
+To open a new event: as Priya, go to **Hiring**, fill in the event, add roles and their tasks (each task says how many
+people it needs), set the criteria weights and press **Create posting**. The new event opens on the Organiser page and
+is in the picker for volunteers. A task created this way has no quiz scenarios, so its briefing is the briefing points
+with a confirm button.
+
+Use the **Event** picker in the sidebar to switch events. Each event has its own roster; the Passport is shared
 across all of them. The other four applicants (Sam, Ellie, Jordan and Aria) are seeded and have no account.
 
 ## How selection works
@@ -150,17 +155,18 @@ Briefing Ace (3/3 first try).
 | `src/pages/*`               | One thin component per address. A page only picks which feature components to show.                                                                                       |
 | `src/features/auth`         | The sign-in screen and the session hooks.                                                                                                                                 |
 | `src/features/events`       | The event listings card.                                                                                                                                                  |
-| `src/features/postings`     | The posting overview, the task board and the "Demo event" picker.                                                                                                         |
+| `src/features/postings`     | The posting overview, the task board and the "Event" picker.                                                                                                              |
 | `src/features/applications` | The apply form and the application card.                                                                                                                                  |
 | `src/features/shifts`       | The volunteer's shift card and the organiser's verify form.                                                                                                               |
 | `src/features/briefing`     | The briefing game.                                                                                                                                                        |
+| `src/features/hiring`       | The form an organiser fills in to create a posting: event, roles, tasks and criteria weights.                                                                             |
 | `src/features/selection`    | The organiser's tools: shift coverage, the criteria sliders and the leaderboard.                                                                                          |
 | `src/features/passport`     | Track record, tier, badges, standings, event history, and the shareable snapshot.                                                                                         |
 | `src/rules/*`               | Business rules as plain functions with unit tests beside them: scoring, ranking, eligibility, metrics, points, tiers and badges. No React and no stored state.            |
 | `src/api/*`                 | The typed API client, one file of endpoint functions per resource, and the Zod schemas the types are inferred from.                                                       |
 | `src/mocks/*`               | The mock API: handlers per resource, the saved state that stands in for a database, and the fixtures it starts from. Used by the browser in development and by the tests. |
 | `src/shared/*`              | Code any feature may use: the announcer behind the live status region, the loading and error wrapper, and date and percent formatting.                                    |
-| `src/components/ui.tsx`     | Tailwind primitives: Card, Pill, Button, Toolbar, Columns, Fieldset, Option, Metric.                                                                                      |
+| `src/components/ui.tsx`     | Tailwind primitives: Card, Pill, Button, Toolbar, Columns, Fieldset, Option, form fields, Metric.                                                                         |
 | `src/index.css`             | Tailwind v4 import, `@theme` design tokens, and the Passport card's layered gradients.                                                                                    |
 
 Each feature folder has an `index.ts`, and other code imports a feature only through it. Forms use React Hook Form

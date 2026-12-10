@@ -1,14 +1,15 @@
-import type { Posting, PostingRole } from '../../api/schemas/posting';
+import type { Posting, PostingTask } from '../../api/schemas/posting';
 import { Button, Card, Facts, Pill } from '../../components/ui';
 import { formatTime } from '../../shared/lib/formatDate';
 import { mainShiftHours } from './mainShift';
+import { GATE_TEXT, isFull } from './taskText';
 
-export function TaskBoard({ posting, onSelect }: { posting: Posting; onSelect: (roleId: string) => void }) {
+export function TaskBoard({ posting, onSelect }: { posting: Posting; onSelect: (taskId: string) => void }) {
   return (
     <Card title="Choose a task">
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {posting.roles.map((role) => (
-          <Task key={role.id} posting={posting} role={role} onSelect={onSelect} />
+        {posting.tasks.map((task) => (
+          <Task key={task.id} posting={posting} task={task} onSelect={onSelect} />
         ))}
       </ul>
     </Card>
@@ -17,48 +18,50 @@ export function TaskBoard({ posting, onSelect }: { posting: Posting; onSelect: (
 
 function Task({
   posting,
-  role,
+  task,
   onSelect,
 }: {
   posting: Posting;
-  role: PostingRole;
-  onSelect: (roleId: string) => void;
+  task: PostingTask;
+  onSelect: (taskId: string) => void;
 }) {
-  const action = role.filled ? 'Join waitlist' : 'Select task';
+  const full = isFull(task);
+  const action = full ? 'Join waitlist' : 'Select task';
 
   return (
     <li className="flex flex-col gap-3 rounded-card border border-line p-4">
       <div className="flex items-center justify-between gap-2">
-        <Pill tone="accent">{role.group}</Pill>
-        <Pill tone={role.filled ? 'pending' : 'success'}>{role.filled ? 'Filled' : 'Open'}</Pill>
+        <Pill tone="accent">{task.roleName}</Pill>
+        <Pill tone={full ? 'pending' : 'success'}>{full ? 'Filled' : 'Open'}</Pill>
       </div>
       <div>
-        <h3 className="font-semibold">{role.title}</h3>
-        <p className="mt-1 text-sm text-muted">{role.summary}</p>
+        <h3 className="font-semibold">{task.title}</h3>
+        <p className="mt-1 text-sm text-muted">{task.summary}</p>
       </div>
       <Facts
         items={[
-          ['Meet', `${formatTime(posting.meetTime)}, ${role.meetingPlace}`],
+          ['Meet', `${formatTime(posting.meetTime)}, ${task.meetingPlace}`],
           ['Main shift', mainShiftHours(posting)],
-          ['Skill', role.skill],
-          ['Who', role.requirement],
+          ['Skill', task.skill],
+          ['Who', GATE_TEXT[task.gate]],
+          ['Places', `${task.seatsFilled} of ${task.seats} filled`],
         ]}
       />
       <p className="text-xs text-muted">
-        {role.applicantCount === 1 ? '1 volunteer has' : `${role.applicantCount} volunteers have`} chosen this task
+        {task.applicantCount === 1 ? '1 volunteer has' : `${task.applicantCount} volunteers have`} chosen this task
       </p>
       <div className="mt-auto">
-        {role.ineligibleReason ? (
+        {task.ineligibleReason ? (
           <Button disabled className="w-full">
-            {role.ineligibleReason}
+            {task.ineligibleReason}
           </Button>
         ) : (
           <Button
-            variant={role.filled ? 'secondary' : 'primary'}
+            variant={full ? 'secondary' : 'primary'}
             className="w-full"
-            aria-label={`${action}: ${role.title}`}
+            aria-label={`${action}: ${task.title}`}
             onClick={() => {
-              onSelect(role.id);
+              onSelect(task.id);
             }}
           >
             {action}

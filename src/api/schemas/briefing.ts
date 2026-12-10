@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const ScenarioSchema = z.object({
+export const ScenarioSchema = z.object({
   prompt: z.string(),
   options: z.array(z.string()),
   /** Index of the right option. */
@@ -9,7 +9,12 @@ const ScenarioSchema = z.object({
   coaching: z.string(),
 });
 
-export const BriefingSchema = z.object({ roleTitle: z.string(), scenarios: z.array(ScenarioSchema) });
+export const BriefingSchema = z.object({
+  taskTitle: z.string(),
+  /** What the volunteer is asked to do, shown when the task has no scenarios to play. */
+  duties: z.array(z.string()),
+  scenarios: z.array(ScenarioSchema),
+});
 
 export type Briefing = z.infer<typeof BriefingSchema>;
 

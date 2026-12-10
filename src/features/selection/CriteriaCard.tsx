@@ -1,11 +1,11 @@
-import { MAX_WEIGHT, type Weights } from '../../api/schemas/selection';
+import type { Weights } from '../../api/schemas/weights';
 import { Button, Card, Pill, Toolbar } from '../../components/ui';
 import { CRITERION_IDS, DEFAULT_WEIGHTS } from '../../rules/scoring';
 import { Loadable } from '../../shared/Loadable';
 import { CRITERIA_TEXT } from './criteriaText';
 import { useChangeWeights, useWeights } from './useSelection';
+import { WeightSlider } from './WeightSlider';
 
-const WEIGHT_STEP = 5;
 const BALANCED_TOTAL = 100;
 
 /** The sliders that decide how much each criterion counts when applicants are ranked for this posting. */
@@ -35,39 +35,19 @@ function Sliders({ postingId, weights }: { postingId: string; weights: Weights }
     <>
       <div className="grid gap-4">
         {CRITERION_IDS.map((id) => {
-          const { label, help } = CRITERIA_TEXT[id];
-          const inputId = `weight-${id}`;
+          const { label } = CRITERIA_TEXT[id];
           return (
-            <div key={id}>
-              <div className="flex items-baseline justify-between gap-2">
-                <label htmlFor={inputId} className="text-sm font-medium">
-                  {label}
-                </label>
-                <output htmlFor={inputId} className="text-sm font-semibold tabular-nums">
-                  {weights[id]}
-                </output>
-              </div>
-              <input
-                id={inputId}
-                type="range"
-                min={0}
-                max={MAX_WEIGHT}
-                step={WEIGHT_STEP}
-                value={weights[id]}
-                aria-describedby={`${inputId}-help`}
-                onChange={(e) => {
-                  const value = Number(e.target.value);
-                  save.mutate({
-                    change: { [id]: value },
-                    message: `${label} weight set to ${value}. Leaderboard re-ranked.`,
-                  });
-                }}
-                className="mt-1 block w-full cursor-pointer"
-              />
-              <p id={`${inputId}-help`} className="text-xs text-muted">
-                {help}
-              </p>
-            </div>
+            <WeightSlider
+              key={id}
+              criterion={id}
+              value={weights[id]}
+              onChange={(value) => {
+                save.mutate({
+                  change: { [id]: value },
+                  message: `${label} weight set to ${value}. Leaderboard re-ranked.`,
+                });
+              }}
+            />
           );
         })}
       </div>

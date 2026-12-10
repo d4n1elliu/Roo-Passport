@@ -8,6 +8,7 @@ export const PATHS = {
   awards: '/volunteer/awards',
   passport: '/volunteer/passport',
   organiser: '/organiser',
+  hiring: '/organiser/hiring',
 } as const;
 
 /** Where each role lands after signing in. */

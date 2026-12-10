@@ -37,7 +37,7 @@ export function HistoryCard({ records }: { records: PassportRecord[] }) {
                     {record.eventName}
                     <span className="block text-xs font-normal text-muted">{formatEventDate(record.date)}</span>
                   </th>
-                  <td className="py-2 pr-3">{record.roleTitle}</td>
+                  <td className="py-2 pr-3">{record.taskTitle}</td>
                   <td className="py-2 pr-3">
                     <span className="flex flex-wrap gap-1">
                       <Pill tone="success">Verified</Pill>

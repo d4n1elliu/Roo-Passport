@@ -4,22 +4,10 @@ import { http, HttpResponse } from 'msw/http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { postingPath } from '../api/postings';
 import { API_BASE_URL } from '../config';
-import { offer } from '../mocks/selection';
 import { server } from '../mocks/server';
-import { loadState, saveState, type Assignment } from '../mocks/state';
 import { renderAt } from '../test/renderAt';
+import { SEED_POSTING_ID, seedShift } from '../test/seedShift';
 import { signInAs } from '../test/signInAs';
-
-const EVENT = 'ai-night';
-
-/** Saves a roster in which Maya applied for Check-in buddy and holds that shift at the given status. */
-function giveMayaTheBuddyShift(status: Assignment['status']): void {
-  const state = loadState();
-  const roster = state.rosters[EVENT];
-  roster.requests.maya = { role: 'buddy', slots: ['main'], briefingAck: true };
-  roster.assignments.buddy = { ...offer(state, EVENT, 'buddy', 'maya', 'Top-ranked applicant'), status };
-  saveState(state);
-}
 
 beforeEach(() => {
   signInAs('maya');
@@ -73,7 +61,7 @@ describe('choosing a task', () => {
 
 describe('a shift the volunteer has been offered', () => {
   it('shows why it was offered and a link to the briefing', async () => {
-    giveMayaTheBuddyShift('offered');
+    seedShift('maya', 'buddy');
     renderAt('/volunteer');
 
     expect(await screen.findByText(/Top-ranked applicant · \d+\/100 match/)).toBeInTheDocument();
@@ -81,7 +69,7 @@ describe('a shift the volunteer has been offered', () => {
   });
 
   it('hands the place to the next eligible volunteer when it is released', async () => {
-    giveMayaTheBuddyShift('offered');
+    seedShift('maya', 'buddy');
     renderAt('/volunteer');
 
     await userEvent.click(await screen.findByRole('button', { name: 'Release my spot' }));
@@ -95,7 +83,7 @@ describe('a shift the volunteer has been offered', () => {
 
 describe('a confirmed shift', () => {
   it('flags running late and takes it back', async () => {
-    giveMayaTheBuddyShift('confirmed');
+    seedShift('maya', 'buddy', 'confirmed');
     renderAt('/volunteer');
 
     await userEvent.click(await screen.findByRole('button', { name: "I'm running late" }));
@@ -108,7 +96,7 @@ describe('a confirmed shift', () => {
   });
 
   it('checks in', async () => {
-    giveMayaTheBuddyShift('confirmed');
+    seedShift('maya', 'buddy', 'confirmed');
     renderAt('/volunteer');
 
     await userEvent.click(await screen.findByRole('button', { name: 'Check in' }));
@@ -122,7 +110,7 @@ describe('when the API fails', () => {
   it('shows the error and loads the event after Try again', async () => {
     server.use(
       http.get(
-        `${API_BASE_URL}${postingPath(EVENT)}`,
+        `${API_BASE_URL}${postingPath(SEED_POSTING_ID)}`,
         () =>
           HttpResponse.json(
             { title: 'Server error', status: 500, detail: 'The roster is unavailable.' },

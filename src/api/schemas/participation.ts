@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const ApplicationInputSchema = z.object({
-  roleId: z.string(),
+  taskId: z.string(),
   slotIds: z.array(z.string()).min(1, 'Choose at least one time you are available.'),
   briefingAcknowledged: z.boolean().refine((ticked) => ticked, 'Tick the box to confirm you have read the briefing.'),
 });
@@ -9,7 +9,7 @@ export const ApplicationInputSchema = z.object({
 export type ApplicationInput = z.infer<typeof ApplicationInputSchema>;
 
 export const ApplicationSchema = z.object({
-  roleId: z.string(),
+  taskId: z.string(),
   slotIds: z.array(z.string()),
 });
 
@@ -21,7 +21,7 @@ export type ShiftStatus = z.infer<typeof ShiftStatusSchema>;
 
 export const ShiftSchema = z.object({
   id: z.string(),
-  roleId: z.string(),
+  taskId: z.string(),
   status: ShiftStatusSchema,
   /** Why this volunteer was offered the shift, including their match score. */
   offerReason: z.string(),

@@ -8,7 +8,7 @@ export function BriefingHistory({ briefings }: { briefings: BriefingRecord[] }) 
       {briefings.toReversed().map((briefing, i) => (
         <li key={i} className="flex flex-wrap items-center justify-between gap-2 py-2">
           <span>
-            {briefing.eventName} <span className="text-muted">· {briefing.roleTitle}</span>
+            {briefing.eventName} <span className="text-muted">· {briefing.taskTitle}</span>
           </span>
           <Pill tone={briefing.score === briefing.outOf ? 'success' : 'neutral'}>
             {briefing.score}/{briefing.outOf} first try

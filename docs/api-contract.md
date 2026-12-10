@@ -128,7 +128,7 @@ Lists the events that volunteers can browse.
 
 ### `GET /postings/{postingId}`
 
-One posting: the event, its time slots and its roles. Volunteers only.
+One posting: the event, its time slots and its tasks. Volunteers only.
 
 **Response `200`**: `Posting`
 
@@ -142,7 +142,7 @@ One posting: the event, its time slots and its roles. Volunteers only.
 | `meetTime`   | `HH:mm`          | When volunteers meet, local to the venue                         |
 | `hours`      | number           | Approximate length of a shift                                    |
 | `slots`      | `Slot[]`         |                                                                  |
-| `roles`      | `Role[]`         |                                                                  |
+| `tasks`      | `Task[]`         |                                                                  |
 
 `Slot`
 
@@ -152,23 +152,24 @@ One posting: the event, its time slots and its roles. Volunteers only.
 | `label`     | string  |                                     |
 | `startTime` | `HH:mm` |                                     |
 | `endTime`   | `HH:mm` |                                     |
-| `isMain`    | boolean | The window every role is needed for |
+| `isMain`    | boolean | The window every task is needed for |
 
-`Role`
+`Task`
 
-| Field              | Type           | Notes                                                             |
-| ------------------ | -------------- | ----------------------------------------------------------------- |
-| `id`               | string         |                                                                   |
-| `title`            | string         |                                                                   |
-| `group`            | string         |                                                                   |
-| `summary`          | string         |                                                                   |
-| `skill`            | string         |                                                                   |
-| `requirement`      | string         | Who the role is for, in words                                     |
-| `duties`           | string[]       | The briefing points                                               |
-| `meetingPlace`     | string         |                                                                   |
-| `filled`           | boolean        | A filled role still takes applications, as a waitlist             |
-| `applicantCount`   | number         |                                                                   |
-| `ineligibleReason` | string \| null | Why the signed-in volunteer cannot apply, or `null` when they can |
+| Field              | Type           | Notes                                                                 |
+| ------------------ | -------------- | --------------------------------------------------------------------- |
+| `id`               | string         |                                                                       |
+| `roleName`         | string         | The role this task belongs to. A role is a named group of tasks       |
+| `title`            | string         |                                                                       |
+| `summary`          | string         |                                                                       |
+| `skill`            | string         |                                                                       |
+| `gate`             | `Gate`         | Who can apply: `"open"`, `"first-timer"` or `"lead-experience"`       |
+| `duties`           | string[]       | The briefing points                                                   |
+| `meetingPlace`     | string         | Shared by every task in the role                                      |
+| `seats`            | number         | How many people the task needs                                        |
+| `seatsFilled`      | number         | A task with every seat filled still takes applications, as a waitlist |
+| `applicantCount`   | number         |                                                                       |
+| `ineligibleReason` | string \| null | Why the signed-in volunteer cannot apply, or `null` when they can     |
 
 **Response `403`** for an organiser account. **Response `404`** for an unknown posting.
 
@@ -189,7 +190,7 @@ Where the signed-in volunteer stands with a posting. Volunteers only.
 | Field           | Type                                                     | Notes                                               |
 | --------------- | -------------------------------------------------------- | --------------------------------------------------- |
 | `id`            | string                                                   |                                                     |
-| `roleId`        | string                                                   |                                                     |
+| `taskId`        | string                                                   |                                                     |
 | `status`        | `"offered" \| "confirmed" \| "checked-in" \| "verified"` |                                                     |
 | `offerReason`   | string                                                   | Why this volunteer was chosen, with the match score |
 | `late`          | boolean                                                  |                                                     |
@@ -198,13 +199,13 @@ Where the signed-in volunteer stands with a posting. Volunteers only.
 
 ### `POST /postings/{postingId}/applications`
 
-Applies for a role. Volunteers only.
+Applies for a task. Volunteers only.
 
 **Request**
 
 | Field                  | Type     | Notes          |
 | ---------------------- | -------- | -------------- |
-| `roleId`               | string   |                |
+| `taskId`               | string   |                |
 | `slotIds`              | string[] | At least one   |
 | `briefingAcknowledged` | boolean  | Must be `true` |
 
@@ -212,11 +213,11 @@ Applies for a role. Volunteers only.
 
 | Field     | Type     | Notes                           |
 | --------- | -------- | ------------------------------- |
-| `roleId`  | string   |                                 |
+| `taskId`  | string   |                                 |
 | `slotIds` | string[] | In the posting's own slot order |
 
 **Response `400`** when the body is invalid. **Response `409`** when the volunteer has already applied, has released
-a shift at this posting, or is not eligible for the role.
+a shift at this posting, or is not eligible for the task.
 
 ### `DELETE /postings/{postingId}/applications/mine`
 
@@ -263,7 +264,42 @@ The signed-in volunteer's track record. Volunteers only.
 
 Lists the postings, for choosing one. Any signed-in user.
 
-**Response `200`**: `{ "id": string, "eventName": string }[]`
+**Response `200`**: `PostingSummary[]`, each `{ "id": string, "eventName": string }`
+
+### `POST /postings`
+
+Opens an event for volunteers. Organisers only. Postings are created by hand: nothing is imported.
+
+**Request**: `NewPosting`
+
+| Field             | Type        | Notes                                                                     |
+| ----------------- | ----------- | ------------------------------------------------------------------------- |
+| `eventName`       | string      | 1 to 80 characters                                                        |
+| `host`            | string      | 1 to 80 characters                                                        |
+| `date`            | ISO date    |                                                                           |
+| `meetTime`        | `HH:mm`     | When volunteers should arrive                                             |
+| `startTime`       | `HH:mm`     |                                                                           |
+| `endTime`         | `HH:mm`     | Later than `startTime`                                                    |
+| `setupStartTime`  | `HH:mm`     | Optional. Earlier than `startTime`. Adds a Setup slot                     |
+| `packdownEndTime` | `HH:mm`     | Optional. Later than `endTime`. Adds a Pack-down slot                     |
+| `roles`           | `NewRole[]` | At least one                                                              |
+| `weights`         | `Weights`   | The selection criteria weights, as in `PUT /postings/{postingId}/weights` |
+
+`NewRole`: `{ name, meetingPlace, tasks: NewTask[] }`, with at least one task.
+
+`NewTask`
+
+| Field     | Type     | Notes                                                 |
+| --------- | -------- | ----------------------------------------------------- |
+| `title`   | string   | 1 to 80 characters                                    |
+| `summary` | string   | 1 to 240 characters                                   |
+| `skill`   | string   | 1 to 80 characters                                    |
+| `gate`    | `Gate`   |                                                       |
+| `seats`   | integer  | 1 to 50                                               |
+| `duties`  | string[] | At least one briefing point, each 1 to 240 characters |
+
+**Response `201`**: `PostingSummary`. The posting has a Main event slot, plus Setup and Pack-down when their times
+were given. **Response `400`** when a field is missing or out of range. **Response `403`** for a volunteer account.
 
 ### `GET /postings/{postingId}/roster`
 
@@ -277,17 +313,18 @@ The organiser's view of a posting. Organisers only, as are the next five endpoin
 | `eventName`      | string           |       |
 | `date`           | ISO date \| null |       |
 | `applicantCount` | number           |       |
-| `roles`          | `RosterRole[]`   |       |
+| `tasks`          | `RosterTask[]`   |       |
 
-`RosterRole`
+`RosterTask`
 
-| Field         | Type                  | Notes                                                                        |
-| ------------- | --------------------- | ---------------------------------------------------------------------------- |
-| `id`          | string                |                                                                              |
-| `title`       | string                |                                                                              |
-| `requirement` | string                |                                                                              |
-| `shift`       | `RosterShift` \| null | `null` while the role is open                                                |
-| `candidates`  | `Candidate[]`         | Who could be offered the role now, best match first. Empty once it is filled |
+| Field        | Type            | Notes                                                                                |
+| ------------ | --------------- | ------------------------------------------------------------------------------------ |
+| `id`         | string          |                                                                                      |
+| `title`      | string          |                                                                                      |
+| `gate`       | `Gate`          |                                                                                      |
+| `seats`      | number          |                                                                                      |
+| `shifts`     | `RosterShift[]` | One per filled seat                                                                  |
+| `candidates` | `Candidate[]`   | Who could be offered the task now, best match first. Empty once every seat is filled |
 
 `RosterShift`: `{ id, volunteerName, status, offerReason, late }`, with `status` as in `Shift`.
 `Candidate`: `{ volunteerId, name, total }`, where `total` is the match score out of 100.
@@ -307,7 +344,7 @@ Replaces the weights. **Request** and **Response `200`**: `Weights`. **Response 
 
 Every applicant, ranked by match score. Ties break by days waiting, then by name.
 
-**Query**: `scoreAgainst` (optional), a role id. Without it each applicant is scored against the role they chose.
+**Query**: `scoreAgainst` (optional), a task id. Without it each applicant is scored against the task they chose.
 
 **Response `200`**: `LeaderboardRow[]`
 
@@ -317,30 +354,30 @@ Every applicant, ranked by match score. Ties break by days waiting, then by name
 | `volunteerId` | string          |                                                                                                                                                 |
 | `name`        | string          |                                                                                                                                                 |
 | `daysWaiting` | number          |                                                                                                                                                 |
-| `scoredRole`  | `{ id, title }` | The role this row is scored against                                                                                                             |
-| `chosenRole`  | `{ id, title }` |                                                                                                                                                 |
+| `scoredTask`  | `{ id, title }` | The task this row is scored against                                                                                                             |
+| `chosenTask`  | `{ id, title }` |                                                                                                                                                 |
 | `slotLabels`  | string[]        | The time slots they offered                                                                                                                     |
 | `total`       | number          | 0 to 100                                                                                                                                        |
 | `scores`      | object          | One number from 0 to 1 per criterion, before weighting                                                                                          |
 | `metrics`     | object          | `events`, `hours`, `committed`, `attended`, `released`, `noShows`, and `showUp`, `punctuality`, `briefingAverage` (each `null` without history) |
 | `standing`    | object          | What the organiser can do about this applicant. See below                                                                                       |
 
-`standing.kind` is one of `"can-offer"`, `"has-shift"` (with `roleTitle` and `status`), `"released"`, `"ineligible"`
-(with `reason`) or `"role-filled"`.
+`standing.kind` is one of `"can-offer"`, `"has-shift"` (with `taskTitle` and `status`), `"released"`, `"ineligible"`
+(with `reason`) or `"task-filled"`.
 
 ### `POST /postings/{postingId}/offers`
 
-Offers a role to one volunteer.
+Offers a task to one volunteer.
 
-**Request**: `{ "roleId": string, "volunteerId": string }`
+**Request**: `{ "taskId": string, "volunteerId": string }`
 
-**Response `201`**: `{ "roleTitle": string, "volunteerName": string, "score": number }`
+**Response `201`**: `{ "taskTitle": string, "volunteerName": string, "score": number }`
 
-**Response `409`** when the role is already filled or the volunteer cannot be offered it any more.
+**Response `409`** when every seat is already filled or the volunteer cannot be offered it any more.
 
 ### `POST /postings/{postingId}/offers/suggested`
 
-Offers every open role to its top-ranked eligible applicant. Nobody is offered two roles.
+Offers every open seat to the top-ranked eligible applicant for its task. Nobody is offered two shifts.
 
 **Response `200`**: `{ "offers": Offer[] }`, each as in the response above. The list is empty when nothing could be offered.
 
@@ -354,9 +391,10 @@ An organiser confirms a checked-in shift happened. This is the only thing that a
 
 ### `GET /shifts/{shiftId}/briefing`
 
-The briefing scenarios for the signed-in volunteer's own shift.
+The briefing for the signed-in volunteer's own shift.
 
-**Response `200`**: `{ "roleTitle": string, "scenarios": Scenario[] }`
+**Response `200`**: `{ "taskTitle": string, "duties": string[], "scenarios": Scenario[] }`. `scenarios` is empty for a
+task that has none, in which case the volunteer confirms after reading the duties.
 
 `Scenario`: `{ prompt, options: string[], answer, coaching }`, where `answer` is the index of the right option.
 
@@ -385,8 +423,8 @@ The signed-in volunteer's portable record. Volunteers only.
 | `tiers`     | `{ name, at }[]`       | Every tier, lowest first                                                                                   |
 | `badges`    | object[]               | `{ id, name, how, earned }`                                                                                |
 | `skills`    | object[]               | `{ name, verified }`. Verified means used on a verified shift                                              |
-| `records`   | object[]               | Verified shifts, oldest first: `{ eventName, date, roleTitle, hours, points, onTime, mentored, feedback }` |
-| `briefings` | object[]               | Oldest first: `{ eventName, roleTitle, score, outOf }`                                                     |
+| `records`   | object[]               | Verified shifts, oldest first: `{ eventName, date, taskTitle, hours, points, onTime, mentored, feedback }` |
+| `briefings` | object[]               | Oldest first: `{ eventName, taskTitle, score, outOf }`                                                     |
 
 ### `GET /volunteers/standings`
 

@@ -1,14 +1,7 @@
-import type { RoleId } from './postings';
+import type { Scenario } from '../state';
+import type { SeedTaskId } from './postings';
 
-interface Scenario {
-  prompt: string;
-  options: [string, string, string];
-  answer: 0 | 1 | 2;
-  /** Shown after a wrong answer (as a nudge) and after the right one (as the takeaway). */
-  coaching: string;
-}
-
-export const SCENARIOS: Record<RoleId, [Scenario, Scenario, Scenario]> = {
+export const SCENARIOS: Record<SeedTaskId, Scenario[]> = {
   lead: [
     {
       prompt: 'Ten minutes before doors, the guest list will not load on the check-in tablet. What do you do first?',

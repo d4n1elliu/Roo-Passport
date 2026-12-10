@@ -41,7 +41,10 @@ export const routes: RouteObject[] = [
           },
           {
             element: <RequireRole role="organiser" />,
-            children: [page(PATHS.organiser, () => import('../pages/Organiser').then((m) => m.Organiser))],
+            children: [
+              page(PATHS.organiser, () => import('../pages/Organiser').then((m) => m.Organiser)),
+              page(PATHS.hiring, () => import('../pages/Hiring').then((m) => m.Hiring)),
+            ],
           },
           { path: PATHS.notAuthorised, Component: NotAuthorisedPage },
           { path: '*', Component: NotFoundPage },

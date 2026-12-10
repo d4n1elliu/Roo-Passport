@@ -152,25 +152,78 @@ export function Option({
   );
 }
 
-/** A labelled text input with its validation message shown underneath and announced with the field. */
-export function TextField({ label, error, ...props }: ComponentProps<'input'> & { label: string; error?: string }) {
-  const id = useId();
-  const errorId = `${id}-error`;
+const FIELD_CLASS =
+  'min-h-9 w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink aria-invalid:border-danger';
 
+interface FieldProps {
+  label: string;
+  /** Extra guidance shown under the label. */
+  hint?: string;
+  error?: string;
+}
+
+/** The ids and ARIA attributes that tie a control to its label, hint and validation message. */
+function useFieldIds({ hint, error }: FieldProps) {
+  const id = useId();
+  const hintId = `${id}-hint`;
+  const errorId = `${id}-error`;
+  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ');
+
+  return {
+    hintId,
+    errorId,
+    control: { id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy || undefined } as const,
+  };
+}
+
+function FieldLayout({
+  label,
+  hint,
+  error,
+  ids,
+  children,
+}: FieldProps & { ids: ReturnType<typeof useFieldIds>; children: ReactNode }) {
   return (
-    <div className="grid gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
+    <div className="grid content-start gap-1">
+      <label htmlFor={ids.control.id} className="text-sm font-medium">
         {label}
       </label>
-      <input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        className="min-h-9 w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink aria-invalid:border-danger"
-        {...props}
-      />
-      {error && <FieldError id={errorId}>{error}</FieldError>}
+      {hint && (
+        <p id={ids.hintId} className="text-xs text-muted">
+          {hint}
+        </p>
+      )}
+      {children}
+      {error && <FieldError id={ids.errorId}>{error}</FieldError>}
     </div>
+  );
+}
+
+/** A labelled input with its hint and validation message shown with it and announced with the field. */
+export function TextField({ label, hint, error, ...props }: ComponentProps<'input'> & FieldProps) {
+  const ids = useFieldIds({ label, hint, error });
+  return (
+    <FieldLayout label={label} hint={hint} error={error} ids={ids}>
+      <input className={FIELD_CLASS} {...ids.control} {...props} />
+    </FieldLayout>
+  );
+}
+
+export function TextAreaField({ label, hint, error, ...props }: ComponentProps<'textarea'> & FieldProps) {
+  const ids = useFieldIds({ label, hint, error });
+  return (
+    <FieldLayout label={label} hint={hint} error={error} ids={ids}>
+      <textarea className={FIELD_CLASS} {...ids.control} {...props} />
+    </FieldLayout>
+  );
+}
+
+export function SelectField({ label, hint, error, ...props }: ComponentProps<'select'> & FieldProps) {
+  const ids = useFieldIds({ label, hint, error });
+  return (
+    <FieldLayout label={label} hint={hint} error={error} ids={ids}>
+      <select className={selectClass} {...ids.control} {...props} />
+    </FieldLayout>
   );
 }
 

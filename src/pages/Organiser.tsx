@@ -22,7 +22,7 @@ export function Organiser() {
               <CoverageCard roster={loaded} />
               <CriteriaCard postingId={postingId} />
             </Columns>
-            <Leaderboard postingId={postingId} roles={loaded.roles} />
+            <Leaderboard postingId={postingId} tasks={loaded.tasks} />
           </div>
         )}
       </Loadable>

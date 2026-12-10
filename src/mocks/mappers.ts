@@ -3,96 +3,120 @@
 import type { VolunteerMetrics } from '../api/schemas/metrics';
 import type { Participation, Shift } from '../api/schemas/participation';
 import type { Passport } from '../api/schemas/passport';
-import type { Posting } from '../api/schemas/posting';
+import type { NewPosting, Posting } from '../api/schemas/posting';
 import type { LeaderboardRow, Roster } from '../api/schemas/selection';
 import { BADGE_IDS, earnedBadges } from '../rules/badges';
 import { TIERS, nextTierFor, tierFor } from '../rules/points';
 import { BADGE_TEXT } from './fixtures/badges';
 import { PEOPLE, PERSON_IDS, type PersonId } from './fixtures/people';
 import {
-  EVENTS,
-  ROLE_IDS,
-  ROLES,
-  SLOT_IDS,
-  SLOTS,
-  isEvent,
-  isRole,
-  meetingPlace,
-  type EventId,
-  type RoleId,
-} from './fixtures/postings';
-import { SCENARIOS } from './fixtures/scenarios';
-import { assignmentOf, candidates, ineligibleReason, metricsFor, rankApplicants } from './selection';
-import type { Assignment, MockState } from './state';
+  candidates,
+  hasOpenSeat,
+  ineligibleReason,
+  metricsFor,
+  rankApplicants,
+  seatsFilled,
+  shiftOf,
+} from './selection';
+import type { MockPosting, MockShift, MockState, MockTask } from './state';
 
-const SHIFT_ID_SEPARATOR = '~';
+const MINUTES_PER_HOUR = 60;
+const HALF_HOURS_PER_HOUR = 2;
 
-/** One role has one place per event in the saved roster, so the pair identifies a shift. */
-const shiftIdFor = (event: EventId, role: RoleId): string => `${event}${SHIFT_ID_SEPARATOR}${role}`;
+const minutesOf = (time: string): number => {
+  const [hours = 0, minutes = 0] = time.split(':').map(Number);
+  return hours * MINUTES_PER_HOUR + minutes;
+};
 
-export function parseShiftId(shiftId: unknown): { event: EventId; role: RoleId } | null {
-  if (typeof shiftId !== 'string') return null;
-  const [event, role] = shiftId.split(SHIFT_ID_SEPARATOR);
-  return isEvent(event) && isRole(role) ? { event, role } : null;
-}
+/** The length of a shift that covers every slot, to the nearest half hour. */
+const hoursBetween = (start: string, end: string): number =>
+  Math.round(((minutesOf(end) - minutesOf(start)) / MINUTES_PER_HOUR) * HALF_HOURS_PER_HOUR) / HALF_HOURS_PER_HOUR;
 
-export function toPosting(state: MockState, event: EventId, person: PersonId): Posting {
-  const info = EVENTS[event];
-  const roster = state.rosters[event];
-
+/** Builds the stored posting from what the organiser entered. Setup and pack-down become slots only if given. */
+export function toMockPosting(input: NewPosting): MockPosting {
+  const { startTime, endTime, setupStartTime, packdownEndTime } = input;
   return {
-    id: event,
-    eventName: info.name,
-    host: info.host,
-    date: info.date,
-    listingUrl: info.listingUrl ?? null,
-    meetTime: info.meetTime,
-    hours: info.hours,
-    slots: SLOT_IDS.map((id) => ({ id, label: SLOTS[id].label, ...info.slots[id], isMain: id === 'main' })),
-    roles: ROLE_IDS.map((id) => {
-      const { title, group, summary, skill, requirement, duties } = ROLES[id];
-      return {
-        id,
-        title,
-        group,
-        summary,
-        skill,
-        requirement,
-        duties,
-        meetingPlace: meetingPlace(info, ROLES[id]),
-        filled: roster.assignments[id] !== undefined,
-        applicantCount: Object.values(roster.requests).filter((request) => request.role === id).length,
-        ineligibleReason: ineligibleReason(state, person, id),
-      };
-    }),
+    id: crypto.randomUUID(),
+    eventName: input.eventName,
+    host: input.host,
+    date: input.date,
+    listingUrl: null,
+    meetTime: input.meetTime,
+    hours: hoursBetween(setupStartTime ?? startTime, packdownEndTime ?? endTime),
+    slots: [
+      ...(setupStartTime
+        ? [{ id: 'setup', label: 'Setup', startTime: setupStartTime, endTime: startTime, isMain: false }]
+        : []),
+      { id: 'main', label: 'Main event', startTime, endTime, isMain: true },
+      ...(packdownEndTime
+        ? [{ id: 'packdown', label: 'Pack-down', startTime: endTime, endTime: packdownEndTime, isMain: false }]
+        : []),
+    ],
+    tasks: input.roles.flatMap((role) =>
+      role.tasks.map((task) => ({
+        id: crypto.randomUUID(),
+        roleName: role.name,
+        meetingPlace: role.meetingPlace,
+        ...task,
+        scenarios: [],
+      })),
+    ),
+    weights: input.weights,
+    applications: {},
+    shifts: [],
+    released: [],
   };
 }
 
-export function toShift(state: MockState, event: EventId, role: RoleId, assignment: Assignment): Shift {
-  const { person } = assignment;
-  const record = state.records.find((r) => r.person === person && r.event === event);
-  const briefing = state.briefings.find((b) => b.person === person && b.event === event);
-
+export function toPosting(state: MockState, posting: MockPosting, person: PersonId): Posting {
+  const { id, eventName, host, date, listingUrl, meetTime, hours, slots } = posting;
   return {
-    id: shiftIdFor(event, role),
-    roleId: role,
-    status: assignment.status,
-    offerReason: assignment.reason,
-    late: assignment.late,
-    briefingScore: briefing?.score ?? null,
-    pointsAwarded: record?.points ?? null,
+    id,
+    eventName,
+    host,
+    date,
+    listingUrl,
+    meetTime,
+    hours,
+    slots,
+    tasks: posting.tasks.map((task) => ({
+      id: task.id,
+      roleName: task.roleName,
+      title: task.title,
+      summary: task.summary,
+      skill: task.skill,
+      gate: task.gate,
+      duties: task.duties,
+      meetingPlace: task.meetingPlace,
+      seats: task.seats,
+      seatsFilled: seatsFilled(posting, task),
+      applicantCount: Object.values(posting.applications).filter((a) => a.taskId === task.id).length,
+      ineligibleReason: ineligibleReason(state, person, task),
+    })),
   };
 }
 
-export function toParticipation(state: MockState, event: EventId, person: PersonId): Participation {
-  const roster = state.rosters[event];
-  const request = roster.requests[person];
-  const mine = assignmentOf(state, event, person);
+export function toShift(state: MockState, posting: MockPosting, shift: MockShift): Shift {
+  const mine = (entry: { person: PersonId; postingId: string | null }) =>
+    entry.person === shift.person && entry.postingId === posting.id;
 
   return {
-    application: request ? { roleId: request.role, slotIds: request.slots } : null,
-    shift: mine ? toShift(state, event, mine.role, mine.assignment) : null,
-    released: roster.released.includes(person),
+    id: shift.id,
+    taskId: shift.taskId,
+    status: shift.status,
+    offerReason: shift.reason,
+    late: shift.late,
+    briefingScore: state.briefings.find(mine)?.score ?? null,
+    pointsAwarded: state.records.find(mine)?.points ?? null,
+  };
+}
+
+export function toParticipation(state: MockState, posting: MockPosting, person: PersonId): Participation {
+  const shift = shiftOf(posting, person);
+  return {
+    application: posting.applications[person] ?? null,
+    shift: shift ? toShift(state, posting, shift) : null,
+    released: posting.released.includes(person),
   };
 }
 
@@ -101,72 +125,86 @@ export function toVolunteerMetrics(state: MockState, person: PersonId): Voluntee
   return { events, showUp, punctuality };
 }
 
-export function toRoster(state: MockState, event: EventId): Roster {
-  const info = EVENTS[event];
-  const roster = state.rosters[event];
-
+export function toRoster(state: MockState, posting: MockPosting): Roster {
   return {
-    postingId: event,
-    eventName: info.name,
-    date: info.date,
-    applicantCount: Object.keys(roster.requests).length,
-    roles: ROLE_IDS.map((id) => {
-      const assignment = roster.assignments[id];
-      return {
-        id,
-        title: ROLES[id].title,
-        requirement: ROLES[id].requirement,
-        shift: assignment
-          ? {
-              id: shiftIdFor(event, id),
-              volunteerName: PEOPLE[assignment.person].name,
-              status: assignment.status,
-              offerReason: assignment.reason,
-              late: assignment.late,
-            }
-          : null,
-        candidates: assignment
-          ? []
-          : candidates(state, event, id).map(({ person, total }) => ({
-              volunteerId: person,
-              name: PEOPLE[person].name,
-              total,
-            })),
-      };
-    }),
+    postingId: posting.id,
+    eventName: posting.eventName,
+    date: posting.date,
+    applicantCount: Object.keys(posting.applications).length,
+    tasks: posting.tasks.map((task) => ({
+      id: task.id,
+      title: task.title,
+      gate: task.gate,
+      seats: task.seats,
+      shifts: posting.shifts
+        .filter((shift) => shift.taskId === task.id)
+        .map((shift) => ({
+          id: shift.id,
+          volunteerName: PEOPLE[shift.person].name,
+          status: shift.status,
+          offerReason: shift.reason,
+          late: shift.late,
+        })),
+      candidates: hasOpenSeat(posting, task)
+        ? candidates(state, posting, task).map(({ person, total }) => ({
+            volunteerId: person,
+            name: PEOPLE[person].name,
+            total,
+          }))
+        : [],
+    })),
   };
 }
 
-function toStanding(state: MockState, event: EventId, person: PersonId, role: RoleId): LeaderboardRow['standing'] {
-  const roster = state.rosters[event];
-  const mine = assignmentOf(state, event, person);
-  if (mine) return { kind: 'has-shift', roleTitle: ROLES[mine.role].title, status: mine.assignment.status };
-  if (roster.released.includes(person)) return { kind: 'released' };
-  const reason = ineligibleReason(state, person, role);
+function toStanding(
+  state: MockState,
+  posting: MockPosting,
+  person: PersonId,
+  task: MockTask,
+): LeaderboardRow['standing'] {
+  const shift = shiftOf(posting, person);
+  if (shift) {
+    const held = posting.tasks.find((t) => t.id === shift.taskId);
+    return { kind: 'has-shift', taskTitle: held?.title ?? '', status: shift.status };
+  }
+  if (posting.released.includes(person)) return { kind: 'released' };
+  const reason = ineligibleReason(state, person, task);
   if (reason) return { kind: 'ineligible', reason };
-  return roster.assignments[role] ? { kind: 'role-filled' } : { kind: 'can-offer' };
+  return hasOpenSeat(posting, task) ? { kind: 'can-offer' } : { kind: 'task-filled' };
 }
 
-export function toLeaderboard(state: MockState, event: EventId, scoreAgainst: RoleId | null): LeaderboardRow[] {
-  return rankApplicants(state, event, scoreAgainst).map(({ rank, person, role, request, total, scores }) => {
-    const { events, hours, committed, attended, released, noShows, showUp, punctuality, gameAvg } = metricsFor(
-      state,
-      person,
-    );
-    return {
-      rank,
-      volunteerId: person,
-      name: PEOPLE[person].name,
-      daysWaiting: PEOPLE[person].daysWaiting,
-      scoredRole: { id: role, title: ROLES[role].title },
-      chosenRole: { id: request.role, title: ROLES[request.role].title },
-      slotLabels: request.slots.map((slot) => SLOTS[slot].label),
-      total,
-      scores,
-      metrics: { events, hours, committed, attended, released, noShows, showUp, punctuality, briefingAverage: gameAvg },
-      standing: toStanding(state, event, person, role),
-    };
-  });
+export function toLeaderboard(state: MockState, posting: MockPosting, scoreAgainst: MockTask | null): LeaderboardRow[] {
+  return rankApplicants(state, posting, scoreAgainst).map(
+    ({ rank, person, task, chosen, application, total, scores }) => {
+      const { events, hours, committed, attended, released, noShows, showUp, punctuality, gameAvg } = metricsFor(
+        state,
+        person,
+      );
+      return {
+        rank,
+        volunteerId: person,
+        name: PEOPLE[person].name,
+        daysWaiting: PEOPLE[person].daysWaiting,
+        scoredTask: { id: task.id, title: task.title },
+        chosenTask: { id: chosen.id, title: chosen.title },
+        slotLabels: posting.slots.filter((slot) => application.slotIds.includes(slot.id)).map((slot) => slot.label),
+        total,
+        scores,
+        metrics: {
+          events,
+          hours,
+          committed,
+          attended,
+          released,
+          noShows,
+          showUp,
+          punctuality,
+          briefingAverage: gameAvg,
+        },
+        standing: toStanding(state, posting, person, task),
+      };
+    },
+  );
 }
 
 const pointsOf = (state: MockState, person: PersonId): number =>
@@ -178,10 +216,9 @@ export function toPassport(state: MockState, person: PersonId): Passport {
   const points = pointsOf(state, person);
   const earned = earnedBadges({
     shifts: records,
-    briefingScores: briefings.map((b) => b.score),
-    briefingMax: SCENARIOS.lead.length,
+    briefings: briefings.map(({ score, outOf }) => ({ score, outOf })),
   });
-  const verifiedSkills = new Set(records.map((r) => ROLES[r.role].skill));
+  const verifiedSkills = new Set(records.map((r) => r.skill));
   const skillNames = [...new Set([...verifiedSkills, ...PEOPLE[person].skills])];
 
   return {
@@ -194,22 +231,17 @@ export function toPassport(state: MockState, person: PersonId): Passport {
     tiers: [...TIERS],
     badges: BADGE_IDS.map((id) => ({ id, ...BADGE_TEXT[id], earned: earned[id] })),
     skills: skillNames.map((name) => ({ name, verified: verifiedSkills.has(name) })),
-    records: records.map(({ eventName, date, role, hours, points: awarded, onTime, mentored, feedback }) => ({
+    records: records.map(({ eventName, date, taskTitle, hours, points: awarded, onTime, mentored, feedback }) => ({
       eventName,
       date,
-      roleTitle: ROLES[role].title,
+      taskTitle,
       hours,
       points: awarded,
       onTime,
       mentored,
       feedback,
     })),
-    briefings: briefings.map(({ eventName, role, score }) => ({
-      eventName,
-      roleTitle: ROLES[role].title,
-      score,
-      outOf: SCENARIOS[role].length,
-    })),
+    briefings: briefings.map(({ eventName, taskTitle, score, outOf }) => ({ eventName, taskTitle, score, outOf })),
   };
 }
 
