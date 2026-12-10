@@ -16,12 +16,13 @@ import { API_BASE_URL } from '../../config';
 import { conflict, forbidden, invalid, isOrganiser, notFound } from '../auth';
 import { PEOPLE, isPerson } from '../fixtures/people';
 import { toEventMetrics, toLeaderboard, toRoster } from '../mappers';
-import { candidates, hasOpenSeat, offer } from '../selection';
+import { candidates, hasOpenSeat, invitable, offer } from '../selection';
 import { loadState, saveState, type MockShift, type MockTask } from '../state';
 
 const POSTING = ':postingId';
 const TOP_REASON = 'Top of the leaderboard for this task';
 const PICKED_REASON = 'Chosen by the organiser from the leaderboard';
+const INVITED_REASON = 'Direct invitation from the organiser';
 
 const toOffer = (task: MockTask, made: MockShift) => ({
   taskTitle: task.title,
@@ -110,10 +111,12 @@ export const selectionHandlers = [
     if (!task || !isPerson(volunteerId)) return notFound('task or volunteer');
 
     const ranked = candidates(state, posting, task);
-    if (!hasOpenSeat(posting, task) || !ranked.some((candidate) => candidate.person === volunteerId)) {
+    const invited = invitable(state, posting, task).includes(volunteerId);
+    const applied = ranked.some((candidate) => candidate.person === volunteerId);
+    if (!hasOpenSeat(posting, task) || !(applied || invited)) {
       return conflict(`${PEOPLE[volunteerId].name} can no longer be offered ${task.title}.`);
     }
-    const why = ranked[0]?.person === volunteerId ? TOP_REASON : PICKED_REASON;
+    const why = invited ? INVITED_REASON : ranked[0]?.person === volunteerId ? TOP_REASON : PICKED_REASON;
     const made = offer(state, posting, task, volunteerId, why);
     posting.shifts.push(made);
     saveState(state);
