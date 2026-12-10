@@ -23,6 +23,7 @@ import {
   percent,
   type Assignment,
 } from '../lib/logic';
+import { EventListings } from '../features/events';
 import { useStore } from '../lib/store';
 
 export function Volunteer() {
@@ -78,6 +79,8 @@ export function Volunteer() {
             />
           </div>
         </Card>
+
+        <EventListings />
       </div>
     </>
   );
