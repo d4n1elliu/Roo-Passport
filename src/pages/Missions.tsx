@@ -1,0 +1,79 @@
+import { useState } from 'react';
+import { PATHS } from '../app/paths';
+import { Button, ButtonLink, Card, PageHeader, Toolbar } from '../components/ui';
+import { useUser } from '../features/auth';
+import { DoorsOpen, type DrillResult } from '../features/missions';
+import { PixelAvatar, usePassport } from '../features/passport';
+import { useAnnounce } from '../shared/announcer';
+
+const retriesText = (retries: number): string => `${retries} ${retries === 1 ? 'retry' : 'retries'}`;
+
+export function Missions() {
+  const user = useUser();
+  const passport = usePassport();
+  const announce = useAnnounce();
+  const [playing, setPlaying] = useState(false);
+  const [result, setResult] = useState<DrillResult | null>(null);
+
+  return (
+    <>
+      <PageHeader title="Shift Missions" lead="Rehearse a shift before the doors open. Nothing here is recorded." />
+      <Card title="Play the volunteer briefing game">
+        <p>
+          Get three stations ready for Hacks of Kindness. Route the queue, help a guest find step-free access and hand
+          over catering to the backup.
+        </p>
+        <p className="mt-3 flex items-center gap-2.5">
+          {/* The character is decoration, so the page does not wait for the Passport or report its failure. */}
+          {passport.data && (
+            <span className="w-7">
+              <PixelAvatar avatar={passport.data.avatar} />
+            </span>
+          )}
+          <strong>Playing as {user.name}</strong>
+        </p>
+        <Toolbar className="mt-4">
+          <Button
+            variant="primary"
+            aria-expanded={playing}
+            onClick={() => {
+              setPlaying(!playing);
+              setResult(null);
+            }}
+          >
+            {playing ? 'Close practice' : 'Play game now'}
+          </Button>
+          <ButtonLink to={PATHS.awards}>See awards and badges</ButtonLink>
+        </Toolbar>
+
+        {playing && (
+          <div className="mt-4">
+            {result ? (
+              <>
+                <p>
+                  <strong>Practice complete</strong> · {result.seconds}s · {retriesText(result.retries)}
+                </p>
+                <Toolbar className="mt-3">
+                  <Button
+                    onClick={() => {
+                      setResult(null);
+                    }}
+                  >
+                    Try again
+                  </Button>
+                </Toolbar>
+              </>
+            ) : (
+              <DoorsOpen
+                onDone={(done) => {
+                  setResult(done);
+                  announce(`Practice complete in ${done.seconds}s with ${retriesText(done.retries)}.`);
+                }}
+              />
+            )}
+          </div>
+        )}
+      </Card>
+    </>
+  );
+}

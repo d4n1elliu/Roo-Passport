@@ -5,6 +5,7 @@ export const PATHS = {
   notAuthorised: '/not-authorised',
   volunteer: '/volunteer',
   briefing: '/volunteer/briefing',
+  missions: '/volunteer/missions',
   awards: '/volunteer/awards',
   passport: '/volunteer/passport',
   organiser: '/organiser',
