@@ -1,13 +1,32 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
+import { loadState, saveState } from '../mocks/state';
 import { renderAt } from '../test/renderAt';
-import { seedShift } from '../test/seedShift';
+import { SEED_POSTING_ID, seedShift } from '../test/seedShift';
 import { signInAs } from '../test/signInAs';
 
 afterEach(() => {
   localStorage.clear();
 });
+
+/** Selects a card and then a destination, the way a keyboard user plays the relay. */
+async function placeCard(card: RegExp, destination: RegExp): Promise<void> {
+  await userEvent.click(screen.getByRole('button', { name: card }));
+  await userEvent.click(screen.getByRole('button', { name: destination }));
+}
+
+/** Gets through the quiz by trying each option until one is right. */
+async function finishQuiz(): Promise<void> {
+  for (let question = 0; question < 3; question++) {
+    for (const option of await screen.findAllByRole('radio')) {
+      await userEvent.click(option);
+      await userEvent.click(screen.getByRole('button', { name: 'Check answer' }));
+      if (screen.queryByText("That's it.")) break;
+    }
+    await userEvent.click(screen.getByRole('button', { name: /Next question|Continue to the skills relay/ }));
+  }
+}
 
 describe('Briefing', () => {
   it('says there is nothing to play without an offer', async () => {
@@ -17,7 +36,7 @@ describe('Briefing', () => {
     expect(await screen.findByRole('heading', { name: 'No briefing waiting' })).toBeInTheDocument();
   });
 
-  it('coaches after a wrong answer, then confirms the shift when all three are done', async () => {
+  it('coaches through the quiz, then confirms the shift once the skills relay is finished', async () => {
     seedShift('maya', 'buddy');
     signInAs('maya');
     renderAt('/volunteer/briefing');
@@ -36,11 +55,28 @@ describe('Briefing', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: /Let me find out for you/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Check answer' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Finish and confirm my shift' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Continue to the skills relay' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Start skills relay' }));
+
+    await placeCard(/^Meet your team/, /^6:00 pm/);
+    expect(screen.getByText('Volunteers meet at 5:15 pm, before the event starts. Try again.')).toBeInTheDocument();
+    // The card stays in hand after a wrong destination, so only the destination is chosen again.
+    await userEvent.click(screen.getByRole('button', { name: /^5:15 pm/ }));
+    expect(screen.getByText('Placed Meet your team.')).toBeInTheDocument();
+    await placeCard(/^Main event starts/, /^6:00 pm/);
+    await placeCard(/^Main event finishes/, /^8:30 pm/);
+    await userEvent.click(screen.getByRole('button', { name: 'Next round' }));
+
+    await placeCard(/^Start the shift/, /^Front desk, Level 2 foyer/);
+    await placeCard(/^Guest missing from the list/, /^Ask the lead/);
+    await placeCard(/^Close the station/, /^End of shift/);
+    await userEvent.click(screen.getByRole('button', { name: 'Finish skills relay and confirm my shift' }));
 
     expect(await screen.findByRole('heading', { name: 'Briefing complete' })).toBeInTheDocument();
     expect(
-      screen.getByText(/Quiz done: 2\/3 first try\. Your Check-in buddy shift is confirmed\./),
+      screen.getByText(
+        /Skills relay done in \d+s with 1 retry\. Quiz 2\/3 first try\. Your Check-in buddy shift is confirmed\./,
+      ),
     ).toBeInTheDocument();
     expect(await screen.findByText('2/3 first try')).toBeInTheDocument();
   });

@@ -34,7 +34,7 @@ is downloaded the first time it is visited.
 | `/sign-in`            | Sign-in screen with the demo accounts                    |
 | `/`                   | Redirects to the signed-in user's home page              |
 | `/volunteer`          | Choose a task and follow your shift                      |
-| `/volunteer/briefing` | Briefing quiz                                            |
+| `/volunteer/briefing` | Briefing: quiz, then the Skills Relay game               |
 | `/volunteer/awards`   | Tier, badges and standings                               |
 | `/volunteer/passport` | Passport and the share link                              |
 | `/organiser`          | Coverage, criteria, the leaderboard and event metrics    |
@@ -105,8 +105,8 @@ people it needs), set the criteria weights and press **Create posting**. A role 
 role**, and ticking **Save this role as a template** keeps it for the next posting. Under **Who gets places** a posting can
 **prioritise first-time volunteers** (they rank ahead of everyone else, whatever their score) and be restricted to
 **MLAI community members** (Alex Chen is the one demo account outside the community, so he cannot apply to one). The new event opens on the Organiser page and
-is in the picker for volunteers. A task created this way has no quiz scenarios, so its briefing is the briefing points
-with a confirm button.
+is in the picker for volunteers. A task created this way has no quiz questions, so its briefing is the briefing points
+to read, followed by the Skills Relay.
 
 Use the **Event** picker in the sidebar to switch events. Each event has its own roster; the Passport is shared
 across all of them. The other four applicants (Sam, Ellie, Jordan and Aria) are seeded and have no account.

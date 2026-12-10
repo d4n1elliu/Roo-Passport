@@ -4,8 +4,8 @@ import type { MockApplication, MockPosting } from '../state';
 import type { PersonId } from './people';
 import { SCENARIOS } from './scenarios';
 
-const CHECK_IN = 'Check-in';
-const FLOOR = 'Floor';
+export const CHECK_IN = 'Check-in';
+export const FLOOR = 'Floor';
 
 const SEED_TASK_IDS = ['lead', 'buddy', 'floor'] as const;
 export type SeedTaskId = (typeof SEED_TASK_IDS)[number];

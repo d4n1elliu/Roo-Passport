@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw/http';
-import { BriefingResultInputSchema, type Briefing } from '../../api/schemas/briefing';
+import { BriefingResultInputSchema } from '../../api/schemas/briefing';
 import { LateInputSchema, type ReleaseResult } from '../../api/schemas/participation';
 import { VerificationInputSchema } from '../../api/schemas/selection';
 import { briefingPath, checkInPath, latePath, releasePath, verificationPath } from '../../api/shifts';
@@ -94,9 +94,7 @@ export const shiftHandlers = [
     const found = ownShift(params.shiftId, person);
     if (!found) return notFound('shift');
 
-    const { title, duties, scenarios } = found.task;
-    const briefing: Briefing = { taskTitle: title, duties, scenarios };
-    return HttpResponse.json(briefing);
+    return HttpResponse.json(toBriefing(found.posting, found.task));
   }),
 
   http.post(`${API_BASE_URL}${briefingPath(SHIFT)}`, async ({ request, params }) => {
