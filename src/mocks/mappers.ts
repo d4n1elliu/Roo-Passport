@@ -1,5 +1,6 @@
 // Turns the mock's saved state into the shapes the API contract promises.
 
+import type { Briefing } from '../api/schemas/briefing';
 import type { EventMetrics } from '../api/schemas/eventMetrics';
 import type { VolunteerMetrics } from '../api/schemas/metrics';
 import type { Participation, Shift } from '../api/schemas/participation';
@@ -116,6 +117,42 @@ export function toShift(state: MockState, posting: MockPosting, shift: MockShift
     late: shift.late,
     briefing: briefing ? { score: briefing.score, outOf: briefing.outOf } : null,
     pointsAwarded: state.records.find(mine)?.points ?? null,
+  };
+}
+
+/**
+ * The briefing for a task, with a matching game built from the details every shift has: when to arrive, where to
+ * meet and when the main event runs. Other roles' meeting places are added as cards that fit nowhere.
+ */
+export function toBriefing(posting: MockPosting, task: MockTask): Briefing {
+  const main = posting.slots.find((slot) => slot.isMain);
+  const questions = [
+    { id: 'arrive', prompt: 'When should you arrive?', value: posting.meetTime, isTime: true },
+    { id: 'place', prompt: 'Where do you meet?', value: task.meetingPlace, isTime: false },
+    ...(main
+      ? [
+          { id: 'start', prompt: 'When does the main event start?', value: main.startTime, isTime: true },
+          { id: 'end', prompt: 'When does the main event finish?', value: main.endTime, isTime: true },
+        ]
+      : []),
+    // Two questions with the same answer would make two identical cards, so only the first is asked.
+  ].filter((question, index, all) => all.findIndex((other) => other.value === question.value) === index);
+  const otherPlaces = [...new Set(posting.tasks.map((t) => t.meetingPlace))].filter(
+    (place) => place !== task.meetingPlace,
+  );
+
+  return {
+    taskTitle: task.title,
+    duties: task.duties,
+    scenarios: task.scenarios,
+    game: {
+      slots: questions.map(({ id, prompt }) => ({ id, prompt, answer: id })),
+      // Sorted by what they say, so the cards are not handed over in the order of the questions.
+      cards: [
+        ...questions.map(({ id, value, isTime }) => ({ id, value, isTime })),
+        ...otherPlaces.map((place, index) => ({ id: `other-place-${index}`, value: place, isTime: false })),
+      ].sort((a, b) => a.value.localeCompare(b.value)),
+    },
   };
 }
 

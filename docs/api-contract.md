@@ -435,8 +435,12 @@ An organiser confirms a checked-in shift happened. This is the only thing that a
 
 The briefing for the signed-in volunteer's own shift.
 
-**Response `200`**: `{ "taskTitle": string, "duties": string[], "scenarios": Scenario[] }`. `scenarios` is empty for a
-task that has none, in which case the volunteer confirms after reading the duties.
+**Response `200`**: `{ "taskTitle": string, "duties": string[], "scenarios": Scenario[], "game": Game }`. `scenarios`
+is empty for a task that has no quiz, in which case the volunteer reads the duties first.
+
+`Game`: `{ slots: Slot[], cards: Card[] }`. A slot is `{ id, prompt, answer }`, where `answer` is the id of the one card
+that belongs on it. A card is `{ id, value, isTime }`; when `isTime` is set, `value` is an `HH:mm` time for the client
+to format. There can be more cards than slots. The game is checked by the client and no score is recorded for it.
 
 `Scenario`: `{ prompt, options: string[], answer, coaching }`, where `answer` is the index of the right option.
 
