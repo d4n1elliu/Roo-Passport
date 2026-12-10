@@ -11,7 +11,6 @@ const WAITING_FOR: Partial<Record<keyof typeof SHIFT_STATUS, string>> = {
   confirmed: 'Confirmed. Waiting for check-in on the day.',
 };
 
-/** Who holds each seat, with the controls to offer the open ones and verify the checked-in ones. */
 export function CoverageCard({ roster }: { roster: Roster }) {
   const suggest = useSuggestedOffers(roster.postingId);
   const seats = roster.tasks.reduce((sum, task) => sum + task.seats, 0);
@@ -116,7 +115,6 @@ function ShiftRow({ postingId, shift, taskTitle }: { postingId: string; shift: R
   );
 }
 
-/** Shown when a volunteer can only arrive after the briefing: keep their place, or offer it to the next person. */
 function LateArrivalDecision({ postingId, shift }: { postingId: string; shift: RosterShift }) {
   const decide = useLateArrivalDecision(postingId, shift.id);
 

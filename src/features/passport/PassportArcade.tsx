@@ -1,6 +1,5 @@
 import { PixelAvatar } from './PixelAvatar';
 
-/** The banner that opens a Passport: the volunteer's pixel character beside their name. */
 export function PassportArcade({ name, avatar, shiftsDone }: { name: string; avatar: string; shiftsDone: number }) {
   return (
     <section

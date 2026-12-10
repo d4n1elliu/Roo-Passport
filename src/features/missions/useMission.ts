@@ -5,7 +5,6 @@ import { useAnnounce } from '../../shared/announcer';
 
 export const useMission = () => useQuery({ queryKey: queryKeys.mission, queryFn: getMission });
 
-/** Records the scenario's verified shift in the volunteer's Passport, then reloads Passports and standings. */
 export function useMissionStamp() {
   const queryClient = useQueryClient();
   const announce = useAnnounce();

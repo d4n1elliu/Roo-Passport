@@ -75,7 +75,6 @@ const REMOVAL_TEXT: Record<RemovalReason, (volunteerName: string) => string> = {
   'no-show': (name) => `No-show recorded for ${name}.`,
 };
 
-/** Takes a volunteer off a shift, for an unfinished briefing or a no-show, and reopens the place. */
 export function useRemoveFromShift(postingId: string, shiftId: string) {
   const queryClient = useQueryClient();
   const announce = useAnnounce();

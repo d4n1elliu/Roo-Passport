@@ -33,7 +33,7 @@ export function Volunteer() {
   );
 }
 
-/** The posting and whichever step the volunteer has reached with it: choosing, applied, offered or released. */
+/** The posting and whichever step the volunteer has reached with it: choosing, applied, offered, released or no-show. */
 function PostingSection({ postingId }: { postingId: string }) {
   const posting = usePosting(postingId);
   const participation = useParticipation(postingId);

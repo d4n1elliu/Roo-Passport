@@ -1,5 +1,3 @@
-// Turns the mock's saved state into the shapes the API contract promises.
-
 import type { Briefing, RelayRound } from '../api/schemas/briefing';
 import type { EventMetrics } from '../api/schemas/eventMetrics';
 import type { VolunteerMetrics } from '../api/schemas/metrics';

@@ -134,7 +134,6 @@ function Screen({
   );
 }
 
-/** The volunteer's side of the scenario, framed as their phone: the offer, the rehearsal, the pass and the stamp. */
 export function MissionPhone(props: { mission: Mission; state: MissionState; act: (action: MissionAction) => void }) {
   const { state } = props;
   const [next] = state.cast.waitlist;

@@ -41,7 +41,6 @@ const ShiftSchema = z.object({
   taskId: z.string(),
   person: PersonIdSchema,
   status: ShiftStatusSchema,
-  /** Why this person was offered the shift, including the match score. */
   reason: z.string(),
   score: z.number(),
   late: z.boolean(),

@@ -26,7 +26,6 @@ export function metricsFor(state: MockState, person: PersonId): Metrics {
   });
 }
 
-/** Returns the reason a person cannot take a task, or null if they can. */
 export function ineligibleReason(
   state: MockState,
   posting: MockPosting,

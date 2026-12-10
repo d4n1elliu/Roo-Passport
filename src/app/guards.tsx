@@ -4,7 +4,6 @@ import { SignInPage, UserContext, useSession, useUser } from '../features/auth';
 import { PageLoading } from './PageLoading';
 import { HOME, PATHS } from './paths';
 
-/** Lets signed-in visitors through and sends everyone else to the sign-in screen. */
 export function RequireSession() {
   const { data: user, isPending, error } = useSession();
   if (isPending) return <PageLoading />;
