@@ -45,6 +45,7 @@ const StandingSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('can-offer') }),
   z.object({ kind: z.literal('has-shift'), taskTitle: z.string(), status: ShiftStatusSchema }),
   z.object({ kind: z.literal('released') }),
+  z.object({ kind: z.literal('no-show') }),
   z.object({ kind: z.literal('ineligible'), reason: z.string() }),
   z.object({ kind: z.literal('task-filled') }),
 ]);

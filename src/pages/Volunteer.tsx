@@ -62,7 +62,7 @@ function PostingSection({ postingId }: { postingId: string }) {
     );
   }
 
-  const { application, shift, released } = participation.data;
+  const { application, shift, released, noShow } = participation.data;
   const taskFor = (taskId: string | null | undefined) => posting.data.tasks.find((task) => task.id === taskId);
   const shiftTask = taskFor(shift?.taskId);
   const appliedTask = taskFor(application?.taskId);
@@ -104,6 +104,13 @@ function PostingSection({ postingId }: { postingId: string }) {
             </>
           }
         />
+      ) : noShow ? (
+        <Card title="No-show recorded" aside={<Pill tone="danger">No-show</Pill>}>
+          <p className="text-muted">
+            The organiser marked your confirmed shift at {posting.data.eventName} as missed, and the place was reopened.
+            It counts towards your track record. Your existing points and badges stay with you.
+          </p>
+        </Card>
       ) : released ? (
         <Card title="You released your spot" aside={<Pill tone="danger">Released</Pill>}>
           <p className="text-muted">

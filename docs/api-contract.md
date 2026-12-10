@@ -185,11 +185,12 @@ Where the signed-in volunteer stands with a posting. Volunteers only.
 
 **Response `200`**: `Participation`
 
-| Field         | Type                  | Notes                                                      |
-| ------------- | --------------------- | ---------------------------------------------------------- |
-| `application` | `Application` \| null | Kept after an offer is made                                |
-| `shift`       | `Shift` \| null       |                                                            |
-| `released`    | boolean               | `true` once they have handed a shift back for this posting |
+| Field         | Type                  | Notes                                                                                                        |
+| ------------- | --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `application` | `Application` \| null | Kept after an offer is made                                                                                  |
+| `shift`       | `Shift` \| null       |                                                                                                              |
+| `released`    | boolean               | `true` once they have handed a shift back for this posting                                                   |
+| `noShow`      | boolean               | `true` when an organiser recorded that they missed a confirmed shift here. `released` is then `true` as well |
 
 `Shift`
 
@@ -283,6 +284,22 @@ offered volunteer, or `null` after `wait`.
 
 **Response `409`** when the shift has no late arrival waiting for a decision, or when `replace` is chosen and nobody
 else is eligible (the late volunteer then keeps the place).
+
+### `POST /shifts/{shiftId}/removal`
+
+Organisers only. Takes a volunteer off their shift and offers the place to the next eligible applicant by the usual
+ranking. The volunteer cannot apply to this posting again.
+
+**Request**: `{ "reason": "incomplete-briefing" | "no-show" }`.
+
+- `incomplete-briefing` is for a shift that is still `offered`. It counts as a released spot.
+- `no-show` is for a `confirmed` shift whose volunteer did not turn up. It is recorded against the volunteer and
+  counts as a no-show in their metrics, not as a release.
+
+**Response `200`**: `{ "volunteerName": string, "replacedBy": string | null }`, where `replacedBy` is the newly
+offered volunteer, or `null` when nobody eligible was waiting and the place is open again.
+
+**Response `409`** when the shift is not in the status the reason needs.
 
 ### `GET /volunteers/me/metrics`
 
@@ -414,7 +431,7 @@ replacements use the same order.
 | `metrics`     | object          | `events`, `hours`, `committed`, `attended`, `released`, `noShows`, and `showUp`, `punctuality`, `briefingAverage` (each `null` without history) |
 | `standing`    | object          | What the organiser can do about this applicant. See below                                                                                       |
 
-`standing.kind` is one of `"can-offer"`, `"has-shift"` (with `taskTitle` and `status`), `"released"`, `"ineligible"`
+`standing.kind` is one of `"can-offer"`, `"has-shift"` (with `taskTitle` and `status`), `"released"`, `"no-show"`, `"ineligible"`
 (with `reason`) or `"task-filled"`.
 
 `briefingAverage` is the average share of quiz questions right on the first try, 0 to 1.
@@ -425,18 +442,19 @@ What happened at the posting. Organisers only.
 
 **Response `200`**: `EventMetrics`
 
-| Field         | Type                  | Notes                                                              |
-| ------------- | --------------------- | ------------------------------------------------------------------ |
-| `applicants`  | number                |                                                                    |
-| `seats`       | number                | Across every task                                                  |
-| `seatsFilled` | number                |                                                                    |
-| `confirmed`   | number                | Shifts whose briefing is done, including those checked in or later |
-| `checkedIn`   | number                | Including those verified since                                     |
-| `verified`    | number                |                                                                    |
-| `hours`       | number                | From verified shifts only                                          |
-| `points`      | number                | From verified shifts only                                          |
-| `volunteers`  | `VolunteerActivity[]` | One per filled seat, in task order                                 |
-| `released`    | string[]              | Names of volunteers who released their spot                        |
+| Field         | Type                  | Notes                                                                                                       |
+| ------------- | --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `applicants`  | number                |                                                                                                             |
+| `seats`       | number                | Across every task                                                                                           |
+| `seatsFilled` | number                |                                                                                                             |
+| `confirmed`   | number                | Shifts whose briefing is done, including those checked in or later                                          |
+| `checkedIn`   | number                | Including those verified since                                                                              |
+| `verified`    | number                |                                                                                                             |
+| `hours`       | number                | From verified shifts only                                                                                   |
+| `points`      | number                | From verified shifts only                                                                                   |
+| `volunteers`  | `VolunteerActivity[]` | One per filled seat, in task order                                                                          |
+| `released`    | string[]              | Names of volunteers who released their spot                                                                 |
+| `noShows`     | string[]              | Names of volunteers an organiser recorded as missing a confirmed shift. They are not repeated in `released` |
 
 `VolunteerActivity`: `{ volunteerId, name, taskTitle, status, late, briefing, verified }`. `briefing` is
 `{ score, outOf }`, or `null` when no scored briefing was played. `verified` is

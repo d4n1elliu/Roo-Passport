@@ -66,6 +66,8 @@ function standingPill(standing: Exclude<LeaderboardRow['standing'], { kind: 'can
     }
     case 'released':
       return { label: 'Released', tone: 'danger' };
+    case 'no-show':
+      return { label: 'No-show', tone: 'danger' };
     case 'ineligible':
       return { label: standing.reason, tone: 'neutral' };
     case 'task-filled':

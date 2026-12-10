@@ -7,15 +7,17 @@ import { criterionScores, matchTotal, type CriterionScores, type Preference } fr
 import { PEOPLE, PERSON_IDS, type PersonId } from './fixtures/people';
 import type { MockApplication, MockPosting, MockShift, MockState, MockTask } from './state';
 
-/** Seeded track plus what has happened in this demo: verified shifts and released spots. */
+/** Seeded track plus what has happened in this demo: verified shifts, released spots and recorded no-shows. */
 export function metricsFor(state: MockState, person: PersonId): Metrics {
   const { track } = PEOPLE[person];
   const mine = state.records.filter((r) => r.person === person);
   const live = mine.filter((r) => r.postingId !== null);
-  const liveReleases = state.postings.filter((posting) => posting.released.includes(person)).length;
+  const left = state.postings.filter((posting) => posting.released.includes(person));
+  // A no-show is a commitment that was neither attended nor released, which is how the rules count one.
+  const liveReleases = left.filter((posting) => !posting.noShows.includes(person)).length;
 
   return summarise({
-    committed: track.committed + live.length + liveReleases,
+    committed: track.committed + live.length + left.length,
     attended: track.attended + live.length,
     onTime: track.onTime + live.filter((r) => r.onTime).length,
     released: track.released + liveReleases,
