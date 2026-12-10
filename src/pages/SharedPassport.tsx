@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router';
-import { Card, Pill } from '../components/ui';
+import { Card, PAGE_TITLE, Pill } from '../components/ui';
 import { PassportCard, decodeSnapshot } from '../features/passport';
 
 /** Read-only view of a Passport snapshot carried in the link. It never touches saved state. */
@@ -10,7 +10,7 @@ export function SharedPassport() {
   return (
     <main className="mx-auto grid min-h-screen max-w-2xl content-start gap-4 px-4 py-8">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Volunteer Passport</h1>
+        <h1 className={PAGE_TITLE}>Volunteer Passport</h1>
         <Pill tone="accent">Read-only snapshot</Pill>
       </header>
 

@@ -1,16 +1,21 @@
 @import 'tailwindcss';
-/* The prototype's heading face, used on the event cards. Self-hosted, so no request goes to a font service. */
+/* The prototype's typefaces: Roboto for text, Oswald for page titles and event names. Self-hosted, so no request
+   goes to a font service. */
+@import '@fontsource/roboto/latin-400.css';
+@import '@fontsource/roboto/latin-500.css';
+@import '@fontsource/roboto/latin-600.css';
+@import '@fontsource/roboto/latin-700.css';
 @import '@fontsource/oswald/latin-600.css';
+@import '@fontsource/oswald/latin-700.css';
 
 @theme {
-  --font-sans:
-    'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'Roboto', system-ui, sans-serif;
   --font-display: 'Oswald', Impact, sans-serif;
 
   /* MLAI palette: warm cream paper, near-black ink and a mint highlight. */
   --color-canvas: #f4efe8;
-  --color-ink: #1b1b1b;
-  --color-muted: #5c574f;
+  --color-ink: #1a1a1a;
+  --color-muted: #57514a;
   --color-line: #e3dbcf;
   /* Mint is a fill that always carries ink text. It is too light to use as a text colour. */
   --color-mint: #7afbd9;
@@ -39,8 +44,8 @@
     background: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: 15px;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -58,7 +63,7 @@
   /* The native arrow sits flush against the border, so draw our own with room around it. */
   select {
     appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%231b1b1b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%231a1a1a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
     background-size: 0.7rem;

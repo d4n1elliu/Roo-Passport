@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { CredentialsSchema, type Credentials, type Role } from '../../api/schemas/session';
 import { Brand } from '../../components/Brand';
-import { Button, Card, Pill, TextField } from '../../components/ui';
+import { Button, Card, PAGE_TITLE, Pill, TextField } from '../../components/ui';
 import { useDemoAccounts } from './useDemoAccounts';
 import { useSignIn } from './useSession';
 
@@ -24,7 +24,7 @@ export function SignInPage() {
   return (
     <main className="mx-auto grid min-h-screen max-w-md content-center gap-4 px-4 py-8">
       <Brand />
-      <h1 className="text-2xl font-semibold tracking-tight">Sign in</h1>
+      <h1 className={PAGE_TITLE}>Sign in</h1>
 
       <Card>
         <form noValidate onSubmit={(e) => void submit(e)} className="grid gap-4">
