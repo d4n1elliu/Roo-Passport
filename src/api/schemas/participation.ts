@@ -1,0 +1,50 @@
+import { z } from 'zod';
+
+export const ApplicationInputSchema = z.object({
+  roleId: z.string(),
+  slotIds: z.array(z.string()).min(1, 'Choose at least one time you are available.'),
+  briefingAcknowledged: z.boolean().refine((ticked) => ticked, 'Tick the box to confirm you have read the briefing.'),
+});
+
+export type ApplicationInput = z.infer<typeof ApplicationInputSchema>;
+
+export const ApplicationSchema = z.object({
+  roleId: z.string(),
+  slotIds: z.array(z.string()),
+});
+
+export type Application = z.infer<typeof ApplicationSchema>;
+
+export const ShiftSchema = z.object({
+  id: z.string(),
+  roleId: z.string(),
+  status: z.enum(['offered', 'confirmed', 'checked-in', 'verified']),
+  /** Why this volunteer was offered the shift, including their match score. */
+  offerReason: z.string(),
+  late: z.boolean(),
+  /** Briefing questions answered correctly on the first try. null until the briefing is done. */
+  briefingScore: z.number().nullable(),
+  /** null until an organiser verifies the shift. */
+  pointsAwarded: z.number().nullable(),
+});
+
+export type Shift = z.infer<typeof ShiftSchema>;
+
+/** Where the signed-in volunteer stands with one posting. */
+export const ParticipationSchema = z.object({
+  application: ApplicationSchema.nullable(),
+  shift: ShiftSchema.nullable(),
+  /** True once they have handed a shift back. They cannot apply to this posting again. */
+  released: z.boolean(),
+});
+
+export type Participation = z.infer<typeof ParticipationSchema>;
+
+export const LateInputSchema = z.object({ late: z.boolean() });
+
+export const ReleaseResultSchema = z.object({
+  /** Name of the volunteer the place was offered to next, or null when nobody eligible was waiting. */
+  replacedBy: z.string().nullable(),
+});
+
+export type ReleaseResult = z.infer<typeof ReleaseResultSchema>;

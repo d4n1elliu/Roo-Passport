@@ -5,6 +5,7 @@ import { Button, selectClass } from '../components/ui';
 import { useSignOut, useUser } from '../features/auth';
 import { EVENT_IDS, EVENTS, isEvent } from '../lib/data';
 import { StoreProvider, useStore } from '../lib/store';
+import { AnnouncerProvider, useAnnouncement } from '../shared/announcer';
 import { PATHS } from './paths';
 
 const NAV: Record<Role, { to: string; label: string; icon: string }[]> = {
@@ -21,14 +22,17 @@ const ROLE_LABEL: Record<Role, string> = { volunteer: 'Volunteer', organiser: 'O
 
 export function AppShell() {
   return (
-    <StoreProvider>
-      <Workspace />
-    </StoreProvider>
+    <AnnouncerProvider>
+      <StoreProvider>
+        <Workspace />
+      </StoreProvider>
+    </AnnouncerProvider>
   );
 }
 
 function Workspace() {
-  const { event, announcement } = useStore();
+  const { event } = useStore();
+  const announcement = useAnnouncement();
   const user = useUser();
 
   return (

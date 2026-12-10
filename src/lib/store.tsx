@@ -1,10 +1,20 @@
-import { createContext, use, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useLocation } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  createContext,
+  use,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
+import { queryKeys } from '../api/queryKeys';
+import { useAnnounce } from '../shared/announcer';
 import { EVENTS, isEvent, type EventId } from './data';
-import { initialState, isAppState, type AppState } from './logic';
+import { initialState, type AppState } from './logic';
+import { readStored, saveState, stateSnapshot, subscribeToState, writeStored } from './savedState';
 
-/** Bump the version when AppState changes shape, so stale saves are ignored rather than misread. */
-const STATE_KEY = 'volunteer-passport:state:v1';
 const UI_KEY = 'volunteer-passport:ui:v1';
 
 interface Ui {
@@ -13,30 +23,8 @@ interface Ui {
 
 const DEFAULT_UI: Ui = { event: 'ai-night' };
 
-function read(key: string): unknown {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw === null ? null : JSON.parse(raw);
-  } catch {
-    return null;
-  }
-}
-
-function write(key: string, value: unknown): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Storage full or blocked: the demo still works for this session.
-  }
-}
-
-function loadState(): AppState {
-  const saved = read(STATE_KEY);
-  return isAppState(saved) ? saved : initialState();
-}
-
 function loadUi(): Ui {
-  const saved = read(UI_KEY);
+  const saved = readStored(UI_KEY);
   if (typeof saved !== 'object' || saved === null) return DEFAULT_UI;
   const { event } = saved as Record<string, unknown>;
   return {
@@ -46,7 +34,6 @@ function loadUi(): Ui {
 
 interface Store extends Ui {
   state: AppState;
-  announcement: string;
   setEvent: (event: EventId) => void;
   /** Apply a change to a draft copy of state and return the message to announce. */
   act: (change: (draft: AppState) => string) => void;
@@ -56,29 +43,27 @@ interface Store extends Ui {
 const StoreContext = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  // Initialisers only read, so StrictMode running them twice is harmless.
-  const [state, setState] = useState(loadState);
+  const state = useSyncExternalStore(subscribeToState, stateSnapshot);
+  // The initialiser only reads, so StrictMode running it twice is harmless.
   const [ui, setUi] = useState(loadUi);
-  // An announcement belongs to the page it was made on, so it is dropped once the visitor moves to another.
-  const { key: locationKey } = useLocation();
-  const [announced, setAnnounced] = useState({ message: '', at: locationKey });
-  const announcement = announced.at === locationKey ? announced.message : '';
-  const stateRef = useRef(state);
+  const announce = useAnnounce();
+  const queryClient = useQueryClient();
   const uiRef = useRef(ui);
 
   const commit = useCallback(
     (next: AppState, message: string) => {
-      stateRef.current = next;
-      setState(next);
-      write(STATE_KEY, next);
-      setAnnounced({ message, at: locationKey });
+      saveState(next);
+      announce(message);
+      // Pages on the API read the same roster through the mock, so what they have cached is now out of date.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.postings });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.myMetrics });
     },
-    [locationKey],
+    [announce, queryClient],
   );
 
   const act = useCallback<Store['act']>(
     (change) => {
-      const draft = structuredClone(stateRef.current);
+      const draft = structuredClone(stateSnapshot());
       const message = change(draft);
       commit(draft, message);
     },
@@ -90,17 +75,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const next = { ...uiRef.current, ...patch };
       uiRef.current = next;
       setUi(next);
-      write(UI_KEY, next);
-      setAnnounced({ message, at: locationKey });
+      writeStored(UI_KEY, next);
+      announce(message);
     },
-    [locationKey],
+    [announce],
   );
 
   const store = useMemo<Store>(
     () => ({
       state,
       ...ui,
-      announcement,
       act,
       setEvent: (event) => patchUi({ event }, `Now viewing ${EVENTS[event].name}.`),
       reset: () => {
@@ -108,7 +92,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         commit(initialState(), 'Demo reset. Everything is back to the starting roster.');
       },
     }),
-    [state, ui, announcement, act, patchUi, commit],
+    [state, ui, act, patchUi, commit],
   );
 
   return <StoreContext value={store}>{children}</StoreContext>;

@@ -18,13 +18,14 @@ import {
   candidates,
   leaderboard,
   offer,
-  percent,
   type Assignment,
   type LeaderboardFilter,
   type LeaderboardRow,
 } from '../lib/logic';
 import { CRITERION_IDS, DEFAULT_WEIGHTS } from '../rules/scoring';
 import { useStore } from '../lib/store';
+import { formatEventDate } from '../shared/lib/formatDate';
+import { formatPercent } from '../shared/lib/formatPercent';
 
 const TOP_REASON = 'Top of the leaderboard for this task';
 const PICKED_REASON = 'Chosen by the organiser from the leaderboard';
@@ -67,7 +68,7 @@ export function Organiser() {
     <>
       <PageHeader
         title="Organiser"
-        lead={`${info.name} · ${info.date}. Offers follow the leaderboard, and every volunteer can see why they were chosen.`}
+        lead={`${info.name} · ${formatEventDate(info.date)}. Offers follow the leaderboard, and every volunteer can see why they were chosen.`}
       />
       <div className="grid gap-4">
         <Columns>
@@ -191,7 +192,7 @@ function VerifyForm({ role, assignment }: { role: RoleId; assignment: Assignment
         person: a.person,
         event,
         eventName: EVENTS[event].name,
-        date: EVENTS[event].date,
+        date: formatEventDate(EVENTS[event].date),
         role,
         hours: EVENTS[event].hours,
         points,
@@ -350,8 +351,8 @@ function Row({ row, onOffer }: { row: LeaderboardRow; onOffer: (role: RoleId, pe
     `${m.events} ${m.events === 1 ? 'event' : 'events'}`,
     `${m.hours} h`,
     `${m.attended}/${m.committed} attended`,
-    `${percent(m.showUp)} show-up`,
-    `${percent(m.punctuality)} on time`,
+    `${formatPercent(m.showUp)} show-up`,
+    `${formatPercent(m.punctuality)} on time`,
     `${m.released} released`,
     `${m.noShows} ${m.noShows === 1 ? 'no-show' : 'no-shows'}`,
     m.gameAvg === null ? 'no briefing games' : `briefing avg ${m.gameAvg.toFixed(1)}/3`,

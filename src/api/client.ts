@@ -44,14 +44,21 @@ export async function get<Schema extends z.ZodType>(path: string, schema: Schema
   return schema.parse(await response.json());
 }
 
-export async function post<Schema extends z.ZodType>(
+async function write<Schema extends z.ZodType>(
+  method: 'POST' | 'PUT',
   path: string,
   body: unknown,
   schema: Schema,
 ): Promise<z.infer<Schema>> {
-  const response = await send('POST', path, body);
+  const response = await send(method, path, body);
   return schema.parse(await response.json());
 }
+
+export const post = <Schema extends z.ZodType>(path: string, body: unknown, schema: Schema) =>
+  write('POST', path, body, schema);
+
+export const put = <Schema extends z.ZodType>(path: string, body: unknown, schema: Schema) =>
+  write('PUT', path, body, schema);
 
 export async function del(path: string): Promise<void> {
   await send('DELETE', path);
