@@ -1,6 +1,9 @@
 import type { Event } from '../../api/schemas/event';
 
-/** Real Sydney events, each linking to its organiser's own page. Rosters and volunteers elsewhere are fictional. */
+/**
+ * Real Sydney events, each linking to its organiser's own page. The cover images are the organisers' own and are
+ * loaded from their sites, not copied here. Rosters and volunteers elsewhere are fictional.
+ */
 export const EVENTS: Event[] = [
   {
     id: 'hacks-of-kindness',
@@ -12,6 +15,7 @@ export const EVENTS: Event[] = [
     endTime: null,
     venue: 'UTS Central, Sydney',
     listingUrl: 'https://mlai.au/kindness',
+    coverUrl: 'https://images.lumacdn.com/uploads/x8/ca2c5681-3439-47e7-909f-8f011d862886.jpg',
   },
   {
     id: 'ai-engineer-sydney',
@@ -23,6 +27,7 @@ export const EVENTS: Event[] = [
     endTime: null,
     venue: 'Hilton Sydney',
     listingUrl: 'https://webdirections.org/ai-engineer/',
+    coverUrl: 'https://webdirections.org/ai-engineer/images/aie-syd-social-card.png?v=73d24136',
   },
   {
     id: 'koalas-after-dark',
@@ -34,6 +39,7 @@ export const EVENTS: Event[] = [
     endTime: '22:00',
     venue: 'WILD LIFE Sydney Zoo, Darling Harbour',
     listingUrl: 'https://luma.com/hxduf68y',
+    coverUrl: 'https://images.lumacdn.com/uploads/k6/cd84f977-060b-4d0b-9b37-005566c6bfd4.png',
   },
   {
     id: 'beyond-earth',
@@ -45,5 +51,6 @@ export const EVENTS: Event[] = [
     endTime: '19:00',
     venue: 'UTS Tech Lab, Botany',
     listingUrl: 'https://events.humanitix.com/beyond-earth-digital-space-hackathon',
+    coverUrl: 'https://images.humanitix.com/i/5f3db76f-be13-42db-be2d-d1a89bbe5071.png@responsive-1600.webp',
   },
 ];

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw/http';
 import { describe, expect, it } from 'vitest';
 import { EVENTS_PATH } from '../../api/events';
@@ -38,6 +38,21 @@ describe('EventListings', () => {
     expect(await screen.findByText(/^Thursday 10 December 2026 · 6:00\spm – 10:00\spm$/u)).toBeInTheDocument();
     expect(screen.getByText('WILD LIFE Sydney Zoo, Darling Harbour')).toBeInTheDocument();
     expect(screen.getByText('7–8 December 2026')).toBeInTheDocument();
+  });
+
+  it('shows each organiser cover as decoration, and the event name in its place if the image fails', async () => {
+    renderListings();
+    await screen.findByRole('link', { name: /Hacks of Kindness/ });
+
+    const covers = document.querySelectorAll('img');
+    expect(covers).toHaveLength(EVENTS.length);
+    expect(covers[0]).toHaveAttribute('src', EVENTS[0]?.coverUrl);
+    expect(covers[0]).toHaveAttribute('alt', '');
+
+    const [first] = covers;
+    if (!first) throw new Error('No cover image');
+    fireEvent.error(first);
+    expect(document.querySelectorAll('img')).toHaveLength(EVENTS.length - 1);
   });
 
   it('says so when no events are listed', async () => {
