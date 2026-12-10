@@ -382,6 +382,29 @@ replacements use the same order.
 `standing.kind` is one of `"can-offer"`, `"has-shift"` (with `taskTitle` and `status`), `"released"`, `"ineligible"`
 (with `reason`) or `"task-filled"`.
 
+### `GET /postings/{postingId}/metrics`
+
+What happened at the posting. Organisers only.
+
+**Response `200`**: `EventMetrics`
+
+| Field         | Type                  | Notes                                                              |
+| ------------- | --------------------- | ------------------------------------------------------------------ |
+| `applicants`  | number                |                                                                    |
+| `seats`       | number                | Across every task                                                  |
+| `seatsFilled` | number                |                                                                    |
+| `confirmed`   | number                | Shifts whose briefing is done, including those checked in or later |
+| `checkedIn`   | number                | Including those verified since                                     |
+| `verified`    | number                |                                                                    |
+| `hours`       | number                | From verified shifts only                                          |
+| `points`      | number                | From verified shifts only                                          |
+| `volunteers`  | `VolunteerActivity[]` | One per filled seat, in task order                                 |
+| `released`    | string[]              | Names of volunteers who released their spot                        |
+
+`VolunteerActivity`: `{ volunteerId, name, taskTitle, status, late, briefing, verified }`. `briefing` is
+`{ score, outOf }`, or `null` when no scored briefing was played. `verified` is
+`{ hours, points, onTime, mentored, feedback }`, or `null` until the organiser verifies the shift.
+
 ### `POST /postings/{postingId}/offers`
 
 Offers a task to one volunteer.

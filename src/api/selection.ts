@@ -1,5 +1,6 @@
 import { get, post, put } from './client';
 import { postingPath } from './postings';
+import { EventMetricsSchema } from './schemas/eventMetrics';
 import {
   LeaderboardSchema,
   OfferSchema,
@@ -14,10 +15,13 @@ export const SCORE_AGAINST_PARAM = 'scoreAgainst';
 export const rosterPath = (postingId: string): string => `${postingPath(postingId)}/roster`;
 export const weightsPath = (postingId: string): string => `${postingPath(postingId)}/weights`;
 export const leaderboardPath = (postingId: string): string => `${postingPath(postingId)}/leaderboard`;
+export const eventMetricsPath = (postingId: string): string => `${postingPath(postingId)}/metrics`;
 export const offersPath = (postingId: string): string => `${postingPath(postingId)}/offers`;
 export const suggestedOffersPath = (postingId: string): string => `${offersPath(postingId)}/suggested`;
 
 export const getRoster = (postingId: string) => get(rosterPath(postingId), RosterSchema);
+
+export const getEventMetrics = (postingId: string) => get(eventMetricsPath(postingId), EventMetricsSchema);
 
 export const getWeights = (postingId: string) => get(weightsPath(postingId), WeightsSchema);
 

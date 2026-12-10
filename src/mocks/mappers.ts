@@ -1,5 +1,6 @@
 // Turns the mock's saved state into the shapes the API contract promises.
 
+import type { EventMetrics } from '../api/schemas/eventMetrics';
 import type { VolunteerMetrics } from '../api/schemas/metrics';
 import type { Participation, Shift } from '../api/schemas/participation';
 import type { Passport } from '../api/schemas/passport';
@@ -160,6 +161,53 @@ export function toRoster(state: MockState, posting: MockPosting): Roster {
           }))
         : [],
     })),
+  };
+}
+
+const CONFIRMED_OR_LATER = ['confirmed', 'checked-in', 'verified'];
+const CHECKED_IN_OR_LATER = ['checked-in', 'verified'];
+
+export function toEventMetrics(state: MockState, posting: MockPosting): EventMetrics {
+  const volunteers = posting.tasks.flatMap((task) =>
+    posting.shifts
+      .filter((shift) => shift.taskId === task.id)
+      .map((shift) => {
+        const mine = (entry: { person: PersonId; postingId: string | null }) =>
+          entry.person === shift.person && entry.postingId === posting.id;
+        const briefing = state.briefings.find(mine);
+        const record = state.records.find(mine);
+        return {
+          volunteerId: shift.person,
+          name: PEOPLE[shift.person].name,
+          taskTitle: task.title,
+          status: shift.status,
+          late: shift.late,
+          briefing: briefing ? { score: briefing.score, outOf: briefing.outOf } : null,
+          verified: record
+            ? {
+                hours: record.hours,
+                points: record.points,
+                onTime: record.onTime,
+                mentored: record.mentored,
+                feedback: record.feedback,
+              }
+            : null,
+        };
+      }),
+  );
+  const countIn = (statuses: string[]) => volunteers.filter((v) => statuses.includes(v.status)).length;
+
+  return {
+    applicants: Object.keys(posting.applications).length,
+    seats: posting.tasks.reduce((sum, task) => sum + task.seats, 0),
+    seatsFilled: volunteers.length,
+    confirmed: countIn(CONFIRMED_OR_LATER),
+    checkedIn: countIn(CHECKED_IN_OR_LATER),
+    verified: countIn(['verified']),
+    hours: volunteers.reduce((sum, v) => sum + (v.verified?.hours ?? 0), 0),
+    points: volunteers.reduce((sum, v) => sum + (v.verified?.points ?? 0), 0),
+    volunteers,
+    released: posting.released.map((person) => PEOPLE[person].name),
   };
 }
 

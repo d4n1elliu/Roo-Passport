@@ -8,6 +8,7 @@ export const queryKeys = {
   participation: (postingId: string) => ['postings', postingId, 'participation'] as const,
   roster: (postingId: string) => ['postings', postingId, 'roster'] as const,
   weights: (postingId: string) => ['postings', postingId, 'weights'] as const,
+  eventMetrics: (postingId: string) => ['postings', postingId, 'metrics'] as const,
   leaderboard: (postingId: string, scoreAgainst: string | null) =>
     ['postings', postingId, 'leaderboard', scoreAgainst] as const,
   roleTemplates: ['role-templates'] as const,
