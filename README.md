@@ -97,7 +97,8 @@ To see the waitlist: after step 2, sign in as Maya and press **Release my spot**
 newcomer, is offered the buddy place automatically.
 
 To open a new event: as Priya, go to **Hiring**, fill in the event, add roles and their tasks (each task says how many
-people it needs), set the criteria weights and press **Create posting**. The new event opens on the Organiser page and
+people it needs), set the criteria weights and press **Create posting**. A role can be filled in from a saved one with **Use saved
+role**, and ticking **Save this role as a template** keeps it for the next posting. The new event opens on the Organiser page and
 is in the picker for volunteers. A task created this way has no quiz scenarios, so its briefing is the briefing points
 with a confirm button.
 

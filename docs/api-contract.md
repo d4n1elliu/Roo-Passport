@@ -285,7 +285,8 @@ Opens an event for volunteers. Organisers only. Postings are created by hand: no
 | `roles`           | `NewRole[]` | At least one                                                              |
 | `weights`         | `Weights`   | The selection criteria weights, as in `PUT /postings/{postingId}/weights` |
 
-`NewRole`: `{ name, meetingPlace, tasks: NewTask[] }`, with at least one task.
+`NewRole`: `{ name, meetingPlace, tasks: NewTask[], saveAsTemplate: boolean }`, with at least one task. A role sent
+with `saveAsTemplate: true` is kept as a role template, replacing any template with the same name.
 
 `NewTask`
 
@@ -300,6 +301,12 @@ Opens an event for volunteers. Organisers only. Postings are created by hand: no
 
 **Response `201`**: `PostingSummary`. The posting has a Main event slot, plus Setup and Pack-down when their times
 were given. **Response `400`** when a field is missing or out of range. **Response `403`** for a volunteer account.
+
+### `GET /role-templates`
+
+The roles saved from earlier postings, by name, for starting a new posting from. Organisers only.
+
+**Response `200`**: `RoleTemplate[]`, each `{ id, name, meetingPlace, tasks: NewTask[] }`.
 
 ### `GET /postings/{postingId}/roster`
 

@@ -10,6 +10,7 @@ export const queryKeys = {
   weights: (postingId: string) => ['postings', postingId, 'weights'] as const,
   leaderboard: (postingId: string, scoreAgainst: string | null) =>
     ['postings', postingId, 'leaderboard', scoreAgainst] as const,
+  roleTemplates: ['role-templates'] as const,
   briefing: (shiftId: string) => ['shifts', shiftId, 'briefing'] as const,
   myMetrics: ['volunteers', 'me', 'metrics'] as const,
   myPassport: ['volunteers', 'me', 'passport'] as const,

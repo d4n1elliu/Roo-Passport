@@ -5,7 +5,7 @@ import { Button, Card, Toolbar } from '../../components/ui';
 import { CRITERION_IDS } from '../../rules/scoring';
 import { WeightSlider } from '../selection';
 import { EventFields } from './EventFields';
-import { PostingDraftSchema, emptyPosting, emptyRole, type PostingDraft } from './postingDraft';
+import { PostingDraftSchema, emptyPosting, emptyRole, roleFromTemplate, type PostingDraft } from './postingDraft';
 import { RoleFields } from './RoleFields';
 import { useCreatePosting } from './useCreatePosting';
 
@@ -39,6 +39,9 @@ export function PostingForm({ onCreated }: { onCreated: (posting: PostingSummary
               <RoleFields
                 key={role.id}
                 roleIndex={roleIndex}
+                onUseTemplate={(template) => {
+                  roles.update(roleIndex, roleFromTemplate(template));
+                }}
                 onRemove={
                   roles.fields.length > 1
                     ? () => {

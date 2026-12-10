@@ -1,14 +1,18 @@
 import { useFieldArray, useFormContext } from 'react-hook-form';
-import type { PostingDraft } from './postingDraft';
-import { Button, TextField, Toolbar } from '../../components/ui';
-import { emptyTask } from './postingDraft';
+import { Button, Option, TextField, Toolbar } from '../../components/ui';
+import type { RoleTemplate } from '../../api/schemas/posting';
+import { emptyTask, type PostingDraft } from './postingDraft';
+import { TemplatePicker } from './TemplatePicker';
 import { TaskFields } from './TaskFields';
 
 export function RoleFields({
   roleIndex,
+  onUseTemplate,
   onRemove,
 }: {
   roleIndex: number;
+  /** Replaces everything this role holds with the template's name, meeting place and tasks. */
+  onUseTemplate: (template: RoleTemplate) => void;
   /** Absent for the posting's only role, which cannot be removed. */
   onRemove?: () => void;
 }) {
@@ -24,6 +28,7 @@ export function RoleFields({
   return (
     <fieldset className="grid gap-4 rounded-card border border-line p-4">
       <legend className="px-1 font-semibold">Role {number}</legend>
+      <TemplatePicker roleNumber={number} onUse={onUseTemplate} />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField
           label="Role name"
@@ -53,6 +58,12 @@ export function RoleFields({
           }
         />
       ))}
+
+      <Option
+        label="Save this role as a template"
+        hint="Keeps the role and its tasks so you can start a later posting from them. A saved role with the same name is replaced."
+        {...register(`roles.${roleIndex}.saveAsTemplate`)}
+      />
 
       <Toolbar>
         <Button
