@@ -12,6 +12,9 @@ export const CRITERIA_TEXT: Record<CriterionId, { label: string; help: string }>
     label: 'Availability',
     help: 'Share of the time windows covered, halved if the main event is missing.',
   },
-  briefing: { label: 'Briefing readiness', help: 'Average first-try briefing game score. No games scores 50.' },
+  briefing: {
+    label: 'Briefing readiness',
+    help: 'Average share of briefing quiz questions right first try. No quizzes scores 50.',
+  },
   fairness: { label: 'Fair access', help: 'Days waiting for a shift, capped at 30.' },
 };

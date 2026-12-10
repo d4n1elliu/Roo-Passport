@@ -106,13 +106,15 @@ export function toShift(state: MockState, posting: MockPosting, shift: MockShift
   const mine = (entry: { person: PersonId; postingId: string | null }) =>
     entry.person === shift.person && entry.postingId === posting.id;
 
+  const briefing = state.briefings.find(mine);
+
   return {
     id: shift.id,
     taskId: shift.taskId,
     status: shift.status,
     offerReason: shift.reason,
     late: shift.late,
-    briefingScore: state.briefings.find(mine)?.score ?? null,
+    briefing: briefing ? { score: briefing.score, outOf: briefing.outOf } : null,
     pointsAwarded: state.records.find(mine)?.points ?? null,
   };
 }
@@ -231,10 +233,8 @@ function toStanding(
 export function toLeaderboard(state: MockState, posting: MockPosting, scoreAgainst: MockTask | null): LeaderboardRow[] {
   return rankApplicants(state, posting, scoreAgainst).map(
     ({ rank, person, task, chosen, application, total, prioritised, scores }) => {
-      const { events, hours, committed, attended, released, noShows, showUp, punctuality, gameAvg } = metricsFor(
-        state,
-        person,
-      );
+      const { events, hours, committed, attended, released, noShows, showUp, punctuality, briefingAverage } =
+        metricsFor(state, person);
       return {
         rank,
         volunteerId: person,
@@ -255,7 +255,7 @@ export function toLeaderboard(state: MockState, posting: MockPosting, scoreAgain
           noShows,
           showUp,
           punctuality,
-          briefingAverage: gameAvg,
+          briefingAverage,
         },
         standing: toStanding(state, posting, person, task),
       };

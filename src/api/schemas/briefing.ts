@@ -19,6 +19,6 @@ export const BriefingSchema = z.object({
 export type Briefing = z.infer<typeof BriefingSchema>;
 
 export const BriefingResultInputSchema = z.object({
-  /** Scenarios answered correctly on the first try. */
+  /** Quiz questions answered correctly on the first try. */
   score: z.number().int().min(0),
 });

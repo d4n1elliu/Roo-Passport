@@ -9,7 +9,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe('Briefing game', () => {
+describe('Briefing', () => {
   it('says there is nothing to play without an offer', async () => {
     signInAs('maya');
     renderAt('/volunteer/briefing');
@@ -28,11 +28,11 @@ describe('Briefing game', () => {
 
     await userEvent.click(screen.getByRole('radio', { name: /Ask the check-in lead to help/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Check answer' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Next scenario' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Next question' }));
 
     await userEvent.click(screen.getByRole('radio', { name: /Flag "running late" in the app/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Check answer' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Next scenario' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Next question' }));
 
     await userEvent.click(screen.getByRole('radio', { name: /Let me find out for you/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Check answer' }));
@@ -40,7 +40,7 @@ describe('Briefing game', () => {
 
     expect(await screen.findByRole('heading', { name: 'Briefing complete' })).toBeInTheDocument();
     expect(
-      screen.getByText(/Briefing done: 2\/3 first try\. Your Check-in buddy shift is confirmed\./),
+      screen.getByText(/Quiz done: 2\/3 first try\. Your Check-in buddy shift is confirmed\./),
     ).toBeInTheDocument();
     expect(await screen.findByText('2/3 first try')).toBeInTheDocument();
   });

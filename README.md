@@ -34,7 +34,7 @@ is downloaded the first time it is visited.
 | `/sign-in`            | Sign-in screen with the demo accounts                    |
 | `/`                   | Redirects to the signed-in user's home page              |
 | `/volunteer`          | Choose a task and follow your shift                      |
-| `/volunteer/briefing` | Briefing game                                            |
+| `/volunteer/briefing` | Briefing quiz                                            |
 | `/volunteer/awards`   | Tier, badges and standings                               |
 | `/volunteer/passport` | Passport and the share link                              |
 | `/organiser`          | Coverage, criteria, the leaderboard and event metrics    |
@@ -87,7 +87,7 @@ sidebar to switch. Start from a clean slate with **Reset demo** (also in the sid
    - Press **Send suggested offers**: lead goes to Alex, buddy to Maya, floor to the top-ranked floor applicant
      (Aria).
 3. **Sign in as Maya.** _Your shift_ shows "Why you were offered this shift" with her match score. Press
-   **Play the briefing game**, answer three scenarios (a wrong answer gives coaching and another go), and finish to
+   **Start the briefing**, answer the three quiz questions (a wrong answer gives coaching and another go), and finish to
    confirm the shift. Then press **Check in** (or flag **I'm running late** first).
 4. **Sign in as Priya.** Tick what applies and press **Verify shift**. Points land in Maya's Passport, and
    **Event metrics** at the bottom of the page shows what each volunteer did: status, briefing score, hours, points
@@ -138,7 +138,7 @@ offer and shown to the volunteer.
 
 Per volunteer, from their seeded track record plus what happens in the demo (verified shifts and released spots):
 events done, hours, commitments, attended, on time, released, no-shows (committed − attended − released), show-up
-rate, punctuality and average briefing game score.
+rate, punctuality and average briefing quiz score.
 
 ### Points, tiers and badges
 
@@ -150,7 +150,7 @@ rate, punctuality and average briefing game score.
 | Positive feedback |     +5 |
 
 Tiers: Bronze 20, Silver 60, Gold 110. Badges: First Shift, On the Dot (two on-time shifts), Newcomer Ally,
-Briefing Ace (3/3 first try).
+Briefing Ace (every quiz question right first try).
 
 ## Code map
 
@@ -163,7 +163,7 @@ Briefing Ace (3/3 first try).
 | `src/features/postings`     | The posting overview, the task board and the "Event" picker.                                                                                                              |
 | `src/features/applications` | The apply form and the application card.                                                                                                                                  |
 | `src/features/shifts`       | The volunteer's shift card and the organiser's verify form.                                                                                                               |
-| `src/features/briefing`     | The briefing game.                                                                                                                                                        |
+| `src/features/briefing`     | The briefing quiz.                                                                                                                                                        |
 | `src/features/hiring`       | The form an organiser fills in to create a posting: event, roles, tasks and criteria weights.                                                                             |
 | `src/features/eventMetrics` | The organiser's event metrics card: totals and what each volunteer did.                                                                                                   |
 | `src/features/selection`    | The organiser's tools: shift coverage, the criteria sliders and the leaderboard.                                                                                          |

@@ -1,1 +1,1 @@
-export { BriefingGame } from './BriefingGame';
+export { ShiftBriefing } from './ShiftBriefing';

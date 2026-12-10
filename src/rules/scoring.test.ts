@@ -9,7 +9,7 @@ import {
   type CriterionScores,
 } from './scoring';
 
-const NO_HISTORY: History = { committed: 0, attended: 0, onTime: 0, released: 0, hours: 0, briefingScores: [] };
+const NO_HISTORY: History = { committed: 0, attended: 0, onTime: 0, released: 0, hours: 0, briefings: [] };
 
 const applicant = (overrides: Partial<Applicant> = {}, history: Partial<History> = {}): Applicant => ({
   metrics: metrics({ ...NO_HISTORY, ...history }),
@@ -77,9 +77,11 @@ describe('criterionScores', () => {
     expect(criterionScores(applicant({ windowsCovered: 0, coversMainWindow: false })).availability).toBe(0);
   });
 
-  it('turns the average briefing score into a share of the three questions', () => {
-    expect(criterionScores(applicant({}, { briefingScores: [3, 3] })).briefing).toBe(1);
-    expect(criterionScores(applicant({}, { briefingScores: [1, 2] })).briefing).toBe(0.5);
+  it('uses the average share of quiz questions right first try', () => {
+    const perfect = { score: 3, outOf: 3 };
+
+    expect(criterionScores(applicant({}, { briefings: [perfect, perfect] })).briefing).toBe(1);
+    expect(criterionScores(applicant({}, { briefings: [perfect, { score: 0, outOf: 5 }] })).briefing).toBe(0.5);
   });
 
   it('caps fair access at thirty days of waiting', () => {
@@ -88,7 +90,9 @@ describe('criterionScores', () => {
   });
 
   it('keeps every score between 0 and 1', () => {
-    const scores = criterionScores(applicant({ windowsCovered: 9, daysWaiting: 400 }, { briefingScores: [9] }));
+    const scores = criterionScores(
+      applicant({ windowsCovered: 9, daysWaiting: 400 }, { briefings: [{ score: 9, outOf: 3 }] }),
+    );
 
     for (const id of CRITERION_IDS) {
       expect(scores[id]).toBeGreaterThanOrEqual(0);

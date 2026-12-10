@@ -5,8 +5,8 @@ export interface History {
   onTime: number;
   released: number;
   hours: number;
-  /** First-try briefing scores, one per briefing played. */
-  briefingScores: number[];
+  /** One entry per briefing quiz done: questions right on the first try, and how many there were. */
+  briefings: { score: number; outOf: number }[];
 }
 
 export interface Metrics {
@@ -20,11 +20,12 @@ export interface Metrics {
   /** null when there is no history to divide by. */
   showUp: number | null;
   punctuality: number | null;
-  gameAvg: number | null;
+  /** Average share of quiz questions right on the first try, 0 to 1. null when no quiz has been done. */
+  briefingAverage: number | null;
 }
 
 export function metrics(history: History): Metrics {
-  const { committed, attended, onTime, released, hours, briefingScores } = history;
+  const { committed, attended, onTime, released, hours, briefings } = history;
   return {
     events: attended,
     hours,
@@ -36,6 +37,9 @@ export function metrics(history: History): Metrics {
     noShows: Math.max(0, committed - attended - released),
     showUp: committed ? attended / committed : null,
     punctuality: attended ? onTime / attended : null,
-    gameAvg: briefingScores.length ? briefingScores.reduce((sum, s) => sum + s, 0) / briefingScores.length : null,
+    // Each quiz counts the same however many questions it had.
+    briefingAverage: briefings.length
+      ? briefings.reduce((sum, { score, outOf }) => sum + score / outOf, 0) / briefings.length
+      : null,
   };
 }

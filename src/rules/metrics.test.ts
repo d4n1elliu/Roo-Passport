@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { metrics, type History } from './metrics';
 
-const NO_HISTORY: History = { committed: 0, attended: 0, onTime: 0, released: 0, hours: 0, briefingScores: [] };
+const NO_HISTORY: History = { committed: 0, attended: 0, onTime: 0, released: 0, hours: 0, briefings: [] };
 
 describe('metrics', () => {
   it('leaves the rates empty when there is no history to divide by', () => {
@@ -9,7 +9,7 @@ describe('metrics', () => {
 
     expect(m.showUp).toBeNull();
     expect(m.punctuality).toBeNull();
-    expect(m.gameAvg).toBeNull();
+    expect(m.briefingAverage).toBeNull();
     expect(m.noShows).toBe(0);
   });
 
@@ -29,7 +29,12 @@ describe('metrics', () => {
     expect(metrics({ ...NO_HISTORY, committed: 4, attended: 3 }).events).toBe(3);
   });
 
-  it('averages first-try briefing scores', () => {
-    expect(metrics({ ...NO_HISTORY, briefingScores: [3, 2] }).gameAvg).toBe(2.5);
+  it('averages the share of questions right first try, whatever the length of each quiz', () => {
+    const briefings = [
+      { score: 3, outOf: 3 },
+      { score: 2, outOf: 4 },
+    ];
+
+    expect(metrics({ ...NO_HISTORY, briefings }).briefingAverage).toBe(0.75);
   });
 });
