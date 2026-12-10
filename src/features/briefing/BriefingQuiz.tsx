@@ -1,12 +1,18 @@
 import { useState, type SubmitEvent } from 'react';
 import { Button, Card, Fieldset, Option, Pill, Toolbar } from '../../components/ui';
-import type { BriefingProps } from './briefingProps';
-import { useFinishBriefing } from './useFinishBriefing';
+import type { Briefing } from '../../api/schemas/briefing';
 
 /** One question at a time. A wrong answer gets coaching and another go; only first tries count towards the score. */
-export function BriefingQuiz({ postingId, shiftId, briefing }: BriefingProps) {
-  const { taskTitle, scenarios } = briefing;
-  const finish = useFinishBriefing(postingId, shiftId);
+export function BriefingQuiz({
+  taskTitle,
+  scenarios,
+  onDone,
+}: {
+  taskTitle: string;
+  scenarios: Briefing['scenarios'];
+  /** Called with the number of questions right on the first try. */
+  onDone: (score: number) => void;
+}) {
   const [step, setStep] = useState(0);
   const [choice, setChoice] = useState<number | null>(null);
   const [outcome, setOutcome] = useState<'idle' | 'wrong' | 'right'>('idle');
@@ -20,11 +26,7 @@ export function BriefingQuiz({ postingId, shiftId, briefing }: BriefingProps) {
     e.preventDefault();
     if (outcome === 'right') {
       if (last) {
-        const score = scenarios.length - missed.length;
-        finish.mutate({
-          score,
-          message: `Quiz done: ${score}/${scenarios.length} first try. Your ${taskTitle} shift is confirmed.`,
-        });
+        onDone(scenarios.length - missed.length);
         return;
       }
       setStep(step + 1);
@@ -84,8 +86,8 @@ export function BriefingQuiz({ postingId, shiftId, briefing }: BriefingProps) {
         </div>
 
         <Toolbar>
-          <Button type="submit" variant="primary" disabled={finish.isPending}>
-            {outcome === 'right' ? (last ? 'Finish and confirm my shift' : 'Next question') : 'Check answer'}
+          <Button type="submit" variant="primary">
+            {outcome === 'right' ? (last ? 'Continue to the skills relay' : 'Next question') : 'Check answer'}
           </Button>
         </Toolbar>
       </form>

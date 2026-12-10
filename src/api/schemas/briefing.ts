@@ -9,11 +9,33 @@ export const ScenarioSchema = z.object({
   coaching: z.string(),
 });
 
+const RelayCardSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  detail: z.string(),
+  /** The id of the one destination this card belongs on. */
+  destination: z.string(),
+  /** Shown when the card is put on the wrong destination. */
+  feedback: z.string(),
+});
+
+const RelayRoundSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  instruction: z.string(),
+  destinations: z.array(z.object({ id: z.string(), label: z.string() })),
+  cards: z.array(RelayCardSchema),
+});
+
+export type RelayRound = z.infer<typeof RelayRoundSchema>;
+
 export const BriefingSchema = z.object({
   taskTitle: z.string(),
-  /** What the volunteer is asked to do, shown when the task has no scenarios to play. */
+  /** What the volunteer is asked to do, shown to read first when the task has no quiz. */
   duties: z.array(z.string()),
   scenarios: z.array(ScenarioSchema),
+  /** The Skills Relay: rounds of cards to drag onto the right destination. Played after the quiz. */
+  relay: z.array(RelayRoundSchema),
 });
 
 export type Briefing = z.infer<typeof BriefingSchema>;
