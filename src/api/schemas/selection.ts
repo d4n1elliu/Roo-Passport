@@ -104,7 +104,6 @@ const LeaderboardRowSchema = z.object({
   reliability: z.enum(RELIABILITY_TIERS),
   /** Verified shifts at any event, newest first. Empty for a newcomer. */
   history: z.array(z.object({ eventName: z.string(), taskTitle: z.string() })),
-  /** Skills used on a verified shift. */
   verifiedSkills: z.array(z.string()),
   standing: StandingSchema,
 });

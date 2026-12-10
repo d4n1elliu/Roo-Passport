@@ -4,7 +4,6 @@ import { RELIABILITY_TIERS } from '../../rules/reliability';
 /** Starts every personal Passport code, which is how a scanner tells one from an event pass. */
 export const PASSPORT_CODE_PREFIX = 'VP-ID-';
 
-/** What an organiser sees after scanning a volunteer's personal Passport code, before adding them as an applicant. */
 export const IntakePreviewSchema = z.object({
   passportCode: z.string(),
   name: z.string(),

@@ -3,7 +3,6 @@ import { useQrImage } from './useQrImage';
 
 const QR_SHOWN_SIZE = 144;
 
-/** The volunteer's own code, which an organiser scans to add them to an event's applicants. */
 export function PassportQr({ name, code }: { name: string; code: string }) {
   const image = useQrImage(code);
 

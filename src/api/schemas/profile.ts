@@ -17,7 +17,6 @@ export const ProfileSchema = z.object({
 
 export type Profile = z.infer<typeof ProfileSchema>;
 
-/** One finished run of the Doors Open practice game. */
 export const PracticeRunSchema = z.object({
   /** Whole seconds, at least 1. */
   seconds: z.number().int().min(1),

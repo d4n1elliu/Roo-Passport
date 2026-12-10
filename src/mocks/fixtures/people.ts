@@ -11,7 +11,6 @@ interface Track {
 
 interface Person {
   id: PersonId;
-  /** The colours of their pixel character. */
   avatar: string;
   name: string;
   blurb: string;
