@@ -258,3 +258,145 @@ The signed-in volunteer's track record. Volunteers only.
 | `events`      | number         | Shifts completed                                     |
 | `showUp`      | number \| null | 0 to 1. `null` when there is no history to divide by |
 | `punctuality` | number \| null | 0 to 1. `null` when there is no history              |
+
+### `GET /postings`
+
+Lists the postings, for choosing one. Any signed-in user.
+
+**Response `200`**: `{ "id": string, "eventName": string }[]`
+
+### `GET /postings/{postingId}/roster`
+
+The organiser's view of a posting. Organisers only, as are the next five endpoints.
+
+**Response `200`**: `Roster`
+
+| Field            | Type             | Notes |
+| ---------------- | ---------------- | ----- |
+| `postingId`      | string           |       |
+| `eventName`      | string           |       |
+| `date`           | ISO date \| null |       |
+| `applicantCount` | number           |       |
+| `roles`          | `RosterRole[]`   |       |
+
+`RosterRole`
+
+| Field         | Type                  | Notes                                                                        |
+| ------------- | --------------------- | ---------------------------------------------------------------------------- |
+| `id`          | string                |                                                                              |
+| `title`       | string                |                                                                              |
+| `requirement` | string                |                                                                              |
+| `shift`       | `RosterShift` \| null | `null` while the role is open                                                |
+| `candidates`  | `Candidate[]`         | Who could be offered the role now, best match first. Empty once it is filled |
+
+`RosterShift`: `{ id, volunteerName, status, offerReason, late }`, with `status` as in `Shift`.
+`Candidate`: `{ volunteerId, name, total }`, where `total` is the match score out of 100.
+
+### `GET /postings/{postingId}/weights`
+
+How much each selection criterion counts for this posting.
+
+**Response `200`**: `Weights`, an object with one whole number from 0 to 50 for each of `reliability`, `experience`,
+`fit`, `availability`, `briefing` and `fairness`. Scores are normalised by the total, so it need not be 100.
+
+### `PUT /postings/{postingId}/weights`
+
+Replaces the weights. **Request** and **Response `200`**: `Weights`. **Response `400`** when a weight is out of range.
+
+### `GET /postings/{postingId}/leaderboard`
+
+Every applicant, ranked by match score. Ties break by days waiting, then by name.
+
+**Query**: `scoreAgainst` (optional), a role id. Without it each applicant is scored against the role they chose.
+
+**Response `200`**: `LeaderboardRow[]`
+
+| Field         | Type            | Notes                                                                                                                                           |
+| ------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rank`        | number          | From 1                                                                                                                                          |
+| `volunteerId` | string          |                                                                                                                                                 |
+| `name`        | string          |                                                                                                                                                 |
+| `daysWaiting` | number          |                                                                                                                                                 |
+| `scoredRole`  | `{ id, title }` | The role this row is scored against                                                                                                             |
+| `chosenRole`  | `{ id, title }` |                                                                                                                                                 |
+| `slotLabels`  | string[]        | The time slots they offered                                                                                                                     |
+| `total`       | number          | 0 to 100                                                                                                                                        |
+| `scores`      | object          | One number from 0 to 1 per criterion, before weighting                                                                                          |
+| `metrics`     | object          | `events`, `hours`, `committed`, `attended`, `released`, `noShows`, and `showUp`, `punctuality`, `briefingAverage` (each `null` without history) |
+| `standing`    | object          | What the organiser can do about this applicant. See below                                                                                       |
+
+`standing.kind` is one of `"can-offer"`, `"has-shift"` (with `roleTitle` and `status`), `"released"`, `"ineligible"`
+(with `reason`) or `"role-filled"`.
+
+### `POST /postings/{postingId}/offers`
+
+Offers a role to one volunteer.
+
+**Request**: `{ "roleId": string, "volunteerId": string }`
+
+**Response `201`**: `{ "roleTitle": string, "volunteerName": string, "score": number }`
+
+**Response `409`** when the role is already filled or the volunteer cannot be offered it any more.
+
+### `POST /postings/{postingId}/offers/suggested`
+
+Offers every open role to its top-ranked eligible applicant. Nobody is offered two roles.
+
+**Response `200`**: `{ "offers": Offer[] }`, each as in the response above. The list is empty when nothing could be offered.
+
+### `POST /shifts/{shiftId}/verification`
+
+An organiser confirms a checked-in shift happened. This is the only thing that adds points to a Passport.
+
+**Request**: `{ "onTime": boolean, "mentored": boolean, "feedback": boolean }`
+
+**Response `200`**: `{ "pointsAwarded": number }`. **Response `409`** unless the shift is checked in.
+
+### `GET /shifts/{shiftId}/briefing`
+
+The briefing scenarios for the signed-in volunteer's own shift.
+
+**Response `200`**: `{ "roleTitle": string, "scenarios": Scenario[] }`
+
+`Scenario`: `{ prompt, options: string[], answer, coaching }`, where `answer` is the index of the right option.
+
+### `POST /shifts/{shiftId}/briefing`
+
+Records the briefing result and confirms the shift.
+
+**Request**: `{ "score": number }`, the scenarios answered correctly on the first try.
+
+**Response `200`**: `Shift`. **Response `409`** unless the shift is still only offered.
+
+### `GET /volunteers/me/passport`
+
+The signed-in volunteer's portable record. Volunteers only.
+
+**Response `200`**: `Passport`
+
+| Field       | Type                   | Notes                                                                                                      |
+| ----------- | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `name`      | string                 |                                                                                                            |
+| `memberNo`  | string                 |                                                                                                            |
+| `points`    | number                 |                                                                                                            |
+| `hours`     | number                 |                                                                                                            |
+| `tier`      | string \| null         | `null` below the first tier                                                                                |
+| `nextTier`  | `{ name, at }` \| null | `null` at the top tier                                                                                     |
+| `tiers`     | `{ name, at }[]`       | Every tier, lowest first                                                                                   |
+| `badges`    | object[]               | `{ id, name, how, earned }`                                                                                |
+| `skills`    | object[]               | `{ name, verified }`. Verified means used on a verified shift                                              |
+| `records`   | object[]               | Verified shifts, oldest first: `{ eventName, date, roleTitle, hours, points, onTime, mentored, feedback }` |
+| `briefings` | object[]               | Oldest first: `{ eventName, roleTitle, score, outOf }`                                                     |
+
+### `GET /volunteers/standings`
+
+Every volunteer by points, highest first. Volunteers only.
+
+**Response `200`**: `{ "volunteerId": string, "name": string, "points": number, "tier": string | null }[]`
+
+### `DELETE /demo/data`
+
+Puts the demo back to its starting state. Any signed-in user. Like `GET /auth/demo-accounts`, this is for demo and
+development servers only, and a production API should not have it.
+
+**Response `204`** with no body.

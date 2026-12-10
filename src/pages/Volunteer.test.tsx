@@ -4,9 +4,9 @@ import { http, HttpResponse } from 'msw/http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { postingPath } from '../api/postings';
 import { API_BASE_URL } from '../config';
-import { initialState, offer, type Assignment } from '../lib/logic';
-import { saveState } from '../lib/savedState';
+import { offer } from '../mocks/selection';
 import { server } from '../mocks/server';
+import { loadState, saveState, type Assignment } from '../mocks/state';
 import { renderAt } from '../test/renderAt';
 import { signInAs } from '../test/signInAs';
 
@@ -14,7 +14,7 @@ const EVENT = 'ai-night';
 
 /** Saves a roster in which Maya applied for Check-in buddy and holds that shift at the given status. */
 function giveMayaTheBuddyShift(status: Assignment['status']): void {
-  const state = initialState();
+  const state = loadState();
   const roster = state.rosters[EVENT];
   roster.requests.maya = { role: 'buddy', slots: ['main'], briefingAck: true };
   roster.assignments.buddy = { ...offer(state, EVENT, 'buddy', 'maya', 'Top-ranked applicant'), status };

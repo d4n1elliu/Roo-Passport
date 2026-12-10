@@ -1,0 +1,53 @@
+import { z } from 'zod';
+
+const TierSchema = z.object({ name: z.string(), at: z.number() });
+
+const PassportRecordSchema = z.object({
+  eventName: z.string(),
+  /** null when the event has not published a date. */
+  date: z.iso.date().nullable(),
+  roleTitle: z.string(),
+  hours: z.number(),
+  points: z.number(),
+  onTime: z.boolean(),
+  mentored: z.boolean(),
+  feedback: z.boolean(),
+});
+
+export type PassportRecord = z.infer<typeof PassportRecordSchema>;
+
+const BriefingRecordSchema = z.object({
+  eventName: z.string(),
+  roleTitle: z.string(),
+  score: z.number(),
+  /** The best possible score. */
+  outOf: z.number(),
+});
+
+export type BriefingRecord = z.infer<typeof BriefingRecordSchema>;
+
+/** One volunteer's portable record. Records and briefings are oldest first. */
+export const PassportSchema = z.object({
+  name: z.string(),
+  memberNo: z.string(),
+  points: z.number(),
+  hours: z.number(),
+  /** null below the first tier. */
+  tier: z.string().nullable(),
+  /** null at the top tier. */
+  nextTier: TierSchema.nullable(),
+  /** Every tier, lowest first. */
+  tiers: z.array(TierSchema),
+  badges: z.array(z.object({ id: z.string(), name: z.string(), how: z.string(), earned: z.boolean() })),
+  /** `verified` means the skill was used on a verified shift, not only self-declared. */
+  skills: z.array(z.object({ name: z.string(), verified: z.boolean() })),
+  records: z.array(PassportRecordSchema),
+  briefings: z.array(BriefingRecordSchema),
+});
+
+export type Passport = z.infer<typeof PassportSchema>;
+
+/** Every volunteer by points, highest first. */
+export const StandingsSchema = z.array(
+  z.object({ volunteerId: z.string(), name: z.string(), points: z.number(), tier: z.string().nullable() }),
+);

@@ -1,7 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { Card, Pill } from '../components/ui';
-import { decodeSnapshot } from '../lib/logic';
-import { PassportCard } from './Passport';
+import { PassportCard, decodeSnapshot } from '../features/passport';
 
 /** Read-only view of a Passport snapshot carried in the link. It never touches saved state. */
 export function SharedPassport() {

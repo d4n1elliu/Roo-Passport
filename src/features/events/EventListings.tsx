@@ -1,5 +1,6 @@
 import type { Event, EventKind } from '../../api/schemas/event';
-import { Card, ErrorMessage, LoadingMessage, Pill } from '../../components/ui';
+import { Card, Pill } from '../../components/ui';
+import { Loadable } from '../../shared/Loadable';
 import { eventWhen } from './eventWhen';
 import { useEvents } from './useEvents';
 
@@ -10,26 +11,26 @@ const KIND_LABEL: Record<EventKind, string> = {
 };
 
 export function EventListings() {
-  const { data: events, isPending, isError, error, refetch } = useEvents();
+  const events = useEvents();
 
   return (
     <Card title="Sydney event listings">
       <p className="-mt-2 mb-4 text-sm text-muted">
         Each link opens the organiser&apos;s own page in a new tab. This demo is not affiliated with the organisers.
       </p>
-      {isPending ? (
-        <LoadingMessage>Loading events…</LoadingMessage>
-      ) : isError ? (
-        <ErrorMessage message={`Could not load the event listings. ${error.message}`} onRetry={() => void refetch()} />
-      ) : events.length === 0 ? (
-        <p className="text-muted">No events are listed yet.</p>
-      ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {events.map((event) => (
-            <EventListing key={event.id} event={event} />
-          ))}
-        </ul>
-      )}
+      <Loadable query={events} loading="Loading events…" failure="Could not load the event listings.">
+        {(list) =>
+          list.length === 0 ? (
+            <p className="text-muted">No events are listed yet.</p>
+          ) : (
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {list.map((event) => (
+                <EventListing key={event.id} event={event} />
+              ))}
+            </ul>
+          )
+        }
+      </Loadable>
     </Card>
   );
 }

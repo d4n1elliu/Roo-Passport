@@ -1,10 +1,14 @@
-import { post, put } from './client';
+import { get, post, put } from './client';
+import { BriefingSchema } from './schemas/briefing';
 import { ReleaseResultSchema, ShiftSchema, type ReleaseResult, type Shift } from './schemas/participation';
+import { VerificationSchema, type VerificationInput } from './schemas/selection';
 
 const shiftPath = (shiftId: string): string => `/shifts/${shiftId}`;
 export const releasePath = (shiftId: string): string => `${shiftPath(shiftId)}/release`;
 export const checkInPath = (shiftId: string): string => `${shiftPath(shiftId)}/check-in`;
 export const latePath = (shiftId: string): string => `${shiftPath(shiftId)}/late`;
+export const briefingPath = (shiftId: string): string => `${shiftPath(shiftId)}/briefing`;
+export const verificationPath = (shiftId: string): string => `${shiftPath(shiftId)}/verification`;
 
 export const releaseShift = (shiftId: string): Promise<ReleaseResult> =>
   post(releasePath(shiftId), undefined, ReleaseResultSchema);
@@ -13,3 +17,12 @@ export const checkInToShift = (shiftId: string): Promise<Shift> => post(checkInP
 
 export const setShiftLate = (shiftId: string, late: boolean): Promise<Shift> =>
   put(latePath(shiftId), { late }, ShiftSchema);
+
+export const getBriefing = (shiftId: string) => get(briefingPath(shiftId), BriefingSchema);
+
+/** Records the briefing result, which confirms the shift. */
+export const completeBriefing = (shiftId: string, score: number): Promise<Shift> =>
+  post(briefingPath(shiftId), { score }, ShiftSchema);
+
+export const verifyShift = (shiftId: string, input: VerificationInput) =>
+  post(verificationPath(shiftId), input, VerificationSchema);

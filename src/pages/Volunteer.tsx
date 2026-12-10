@@ -5,14 +5,20 @@ import { ApplicationCard, ApplyForm } from '../features/applications';
 import { useUser } from '../features/auth';
 import { EventListings } from '../features/events';
 import { TrackRecord } from '../features/passport';
-import { PostingOverview, TaskBoard, mainShiftHours, useParticipation, usePosting } from '../features/postings';
+import {
+  PostingOverview,
+  TaskBoard,
+  mainShiftHours,
+  useParticipation,
+  usePosting,
+  useSelectedPostingId,
+} from '../features/postings';
 import { ShiftCard } from '../features/shifts';
-import { useStore } from '../lib/store';
 import { formatTime } from '../shared/lib/formatDate';
 
 export function Volunteer() {
   const user = useUser();
-  const { event: postingId } = useStore();
+  const postingId = useSelectedPostingId();
 
   return (
     <>
