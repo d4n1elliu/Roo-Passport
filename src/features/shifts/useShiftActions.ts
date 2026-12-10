@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../api/queryKeys';
-import { checkInToShift, releaseShift, setShiftLate } from '../../api/shifts';
+import { releaseShift, setShiftLate } from '../../api/shifts';
 import { useAnnounce } from '../../shared/announcer';
 
 /**
- * The three things a volunteer can do to their own shift. Each announces its result and refreshes the posting.
+ * The two things a volunteer can do to their own shift. Each announces its result and refreshes the posting.
  * The announcements are made here, not by the card, because the card may be gone by the time the refresh ends.
  */
 export function useShiftActions(postingId: string, shiftId: string, taskTitle: string) {
@@ -29,15 +29,6 @@ export function useShiftActions(postingId: string, shiftId: string, taskTitle: s
     onError,
   });
 
-  const checkIn = useMutation({
-    mutationFn: () => checkInToShift(shiftId),
-    onSuccess: () => {
-      announce(`You are checked in for ${taskTitle}.`);
-      return refreshPosting();
-    },
-    onError,
-  });
-
   const setLate = useMutation({
     mutationFn: (late: boolean) => setShiftLate(shiftId, late),
     onSuccess: ({ late }) => {
@@ -47,5 +38,5 @@ export function useShiftActions(postingId: string, shiftId: string, taskTitle: s
     onError,
   });
 
-  return { release, checkIn, setLate };
+  return { release, setLate };
 }

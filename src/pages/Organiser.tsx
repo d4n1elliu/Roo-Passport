@@ -1,5 +1,6 @@
 import { Columns, PageHeader } from '../components/ui';
 import { EventMetricsCard } from '../features/eventMetrics';
+import { PassScanner } from '../features/passScanner';
 import { useSelectedPostingId } from '../features/postings';
 import { CoverageCard, CriteriaCard, Leaderboard, useRoster } from '../features/selection';
 import { formatEventDate } from '../shared/lib/formatDate';
@@ -23,6 +24,7 @@ export function Organiser() {
               <CoverageCard roster={loaded} />
               <CriteriaCard postingId={postingId} />
             </Columns>
+            <PassScanner postingId={postingId} />
             <Leaderboard postingId={postingId} tasks={loaded.tasks} />
             <EventMetricsCard postingId={postingId} />
           </div>

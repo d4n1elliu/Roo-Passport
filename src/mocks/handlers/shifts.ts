@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw/http';
 import { BriefingResultInputSchema } from '../../api/schemas/briefing';
 import { LateInputSchema, type ReleaseResult } from '../../api/schemas/participation';
 import { VerificationInputSchema } from '../../api/schemas/selection';
-import { briefingPath, checkInPath, latePath, releasePath, verificationPath } from '../../api/shifts';
+import { briefingPath, latePath, releasePath, verificationPath } from '../../api/shifts';
 import { API_BASE_URL } from '../../config';
 import { pointsFor } from '../../rules/points';
 import { conflict, forbidden, invalid, isOrganiser, notFound, volunteerFor } from '../auth';
@@ -58,19 +58,6 @@ export const shiftHandlers = [
 
     const result: ReleaseResult = { replacedBy: next ? PEOPLE[next.person].name : null };
     return HttpResponse.json(result);
-  }),
-
-  http.post(`${API_BASE_URL}${checkInPath(SHIFT)}`, ({ request, params }) => {
-    const person = volunteerFor(request);
-    if (!person) return forbidden();
-    const found = ownShift(params.shiftId, person);
-    if (!found) return notFound('shift');
-    const { state, posting, shift } = found;
-    if (shift.status !== 'confirmed') return conflict('Only a confirmed shift can be checked in.');
-
-    shift.status = 'checked-in';
-    saveState(state);
-    return HttpResponse.json(toShift(state, posting, shift));
   }),
 
   http.put(`${API_BASE_URL}${latePath(SHIFT)}`, async ({ request, params }) => {

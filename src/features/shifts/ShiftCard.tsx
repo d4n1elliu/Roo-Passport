@@ -23,9 +23,9 @@ export function ShiftCard({
   passLink: ReactNode;
   verifiedLinks: ReactNode;
 }) {
-  const { release, checkIn, setLate } = useShiftActions(postingId, shift.id, taskTitle);
+  const { release, setLate } = useShiftActions(postingId, shift.id, taskTitle);
   const status = SHIFT_STATUS[shift.status];
-  const busy = release.isPending || checkIn.isPending || setLate.isPending;
+  const busy = release.isPending || setLate.isPending;
 
   const releaseButton = (
     <Button
@@ -76,16 +76,9 @@ export function ShiftCard({
               Briefing quiz: {shift.briefing.score}/{shift.briefing.outOf} first try.
             </p>
           )}
+          <p className="mt-3 text-sm text-muted">Show your event pass to the organiser to check in.</p>
           <Toolbar className="mt-3">
             {passLink}
-            <Button
-              disabled={busy}
-              onClick={() => {
-                checkIn.mutate();
-              }}
-            >
-              Check in
-            </Button>
             <Button
               aria-pressed={shift.late}
               disabled={busy}

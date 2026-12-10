@@ -1,8 +1,10 @@
 import { http, HttpResponse } from 'msw/http';
+import { CheckInInputSchema } from '../../api/schemas/checkIn';
 import { OfferInputSchema } from '../../api/schemas/selection';
 import { WeightsSchema } from '../../api/schemas/weights';
 import {
   SCORE_AGAINST_PARAM,
+  checkInsPath,
   eventMetricsPath,
   leaderboardPath,
   offersPath,
@@ -116,5 +118,25 @@ export const selectionHandlers = [
     posting.shifts.push(made);
     saveState(state);
     return HttpResponse.json(toOffer(task, made), { status: 201 });
+  }),
+
+  http.post(`${API_BASE_URL}${checkInsPath(POSTING)}`, async ({ request, params }) => {
+    if (!isOrganiser(request)) return forbidden();
+    const found = findPosting(params.postingId);
+    if (!found) return notFound('posting');
+    const input = CheckInInputSchema.safeParse(await request.json());
+    if (!input.success) return invalid('Enter the pass code.');
+
+    const { state, posting } = found;
+    const shift = posting.shifts.find((s) => s.passCode === input.data.passCode);
+    const task = posting.tasks.find((t) => t.id === shift?.taskId);
+    if (!shift || !task) return notFound('pass for this event');
+    const volunteerName = PEOPLE[shift.person].name;
+    // A pass exists only once the briefing is done, so a shift that is not confirmed is already past check-in.
+    if (shift.status !== 'confirmed') return conflict(`${volunteerName} is already checked in.`);
+
+    shift.status = 'checked-in';
+    saveState(state);
+    return HttpResponse.json({ volunteerName, taskTitle: task.title });
   }),
 ];
