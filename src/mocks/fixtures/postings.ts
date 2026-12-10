@@ -115,7 +115,7 @@ export const SEED_TASKS: Record<SeedTaskId, SeedTask> = {
     title: 'Check-in lead',
     roleName: CHECK_IN,
     skill: 'Team coordination',
-    summary: 'Run the front desk, keep the queue moving and look after the check-in buddy.',
+    summary: 'Run the front desk and support the check-in buddy.',
     gate: 'lead-experience',
     duties: [
       'Open the check-in desk and test the guest list before doors.',
@@ -127,7 +127,7 @@ export const SEED_TASKS: Record<SeedTaskId, SeedTask> = {
     title: 'Check-in buddy',
     roleName: CHECK_IN,
     skill: 'Guest welcome',
-    summary: 'A supported first shift: greet guests and hand out name tags alongside the lead.',
+    summary: 'Greet guests and hand out name tags, with the lead beside you.',
     gate: 'first-timer',
     duties: [
       'Greet every guest and find their name on the list.',
@@ -139,7 +139,7 @@ export const SEED_TASKS: Record<SeedTaskId, SeedTask> = {
     title: 'Event floor support',
     roleName: FLOOR,
     skill: 'Event operations',
-    summary: 'Keep the room running: seating, microphones, catering and a tidy pack-down.',
+    summary: 'Look after seating, microphones, catering and pack-down.',
     gate: 'open',
     duties: [
       'Set out chairs and signage, and keep walkways clear.',

@@ -14,7 +14,7 @@ export function PageHeader({ title, lead, aside }: { title: string; lead?: React
     <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         <h1 className={PAGE_TITLE}>{title}</h1>
-        {lead && <p className="mt-1 max-w-2xl text-muted">{lead}</p>}
+        {lead && <p className="mt-2 max-w-2xl text-base text-muted">{lead}</p>}
       </div>
       {aside}
     </header>

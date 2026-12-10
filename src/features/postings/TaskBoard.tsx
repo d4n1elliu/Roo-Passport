@@ -29,27 +29,24 @@ function Task({
   const action = full ? 'Join waitlist' : 'Select task';
 
   return (
-    <li className="flex flex-col gap-3 rounded-card border border-line p-4">
+    <li className="flex flex-col rounded-card border border-line p-5">
       <div className="flex items-center justify-between gap-2">
         <Pill tone="accent">{task.roleName}</Pill>
         <Pill tone={full ? 'pending' : 'success'}>{full ? 'Filled' : 'Open'}</Pill>
       </div>
-      <div>
-        <h3 className="font-semibold">{task.title}</h3>
-        <p className="mt-1 text-sm text-muted">{task.summary}</p>
+      <h3 className="mt-4 text-base leading-snug font-semibold">{task.title}</h3>
+      <p className="mt-1 text-sm text-muted">{task.summary}</p>
+      <div className="mt-4 mb-5 border-t border-line pt-4">
+        <Facts
+          items={[
+            ['Meet', `${formatTime(posting.meetTime)}, ${task.meetingPlace}`],
+            ['Main shift', mainShiftHours(posting)],
+            ['Skill', task.skill],
+            ['Who', GATE_TEXT[task.gate]],
+            ['Places', `${task.seatsFilled} of ${task.seats} filled · ${task.applicantCount} applied`],
+          ]}
+        />
       </div>
-      <Facts
-        items={[
-          ['Meet', `${formatTime(posting.meetTime)}, ${task.meetingPlace}`],
-          ['Main shift', mainShiftHours(posting)],
-          ['Skill', task.skill],
-          ['Who', GATE_TEXT[task.gate]],
-          ['Places', `${task.seatsFilled} of ${task.seats} filled`],
-        ]}
-      />
-      <p className="text-xs text-muted">
-        {task.applicantCount === 1 ? '1 volunteer has' : `${task.applicantCount} volunteers have`} chosen this task
-      </p>
       <div className="mt-auto">
         {task.ineligibleReason ? (
           <Button disabled className="w-full">
