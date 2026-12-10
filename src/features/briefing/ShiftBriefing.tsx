@@ -22,7 +22,7 @@ export function ShiftBriefing({ postingId, shiftId }: { postingId: string; shift
 
 /** Two steps: the quiz (or, for a task with none, the points to read), then the Skills Relay. */
 function Steps({ postingId, shiftId, briefing }: { postingId: string; shiftId: string; briefing: Briefing }) {
-  const { taskTitle, duties, scenarios, relay } = briefing;
+  const { taskTitle, duties, scenarios, relay, relayIntro, relayLinks } = briefing;
   const finish = useFinishBriefing(postingId, shiftId);
   /** Set once the first step is done. Zero for a task with no quiz. */
   const [quizScore, setQuizScore] = useState<number | null>(null);
@@ -32,6 +32,8 @@ function Steps({ postingId, shiftId, briefing }: { postingId: string; shiftId: s
     return (
       <SkillsRelay
         rounds={relay}
+        intro={relayIntro}
+        links={relayLinks}
         finishing={finish.isPending}
         onDone={({ seconds, retries }) => {
           const run = `Skills relay done in ${seconds}s with ${retries} ${retries === 1 ? 'retry' : 'retries'}.`;

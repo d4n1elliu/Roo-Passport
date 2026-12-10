@@ -36,6 +36,10 @@ export const BriefingSchema = z.object({
   scenarios: z.array(ScenarioSchema),
   /** The Skills Relay: rounds of cards to drag onto the right destination. Played after the quiz. */
   relay: z.array(RelayRoundSchema),
+  /** One sentence shown before the relay starts, saying what it is built from. */
+  relayIntro: z.string(),
+  /** The organiser's own pages the relay draws on. Empty when it is built from the roster alone. */
+  relayLinks: z.array(z.object({ label: z.string(), url: z.url() })),
 });
 
 export type Briefing = z.infer<typeof BriefingSchema>;

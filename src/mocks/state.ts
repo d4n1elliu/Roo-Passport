@@ -10,7 +10,7 @@ import { SEED_TASKS, seedPostings, seedTemplates } from './fixtures/postings';
 import { SCENARIOS } from './fixtures/scenarios';
 
 /** Bump the version when MockState changes shape, so stale saves are ignored rather than misread. */
-const STATE_KEY = 'volunteer-passport:mock:v7';
+const STATE_KEY = 'volunteer-passport:mock:v8';
 
 const PersonIdSchema = z.enum(PERSON_IDS);
 

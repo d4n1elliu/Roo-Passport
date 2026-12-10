@@ -7,6 +7,8 @@ import { SCENARIOS } from './scenarios';
 export const CHECK_IN = 'Check-in';
 export const FLOOR = 'Floor';
 
+export const AI_ENGINEER_SYDNEY = 'ai-engineer-sydney';
+
 const SEED_TASK_IDS = ['lead', 'buddy', 'floor'] as const;
 export type SeedTaskId = (typeof SEED_TASK_IDS)[number];
 
@@ -52,6 +54,21 @@ const SEED_EVENTS: Record<string, SeedEvent> = {
       setup: { startTime: '08:45', endTime: '09:30' },
       main: { startTime: '09:30', endTime: '13:00' },
       packdown: { startTime: '13:00', endTime: '13:45' },
+    },
+  },
+  [AI_ENGINEER_SYDNEY]: {
+    name: 'AI Engineer Sydney 2026',
+    host: 'Web Directions',
+    date: '2026-12-07',
+    listingUrl: 'https://webdirections.org/ai-engineer/',
+    meetTime: '07:45',
+    checkIn: 'Practice registration desk',
+    floor: 'Practice information desk',
+    hours: 2,
+    slots: {
+      setup: { startTime: '07:45', endTime: '08:00' },
+      main: { startTime: '08:00', endTime: '09:45' },
+      packdown: { startTime: '09:45', endTime: '10:00' },
     },
   },
   'sydney-festival': {

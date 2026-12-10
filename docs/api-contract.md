@@ -470,13 +470,15 @@ An organiser confirms a checked-in shift happened. This is the only thing that a
 
 The briefing for the signed-in volunteer's own shift.
 
-**Response `200`**: `{ "taskTitle": string, "duties": string[], "scenarios": Scenario[], "relay": RelayRound[] }`.
+**Response `200`**: `{ "taskTitle": string, "duties": string[], "scenarios": Scenario[], "relay": RelayRound[], "relayIntro": string, "relayLinks": { label, url }[] }`.
 `scenarios` is empty for a task that has no quiz, in which case the volunteer reads the duties first.
 
 `RelayRound`: `{ id, title, instruction, destinations, cards }`, one round of the drag-and-drop Skills Relay. A
 destination is `{ id, label }`. A card is `{ id, label, detail, destination, feedback }`, where `destination` is the id
 of the one destination it belongs on and `feedback` is shown when it is put on another. Labels and details are display
 text. The relay is checked by the client and nothing about it is recorded.
+
+`relayIntro` is one sentence shown before the relay starts. `relayLinks` are the organiser's own pages the relay draws on, and is empty when the relay is built from the roster alone. For an event with a published programme the server may send rounds written from it instead of the roster-built ones.
 
 `Scenario`: `{ prompt, options: string[], answer, coaching }`, where `answer` is the index of the right option.
 

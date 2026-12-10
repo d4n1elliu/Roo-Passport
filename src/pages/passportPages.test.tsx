@@ -126,6 +126,39 @@ describe('Skills relay', () => {
 
     expect(screen.getByRole('button', { name: /^Something unexpected comes up/ })).toBeInTheDocument();
   });
+
+  it('uses the published programme for a conference desk role, with links to the organiser’s pages', async () => {
+    seedShift('maya', 'buddy', 'offered', 'ai-engineer-sydney');
+    localStorage.setItem('volunteer-passport:posting', 'ai-engineer-sydney');
+    signInAs('maya');
+    renderAt('/volunteer/briefing');
+    await finishQuiz();
+
+    expect(screen.getByText(/using the real conference programme/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Official programme/ })).toHaveAttribute(
+      'href',
+      'https://webdirections.org/ai-engineer/schedule/?schedule_view=list',
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Start skills relay' }));
+    await placeCard(/^Doors and badges/, /^8:00 am/);
+    await placeCard(/^Conference welcome/, /^9:30 am/);
+    await placeCard(/^First keynote/, /^9:35 am/);
+    await userEvent.click(screen.getByRole('button', { name: 'Next round' }));
+
+    expect(screen.getByRole('heading', { name: 'Run the registration desk' })).toBeInTheDocument();
+  });
+
+  it('keeps the roster-built relay for a conference role away from the desk', async () => {
+    seedShift('maya', 'floor', 'offered', 'ai-engineer-sydney');
+    localStorage.setItem('volunteer-passport:posting', 'ai-engineer-sydney');
+    signInAs('maya');
+    renderAt('/volunteer/briefing');
+    await finishQuiz();
+
+    expect(screen.getByText(/Practise the tasks on your role card/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Official programme/ })).not.toBeInTheDocument();
+  });
 });
 
 describe('Event pass', () => {
