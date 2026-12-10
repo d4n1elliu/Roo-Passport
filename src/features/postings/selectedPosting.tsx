@@ -76,7 +76,6 @@ function useSelectedPosting(): SelectedPosting {
 
 export const useSelectedPostingId = (): string => useSelectedPosting().postingId;
 
-/** Returns the function that switches the pages to another posting. */
 export const useSelectPosting = (): ((postingId: string) => void) => useSelectedPosting().select;
 
 export function PostingPicker() {

@@ -27,7 +27,6 @@ const TaskSchema = z.object({
   gate: GateSchema,
   duties: z.array(z.string()),
   meetingPlace: z.string(),
-  /** How many volunteers the task needs. */
   seats: z.number(),
   /** Seats that have a volunteer offered, confirmed or checked in. A full task still takes a waitlist. */
   seatsFilled: z.number(),
@@ -40,7 +39,6 @@ const TaskSchema = z.object({
 export const POSTING_OPTIONS = {
   /** First-time volunteers are ranked ahead of everyone else, whatever their score. */
   prioritiseFirstTimers: z.boolean(),
-  /** Only members of the MLAI community can apply. */
   mlaiMembersOnly: z.boolean(),
 };
 
@@ -121,7 +119,6 @@ export const NewPostingSchema = z
     eventName: Text('the event name', SHORT),
     host: Text('who is hosting the event', SHORT),
     date: z.iso.date('Choose the date of the event.'),
-    /** When volunteers should arrive. */
     meetTime: z.iso.time('Enter when volunteers should arrive.'),
     startTime: z.iso.time('Enter when the event starts.'),
     endTime: z.iso.time('Enter when the event ends.'),

@@ -3,7 +3,6 @@ export type Gate = 'lead-experience' | 'first-timer' | 'open';
 
 interface Access {
   gate: Gate;
-  /** True when the posting is restricted to members of the MLAI community. */
   mlaiMembersOnly: boolean;
 }
 

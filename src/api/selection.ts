@@ -40,6 +40,5 @@ export const createOffer = (postingId: string, input: OfferInput) => post(offers
 export const sendSuggestedOffers = (postingId: string) =>
   post(suggestedOffersPath(postingId), undefined, SuggestedOffersSchema);
 
-/** Checks in the volunteer whose event pass carries this code. */
 export const checkInByPass = (postingId: string, input: CheckInInput) =>
   post(checkInsPath(postingId), input, CheckInResultSchema);

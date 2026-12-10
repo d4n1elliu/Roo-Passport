@@ -148,7 +148,6 @@ export function saveState(state: MockState): void {
   }
 }
 
-/** Back to the starting roster. */
 export function resetState(): void {
   saveState(initialState());
 }

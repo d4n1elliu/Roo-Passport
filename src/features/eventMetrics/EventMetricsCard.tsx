@@ -8,7 +8,6 @@ import { SHIFT_STATUS } from '../shifts';
 
 const NONE = '–';
 
-/** What happened at the event: the totals, then what each volunteer with a shift did. */
 export function EventMetricsCard({ postingId }: { postingId: string }) {
   const metrics = useQuery({ queryKey: queryKeys.eventMetrics(postingId), queryFn: () => getEventMetrics(postingId) });
 
