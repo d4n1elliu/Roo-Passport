@@ -10,6 +10,7 @@ export function useCreatePosting(onCreated: (posting: PostingSummary) => void) {
   return useMutation({
     mutationFn: createPosting,
     onSuccess: async (posting) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.roleTemplates });
       await queryClient.invalidateQueries({ queryKey: queryKeys.postingList });
       onCreated(posting);
     },

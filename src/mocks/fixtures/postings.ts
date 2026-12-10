@@ -1,4 +1,4 @@
-import type { Gate } from '../../api/schemas/posting';
+import type { Gate, RoleTemplate } from '../../api/schemas/posting';
 import { DEFAULT_WEIGHTS } from '../../rules/scoring';
 import type { MockApplication, MockPosting } from '../state';
 import type { PersonId } from './people';
@@ -157,6 +157,19 @@ const SEED_APPLICATIONS: Partial<Record<PersonId, MockApplication>> = {
   jordan: { taskId: 'floor', slotIds: ['setup', 'main', 'packdown'] },
   aria: { taskId: 'floor', slotIds: ['setup', 'main', 'packdown'] },
 };
+
+/** The seed roles as templates, as if an organiser had saved them from Community AI Night. */
+export const seedTemplates = (): RoleTemplate[] =>
+  [
+    { name: CHECK_IN, meetingPlace: SEED_EVENTS['ai-night']?.checkIn ?? '' },
+    { name: FLOOR, meetingPlace: SEED_EVENTS['ai-night']?.floor ?? '' },
+  ].map((role) => ({
+    id: role.name.toLowerCase(),
+    ...role,
+    tasks: SEED_TASK_IDS.map((taskId) => SEED_TASKS[taskId])
+      .filter((task) => task.roleName === role.name)
+      .map(({ title, summary, skill, gate, duties }) => ({ title, summary, skill, gate, seats: 1, duties })),
+  }));
 
 /** The postings the demo starts with: every seed event offers the same three tasks, one seat each. */
 export const seedPostings = (): MockPosting[] =>

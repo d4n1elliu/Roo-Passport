@@ -26,6 +26,11 @@ export const postingHandlers = [
     const state = loadState();
     const posting = toMockPosting(input.data);
     state.postings.push(posting);
+    for (const { saveAsTemplate, ...role } of input.data.roles) {
+      if (!saveAsTemplate) continue;
+      const sameName = (template: { name: string }) => template.name.toLowerCase() === role.name.toLowerCase();
+      state.templates = [...state.templates.filter((t) => !sameName(t)), { id: crypto.randomUUID(), ...role }];
+    }
     saveState(state);
     return HttpResponse.json(toSummary(posting), { status: 201 });
   }),

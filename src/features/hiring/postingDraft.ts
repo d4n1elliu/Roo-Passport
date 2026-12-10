@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { NewPostingSchema, type NewPosting, type NewTask } from '../../api/schemas/posting';
+import { NewPostingSchema, type NewPosting, type NewTask, type RoleTemplate } from '../../api/schemas/posting';
 import { DEFAULT_WEIGHTS } from '../../rules/scoring';
 
 /** A task as the form holds it: the briefing points are one block of text, a point per line. */
@@ -29,7 +29,20 @@ export const PostingDraftSchema = z
 
 export const emptyTask = (): TaskDraft => ({ title: '', summary: '', skill: '', gate: 'open', seats: 1, duties: '' });
 
-export const emptyRole = (): RoleDraft => ({ name: '', meetingPlace: '', tasks: [emptyTask()] });
+export const emptyRole = (): RoleDraft => ({
+  name: '',
+  meetingPlace: '',
+  tasks: [emptyTask()],
+  saveAsTemplate: false,
+});
+
+/** A role filled in from a template. It is already saved, so it is not marked to be saved again. */
+export const roleFromTemplate = ({ name, meetingPlace, tasks }: RoleTemplate): RoleDraft => ({
+  name,
+  meetingPlace,
+  tasks: tasks.map((task) => ({ ...task, duties: task.duties.join('\n') })),
+  saveAsTemplate: false,
+});
 
 /** A blank posting with one role and one task, so the form opens ready to fill in. */
 export const emptyPosting = (): PostingDraft => ({

@@ -1,16 +1,16 @@
 import { z } from 'zod';
 import { ScenarioSchema } from '../api/schemas/briefing';
 import { ShiftStatusSchema } from '../api/schemas/participation';
-import { GateSchema } from '../api/schemas/posting';
+import { GateSchema, RoleTemplateSchema } from '../api/schemas/posting';
 import { WeightsSchema } from '../api/schemas/weights';
 import { pointsFor } from '../rules/points';
 import { SEED_GAMES, SEED_RECORDS } from './fixtures/history';
 import { PERSON_IDS } from './fixtures/people';
-import { SEED_TASKS, seedPostings } from './fixtures/postings';
+import { SEED_TASKS, seedPostings, seedTemplates } from './fixtures/postings';
 import { SCENARIOS } from './fixtures/scenarios';
 
 /** Bump the version when MockState changes shape, so stale saves are ignored rather than misread. */
-const STATE_KEY = 'volunteer-passport:mock:v3';
+const STATE_KEY = 'volunteer-passport:mock:v4';
 
 const PersonIdSchema = z.enum(PERSON_IDS);
 
@@ -98,6 +98,7 @@ const BriefingResultSchema = z.object({
 /** Everything the mock API remembers. It stands in for the backend's database. */
 const StateSchema = z.object({
   postings: z.array(PostingSchema),
+  templates: z.array(RoleTemplateSchema),
   records: z.array(RecordSchema),
   briefings: z.array(BriefingResultSchema),
 });
@@ -107,6 +108,7 @@ export type MockState = z.infer<typeof StateSchema>;
 function initialState(): MockState {
   return {
     postings: seedPostings(),
+    templates: seedTemplates(),
     records: SEED_RECORDS.map(({ task, ...record }) => ({
       ...record,
       postingId: null,

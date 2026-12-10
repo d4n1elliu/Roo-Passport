@@ -90,7 +90,19 @@ const NewRoleSchema = z.object({
   name: Text('a role name', SHORT),
   meetingPlace: Text('where this role meets', SHORT),
   tasks: z.array(NewTaskSchema).min(1, 'Add at least one task to this role.'),
+  /** Keeps this role as a template for later postings, replacing any template with the same name. */
+  saveAsTemplate: z.boolean(),
 });
+
+/** A role kept from an earlier posting, ready to start a new one from. */
+export const RoleTemplateSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  meetingPlace: z.string(),
+  tasks: z.array(NewTaskSchema),
+});
+
+export type RoleTemplate = z.infer<typeof RoleTemplateSchema>;
 
 const TIME_ORDER = 'This must be later than the time before it.';
 

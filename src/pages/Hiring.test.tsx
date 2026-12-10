@@ -93,6 +93,50 @@ describe('creating a posting', () => {
   });
 });
 
+describe('role templates', () => {
+  it('fills a role in from one saved earlier', async () => {
+    renderAt('/organiser/hiring');
+
+    await userEvent.selectOptions(await screen.findByLabelText('Saved role for role 1'), 'Check-in (2 tasks)');
+    await userEvent.click(screen.getByRole('button', { name: 'Use saved role' }));
+
+    expect(screen.getByLabelText('Role name')).toHaveValue('Check-in');
+    expect(screen.getByLabelText('Meeting place')).not.toHaveValue('');
+    const titles = screen.getAllByLabelText('Task title');
+    expect(titles.map((title) => (title instanceof HTMLInputElement ? title.value : ''))).toEqual([
+      'Check-in lead',
+      'Check-in buddy',
+    ]);
+    expect(screen.getByText('Role 1 filled in from the saved Check-in role.')).toBeInTheDocument();
+  });
+
+  it('saves a ticked role so the next posting can start from it', async () => {
+    renderAt('/organiser/hiring');
+    await screen.findByRole('heading', { name: 'Hiring' });
+    await fillEvent();
+    await fillFirstTask();
+    await userEvent.click(screen.getByRole('checkbox', { name: /Save this role as a template/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Create posting' }));
+    await screen.findByText(/Robotics Open Day is open for volunteers/);
+
+    await userEvent.click(screen.getByRole('link', { name: /Hiring/ }));
+
+    const picker = await screen.findByLabelText('Saved role for role 1');
+    expect(await within(picker).findByRole('option', { name: 'Front of house (1 task)' })).toBeInTheDocument();
+  });
+
+  it('keeps a posting out of the templates unless the box is ticked', async () => {
+    renderAt('/organiser/hiring');
+    await screen.findByRole('heading', { name: 'Hiring' });
+    await fillEvent();
+    await fillFirstTask();
+    await userEvent.click(screen.getByRole('button', { name: 'Create posting' }));
+    await screen.findByText(/Robotics Open Day is open for volunteers/);
+
+    expect(loadState().templates.map((template) => template.name)).toEqual(['Check-in', 'Floor']);
+  });
+});
+
 describe('a task that needs more than one person', () => {
   it('is offered to as many applicants as it has seats', async () => {
     const state = loadState();
