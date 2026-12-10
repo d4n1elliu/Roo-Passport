@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { Button, Card, Facts, Fieldset, Metric, Option, PageHeader, Pill, Toolbar } from '../components/ui';
 import {
   EVENTS,
@@ -66,7 +66,11 @@ export function Volunteer() {
         <Card title="Your track record">
           <div className="grid grid-cols-3 gap-3">
             <Metric label="Events done" value={m.events} />
-            <Metric label="Show-up rate" value={percent(m.showUp)} hint={m.showUp === null ? 'No history yet' : undefined} />
+            <Metric
+              label="Show-up rate"
+              value={percent(m.showUp)}
+              hint={m.showUp === null ? 'No history yet' : undefined}
+            />
             <Metric
               label="On-time rate"
               value={percent(m.punctuality)}
@@ -174,10 +178,16 @@ function ConfirmTask({ role: roleId, info, onBack }: { role: RoleId; info: Event
   const toggle = (slot: SlotId) =>
     setSlots((current) => (current.includes(slot) ? current.filter((s) => s !== slot) : [...current, slot]));
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = (e: SubmitEvent) => {
     e.preventDefault();
-    if (!ack) return setError('Tick the briefing box to confirm you have read it.');
-    if (slots.length === 0) return setError('Choose at least one time you are available.');
+    if (!ack) {
+      setError('Tick the briefing box to confirm you have read it.');
+      return;
+    }
+    if (slots.length === 0) {
+      setError('Choose at least one time you are available.');
+      return;
+    }
     const request: TaskRequest = { role: roleId, slots: SLOT_IDS.filter((s) => slots.includes(s)), briefingAck: true };
     act((draft) => {
       draft.rosters[event].requests[person] = request;

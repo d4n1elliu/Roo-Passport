@@ -5,7 +5,6 @@ import {
   CRITERION_IDS,
   DEFAULT_WEIGHTS,
   EVENT_IDS,
-  EVENTS,
   PEOPLE,
   PERSON_IDS,
   ROLE_IDS,
@@ -41,13 +40,13 @@ export interface Assignment {
   late: boolean;
 }
 
-export interface Roster {
+interface Roster {
   requests: Partial<Record<PersonId, TaskRequest>>;
   assignments: Partial<Record<RoleId, Assignment>>;
   released: PersonId[];
 }
 
-export interface PassportRecord {
+interface PassportRecord {
   person: PersonId;
   /** Set for shifts verified in this demo; null for seeded past events. */
   event: EventId | null;
@@ -61,7 +60,7 @@ export interface PassportRecord {
   feedback: boolean;
 }
 
-export interface GameResult {
+interface GameResult {
   person: PersonId;
   event: EventId | null;
   eventName: string;
@@ -101,8 +100,10 @@ export function isAppState(value: unknown): value is AppState {
   const { rosters, records, games, weights } = value;
   if (!isObject(rosters) || !Array.isArray(records) || !Array.isArray(games) || !isObject(weights)) return false;
   if (!CRITERION_IDS.every((c) => typeof weights[c] === 'number')) return false;
-  if (!records.every((r) => isObject(r) && isPerson(r.person) && isRole(r.role) && typeof r.points === 'number')) return false;
-  if (!games.every((g) => isObject(g) && isPerson(g.person) && isRole(g.role) && typeof g.score === 'number')) return false;
+  if (!records.every((r) => isObject(r) && isPerson(r.person) && isRole(r.role) && typeof r.points === 'number'))
+    return false;
+  if (!games.every((g) => isObject(g) && isPerson(g.person) && isRole(g.role) && typeof g.score === 'number'))
+    return false;
   return EVENT_IDS.every((e) => {
     const roster = rosters[e];
     if (!isObject(roster) || !isObject(roster.requests) || !isObject(roster.assignments)) return false;
@@ -199,12 +200,7 @@ export function assignmentOf(
 const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 
 /** Each criterion scored 0–1 for one applicant and one task. */
-export function criterionScores(
-  state: AppState,
-  event: EventId,
-  person: PersonId,
-  role: RoleId,
-): Record<CriterionId, number> {
+function criterionScores(state: AppState, event: EventId, person: PersonId, role: RoleId): Record<CriterionId, number> {
   const m = metrics(state, person);
   const request = state.rosters[event].requests[person];
   const who = PEOPLE[person];
@@ -230,13 +226,13 @@ export function criterionScores(
   };
 }
 
-export interface Match {
+interface Match {
   /** 0–100, rounded. */
   total: number;
   scores: Record<CriterionId, number>;
 }
 
-export function matchScore(state: AppState, event: EventId, person: PersonId, role: RoleId): Match {
+function matchScore(state: AppState, event: EventId, person: PersonId, role: RoleId): Match {
   const scores = criterionScores(state, event, person, role);
   let weighted = 0;
   let weights = 0;
@@ -257,7 +253,7 @@ const byRank = (a: { person: PersonId; total: number }, b: { person: PersonId; t
 
 export type LeaderboardFilter = 'chosen' | RoleId;
 
-export type RowAction = { kind: 'offer' } | { kind: 'status'; label: string; tone: Tone };
+type RowAction = { kind: 'offer' } | { kind: 'status'; label: string; tone: Tone };
 
 export interface LeaderboardRow {
   rank: number;
@@ -440,7 +436,12 @@ export function decodeSnapshot(code: string): Snapshot | null {
     for (const s of shifts) {
       if (!isObject(s)) return null;
       const { event, date, role, points: pts } = s;
-      if (typeof event !== 'string' || typeof date !== 'string' || typeof role !== 'string' || typeof pts !== 'number') {
+      if (
+        typeof event !== 'string' ||
+        typeof date !== 'string' ||
+        typeof role !== 'string' ||
+        typeof pts !== 'number'
+      ) {
         return null;
       }
       clean.push({ event, date, role, points: pts });
@@ -450,5 +451,3 @@ export function decodeSnapshot(code: string): Snapshot | null {
     return null;
   }
 }
-
-export const eventName = (event: EventId): string => EVENTS[event].name;
