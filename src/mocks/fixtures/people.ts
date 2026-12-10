@@ -16,6 +16,8 @@ interface Person {
   daysWaiting: number;
   skills: string[];
   leadExperience: boolean;
+  /** Whether they belong to the MLAI community, for postings restricted to its members. */
+  mlaiMember: boolean;
   /** Reliability before this demo starts. `attended` matches the person's past records below. */
   track: Track;
   memberNo: string;
@@ -29,6 +31,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     daysWaiting: 28,
     skills: ['Guest welcome'],
     leadExperience: false,
+    mlaiMember: true,
     track: { committed: 0, attended: 0, onTime: 0, released: 0 },
     memberNo: '0428',
   },
@@ -39,6 +42,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     daysWaiting: 6,
     skills: ['Team coordination', 'Guest welcome'],
     leadExperience: true,
+    mlaiMember: false,
     track: { committed: 5, attended: 5, onTime: 5, released: 0 },
     memberNo: '0107',
   },
@@ -49,6 +53,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     daysWaiting: 12,
     skills: ['Guest welcome'],
     leadExperience: false,
+    mlaiMember: true,
     track: { committed: 0, attended: 0, onTime: 0, released: 0 },
     memberNo: '0431',
   },
@@ -59,6 +64,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     daysWaiting: 21,
     skills: ['Event operations'],
     leadExperience: false,
+    mlaiMember: true,
     track: { committed: 4, attended: 3, onTime: 3, released: 1 },
     memberNo: '0215',
   },
@@ -69,6 +75,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     daysWaiting: 9,
     skills: ['Event operations', 'Guest welcome'],
     leadExperience: false,
+    mlaiMember: true,
     track: { committed: 5, attended: 2, onTime: 1, released: 1 },
     memberNo: '0302',
   },
@@ -79,6 +86,7 @@ export const PEOPLE: Record<PersonId, Person> = {
     daysWaiting: 15,
     skills: ['Event operations'],
     leadExperience: false,
+    mlaiMember: true,
     track: { committed: 4, attended: 4, onTime: 3, released: 0 },
     memberNo: '0188',
   },

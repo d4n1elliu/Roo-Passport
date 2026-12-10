@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ShiftStatusSchema } from './participation';
-import { GateSchema } from './posting';
+import { GateSchema, POSTING_OPTIONS } from './posting';
 
 const RosterShiftSchema = z.object({
   id: z.string(),
@@ -32,6 +32,7 @@ export const RosterSchema = z.object({
   date: z.iso.date().nullable(),
   applicantCount: z.number(),
   tasks: z.array(RosterTaskSchema),
+  ...POSTING_OPTIONS,
 });
 
 export type Roster = z.infer<typeof RosterSchema>;
@@ -54,6 +55,8 @@ const LeaderboardRowSchema = z.object({
   volunteerId: z.string(),
   name: z.string(),
   daysWaiting: z.number(),
+  /** True when the posting ranks this applicant ahead of the rest as a first-time volunteer. */
+  prioritised: z.boolean(),
   /** The task this row is scored against. */
   scoredTask: TaskRefSchema,
   chosenTask: TaskRefSchema,

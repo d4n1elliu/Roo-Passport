@@ -194,6 +194,8 @@ export const seedPostings = (): MockPosting[] =>
       scenarios: SCENARIOS[taskId],
     })),
     weights: { ...DEFAULT_WEIGHTS },
+    prioritiseFirstTimers: false,
+    mlaiMembersOnly: false,
     applications: structuredClone(SEED_APPLICATIONS),
     shifts: [],
     released: [],

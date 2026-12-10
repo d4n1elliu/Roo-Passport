@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { postingPath } from '../api/postings';
 import { API_BASE_URL } from '../config';
 import { server } from '../mocks/server';
+import { loadState, saveState } from '../mocks/state';
 import { renderAt } from '../test/renderAt';
 import { SEED_POSTING_ID, seedShift } from '../test/seedShift';
 import { signInAs } from '../test/signInAs';
@@ -56,6 +57,36 @@ describe('choosing a task', () => {
 
     expect(await screen.findByRole('heading', { name: 'Choose a task' })).toBeInTheDocument();
     expect(screen.getByText(/Application for Check-in buddy withdrawn/)).toBeInTheDocument();
+  });
+});
+
+describe('a posting for MLAI community members only', () => {
+  beforeEach(() => {
+    const state = loadState();
+    const posting = state.postings.find((p) => p.id === SEED_POSTING_ID);
+    if (!posting) throw new Error('The seed posting is missing.');
+    posting.mlaiMembersOnly = true;
+    // Alex starts with an application, which would show in place of the task board.
+    delete posting.applications.alex;
+    saveState(state);
+  });
+
+  it('tells a member about the restriction and lets them apply', async () => {
+    renderAt('/volunteer');
+
+    expect(await screen.findByText('Only MLAI community members can apply.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Select task: Check-in buddy' })).toBeEnabled();
+  });
+
+  it('stops a volunteer who is not a member from applying', async () => {
+    signInAs('alex');
+    renderAt('/volunteer');
+
+    const blocked = await screen.findAllByRole('button', { name: 'MLAI community members only' });
+    expect(blocked).toHaveLength(3);
+    blocked.forEach((button) => {
+      expect(button).toBeDisabled();
+    });
   });
 });
 

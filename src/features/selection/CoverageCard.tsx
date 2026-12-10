@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Roster, RosterShift, RosterTask } from '../../api/schemas/selection';
 import { Button, Card, Pill, Toolbar, selectClass } from '../../components/ui';
-import { GATE_TEXT } from '../postings';
+import { GATE_TEXT, optionNotes } from '../postings';
 import { SHIFT_STATUS, VerifyForm } from '../shifts';
 import { useOffer, useSuggestedOffers } from './useSelection';
 
@@ -25,6 +25,11 @@ export function CoverageCard({ roster }: { roster: Roster }) {
         </Pill>
       }
     >
+      {optionNotes(roster).map((note) => (
+        <p key={note} className="mb-2 text-sm text-muted">
+          {note}
+        </p>
+      ))}
       <ul className="grid gap-3">
         {roster.tasks.map((task) => (
           <TaskRow key={task.id} postingId={roster.postingId} task={task} />
