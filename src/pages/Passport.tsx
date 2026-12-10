@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PATHS, certificatePath } from '../app/paths';
+import { PATHS, certificatePath, shiftCertificatePath } from '../app/paths';
 import type { Passport as PassportData } from '../api/schemas/passport';
 import { Button, ButtonLink, Card, Columns, Metric, PageHeader } from '../components/ui';
 import {
@@ -12,7 +12,9 @@ import {
   ReliabilityCard,
   ShareCard,
   SkillsCard,
+  encodeCertificate,
   encodeSnapshot,
+  toCertificate,
   toSnapshot,
   usePassport,
 } from '../features/passport';
@@ -102,7 +104,27 @@ function PassportDetails({ passport }: { passport: PassportData }) {
         }
       />
 
-      <HistoryCard records={passport.records} />
+      <HistoryCard
+        records={passport.records}
+        certificateLink={(recordIndex) => {
+          const certificate = toCertificate(passport, recordIndex);
+          const record = passport.records[recordIndex];
+          return (
+            certificate &&
+            record && (
+              <a
+                className="font-medium text-accent underline"
+                href={shiftCertificatePath(encodeCertificate(certificate))}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Certificate for ${record.eventName} (opens in a new tab)`}
+              >
+                View
+              </a>
+            )
+          );
+        }}
+      />
 
       <Columns>
         <SkillsCard skills={passport.skills} badges={passport.badges} />

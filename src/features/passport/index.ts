@@ -1,8 +1,10 @@
 export { BadgesCard } from './BadgesCard';
 export { BriefingHistory } from './BriefingHistory';
+export { decodeCertificate, encodeCertificate, toCertificate } from './certificate';
 export { EditProfile } from './EditProfile';
 export { EarnedMedals } from './EarnedMedals';
 export { HistoryCard } from './HistoryCard';
+export { LinkedInCard } from './LinkedInCard';
 export { PassportArcade } from './PassportArcade';
 export { PassportCard } from './PassportCard';
 export { PixelAvatar } from './PixelAvatar';

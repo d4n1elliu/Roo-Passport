@@ -258,6 +258,35 @@ describe('Passport', () => {
     expect(await screen.findByRole('heading', { name: 'Lex Chen' })).toBeInTheDocument();
   });
 
+  it('links each verified shift to its certificate, which opens without signing in', async () => {
+    signInAs('alex');
+    renderAt('/volunteer/passport');
+
+    const link = await screen.findByRole('link', { name: 'Certificate for LLM Study Group (opens in a new tab)' });
+    const path = link.getAttribute('href') ?? '';
+    expect(path).toMatch(/^\/certificates\/shifts\//);
+
+    cleanup();
+    localStorage.clear();
+    renderAt(path);
+
+    const certificate = within(await screen.findByRole('region', { name: 'Certificate' }));
+    expect(certificate.getByRole('heading', { name: 'Alex Chen' })).toBeInTheDocument();
+    expect(certificate.getByText('Check-in lead')).toBeInTheDocument();
+    expect(certificate.getByText('LLM Study Group')).toBeInTheDocument();
+    expect(certificate.getByText('VPC-0107-05')).toBeInTheDocument();
+
+    expect(screen.getByRole('heading', { name: 'Add to LinkedIn' })).toBeInTheDocument();
+    expect(screen.getByText('Check-in lead volunteer, LLM Study Group')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copy credential id' })).toBeInTheDocument();
+  });
+
+  it('refuses a certificate link that has been altered', async () => {
+    renderAt('/certificates/shifts/not-a-certificate');
+
+    expect(await screen.findByRole('heading', { name: 'This link does not work' })).toBeInTheDocument();
+  });
+
   it('shows the personal Passport code an organiser can scan', async () => {
     signInAs('maya');
     renderAt('/volunteer/passport');

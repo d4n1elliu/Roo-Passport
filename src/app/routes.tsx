@@ -5,7 +5,7 @@ import { RequireRole, RequireSession, RoleHome, SignInRoute } from './guards';
 import { NotAuthorisedPage } from './NotAuthorisedPage';
 import { NotFoundPage } from './NotFoundPage';
 import { PageLoading } from './PageLoading';
-import { CERTIFICATE_ROUTE, PATHS } from './paths';
+import { CERTIFICATE_ROUTE, PATHS, SHIFT_CERTIFICATE_ROUTE } from './paths';
 import { RouteError } from './RouteError';
 
 /** A route whose code is downloaded on first visit and which shows its own error screen if it fails. */
@@ -19,6 +19,10 @@ export const routes: RouteObject[] = [
   { path: PATHS.signIn, Component: SignInRoute },
   {
     ...page(CERTIFICATE_ROUTE, () => import('../pages/SharedPassport').then((m) => m.SharedPassport)),
+    HydrateFallback: PageLoading,
+  },
+  {
+    ...page(SHIFT_CERTIFICATE_ROUTE, () => import('../pages/Certificate').then((m) => m.Certificate)),
     HydrateFallback: PageLoading,
   },
   {
