@@ -38,5 +38,10 @@ export const PostingSchema = z.object({
   roles: z.array(RoleSchema),
 });
 
+/** Just enough of a posting to list it and choose it. */
+export const PostingSummarySchema = z.object({ id: z.string(), eventName: z.string() });
+
+export type PostingSummary = z.infer<typeof PostingSummarySchema>;
+
 export type Posting = z.infer<typeof PostingSchema>;
 export type PostingRole = Posting['roles'][number];

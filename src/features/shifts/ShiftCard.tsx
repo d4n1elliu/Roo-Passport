@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Shift } from '../../api/schemas/participation';
 import { Button, Card, Facts, Pill, Toolbar } from '../../components/ui';
-import { STATUS } from '../../lib/logic';
+import { SHIFT_STATUS } from './shiftStatus';
 import { useShiftActions } from './useShiftActions';
 
 export function ShiftCard({
@@ -21,7 +21,7 @@ export function ShiftCard({
   verifiedLinks: ReactNode;
 }) {
   const { release, checkIn, setLate } = useShiftActions(postingId, shift.id, roleTitle);
-  const status = STATUS[shift.status];
+  const status = SHIFT_STATUS[shift.status];
   const busy = release.isPending || checkIn.isPending || setLate.isPending;
 
   const releaseButton = (

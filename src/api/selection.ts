@@ -1,0 +1,36 @@
+import { get, post, put } from './client';
+import { postingPath } from './postings';
+import {
+  LeaderboardSchema,
+  OfferSchema,
+  RosterSchema,
+  SuggestedOffersSchema,
+  WeightsSchema,
+  type OfferInput,
+  type Weights,
+} from './schemas/selection';
+
+export const SCORE_AGAINST_PARAM = 'scoreAgainst';
+
+export const rosterPath = (postingId: string): string => `${postingPath(postingId)}/roster`;
+export const weightsPath = (postingId: string): string => `${postingPath(postingId)}/weights`;
+export const leaderboardPath = (postingId: string): string => `${postingPath(postingId)}/leaderboard`;
+export const offersPath = (postingId: string): string => `${postingPath(postingId)}/offers`;
+export const suggestedOffersPath = (postingId: string): string => `${offersPath(postingId)}/suggested`;
+
+export const getRoster = (postingId: string) => get(rosterPath(postingId), RosterSchema);
+
+export const getWeights = (postingId: string) => get(weightsPath(postingId), WeightsSchema);
+
+export const saveWeights = (postingId: string, weights: Weights) => put(weightsPath(postingId), weights, WeightsSchema);
+
+/** Scores every applicant against one role, or against the role each of them chose when none is given. */
+export function getLeaderboard(postingId: string, scoreAgainst: string | null) {
+  const query = scoreAgainst === null ? '' : `?${new URLSearchParams({ [SCORE_AGAINST_PARAM]: scoreAgainst })}`;
+  return get(`${leaderboardPath(postingId)}${query}`, LeaderboardSchema);
+}
+
+export const createOffer = (postingId: string, input: OfferInput) => post(offersPath(postingId), input, OfferSchema);
+
+export const sendSuggestedOffers = (postingId: string) =>
+  post(suggestedOffersPath(postingId), undefined, SuggestedOffersSchema);

@@ -2,7 +2,8 @@
 
 import { useId, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
-import type { Tone } from '../lib/logic';
+
+export type Tone = 'neutral' | 'success' | 'pending' | 'accent' | 'danger';
 
 export function PageHeader({ title, lead, aside }: { title: string; lead?: ReactNode; aside?: ReactNode }) {
   return (

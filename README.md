@@ -50,12 +50,12 @@ keeps working. `vercel.json` sends every address to `index.html` so a refresh on
 
 ## Mock API
 
-Sign-in, the event listings and the whole Volunteer page (tasks, applying, your shift, track record) go through the
-typed client in `src/api`. There is no backend yet, so [Mock Service Worker](https://mswjs.io) answers those requests
-in the browser from `src/mocks` and saves what changes to `localStorage`. The Organiser, Briefing game, Awards and
-Passport pages still read that saved roster directly and move onto the API in later changes. Authentication is mocked
-too: the demo accounts and their shared password live in `src/mocks/fixtures/accounts.ts`, and real sign-in comes
-with the backend.
+Every page gets its data through the typed client in `src/api`. There is no backend yet, so
+[Mock Service Worker](https://mswjs.io) answers those requests in the browser from `src/mocks`. The mock holds the
+logic a backend would (who is eligible, how applicants rank, what a verified shift is worth) and saves what changes
+to `localStorage`. The frontend never reads that storage or the fixtures itself. Authentication is mocked too: the
+demo accounts and their shared password live in `src/mocks/fixtures/accounts.ts`, and real sign-in comes with the
+backend.
 
 | Setting             | Default | What it does                                                    |
 | ------------------- | ------- | --------------------------------------------------------------- |
@@ -118,6 +118,8 @@ Each criterion is scored 0–1 for one applicant and one task:
 **Total = Σ(score × weight) ÷ Σ weights × 100**, rounded. Because the total is normalised, no score can exceed 100
 whatever the sliders are set to. Ties break by days waiting, then by name.
 
+Each event keeps its own weights, so changing the sliders for one event does not re-rank another.
+
 The same score drives every allocation path: **Send suggested offers**, the per-shift offer dropdown
 ("Name · 87/100 match") and the automatic replacement after a release. The reason and score are stored with the
 offer and shown to the volunteer.
@@ -142,28 +144,30 @@ Briefing Ace (3/3 first try).
 
 ## Code map
 
-| File                        | What it holds                                                                                                                                                                             |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/lib/data.ts`           | Typed seed data and rules: union ID types, type guards, people, events, roles, criteria, scenarios.                                                                                       |
-| `src/app/*`                 | The route table, the app shell with the sidebar, the per-route error screen and the not-found page.                                                                                       |
-| `src/api/*`                 | The typed API client, one file of endpoint functions per resource, and the Zod schemas the types are inferred from.                                                                       |
-| `src/mocks/*`               | Mock Service Worker handlers and the fixtures they serve. Used by the browser in development and by the tests.                                                                            |
-| `src/features/events`       | The event listings card. `index.ts` is the feature's public entry.                                                                                                                        |
-| `src/features/auth`         | The sign-in screen (React Hook Form with a Zod schema) and the session hooks.                                                                                                             |
-| `src/features/postings`     | The posting overview and task board.                                                                                                                                                      |
-| `src/features/applications` | The apply form (React Hook Form with a Zod schema) and the application card.                                                                                                              |
-| `src/features/shifts`       | The shift card: release, check in and running late.                                                                                                                                       |
-| `src/features/passport`     | The track record card.                                                                                                                                                                    |
-| `src/shared`                | Code any feature may use: the announcer behind the live status region, and date and percent formatting.                                                                                   |
-| `src/rules/*`               | The selection rules as plain functions with unit tests beside them: `metrics`, `ineligibleReason`, `criterionScores`, `matchTotal` and `compareRank`. No React and no app state.          |
-| `src/lib/logic.ts`          | The `AppState` shape and the functions that read it: `profile`, `metrics`, `leaderboard`, `candidates`, `offer`, plus snapshot encode/decode. Scoring is delegated to `src/rules`.        |
-| `src/lib/store.tsx`         | React context for the pages not yet on the API: the saved roster and the chosen event. `act(draft => message)` clones the roster, applies the change, saves it and announces the message. |
-| `src/lib/savedState.ts`     | Reads and writes the roster in `localStorage` under a versioned key. Shared by the store and the mock API, so each sees the other's changes.                                              |
-| `src/components/ui.tsx`     | Tailwind primitives: Card, Pill, Button, Toolbar, Columns, Fieldset, Option, Metric.                                                                                                      |
-| `src/pages/*`               | One component per view (Volunteer, Game, Awards, Passport, Organiser) and the read-only SharedPassport.                                                                                   |
-| `src/index.css`             | Tailwind v4 import, `@theme` design tokens, and the Passport card's layered gradients.                                                                                                    |
+| Where                       | What it holds                                                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/*`                 | The route table, the role guards, the app shell with the sidebar, the per-route error screen and the not-found page.                                                      |
+| `src/pages/*`               | One thin component per address. A page only picks which feature components to show.                                                                                       |
+| `src/features/auth`         | The sign-in screen and the session hooks.                                                                                                                                 |
+| `src/features/events`       | The event listings card.                                                                                                                                                  |
+| `src/features/postings`     | The posting overview, the task board and the "Demo event" picker.                                                                                                         |
+| `src/features/applications` | The apply form and the application card.                                                                                                                                  |
+| `src/features/shifts`       | The volunteer's shift card and the organiser's verify form.                                                                                                               |
+| `src/features/briefing`     | The briefing game.                                                                                                                                                        |
+| `src/features/selection`    | The organiser's tools: shift coverage, the criteria sliders and the leaderboard.                                                                                          |
+| `src/features/passport`     | Track record, tier, badges, standings, event history, and the shareable snapshot.                                                                                         |
+| `src/rules/*`               | Business rules as plain functions with unit tests beside them: scoring, ranking, eligibility, metrics, points, tiers and badges. No React and no stored state.            |
+| `src/api/*`                 | The typed API client, one file of endpoint functions per resource, and the Zod schemas the types are inferred from.                                                       |
+| `src/mocks/*`               | The mock API: handlers per resource, the saved state that stands in for a database, and the fixtures it starts from. Used by the browser in development and by the tests. |
+| `src/shared/*`              | Code any feature may use: the announcer behind the live status region, the loading and error wrapper, and date and percent formatting.                                    |
+| `src/components/ui.tsx`     | Tailwind primitives: Card, Pill, Button, Toolbar, Columns, Fieldset, Option, Metric.                                                                                      |
+| `src/index.css`             | Tailwind v4 import, `@theme` design tokens, and the Passport card's layered gradients.                                                                                    |
 
-Stack: React 19, TypeScript (strict), Tailwind CSS v4 via `@tailwindcss/vite`, Vite. No other runtime dependencies.
+Each feature folder has an `index.ts`, and other code imports a feature only through it. Forms use React Hook Form
+with a Zod schema that the mock also validates against.
+
+Stack: React 19, TypeScript (strict), Tailwind CSS v4, Vite, React Router, TanStack Query, React Hook Form, Zod and
+Mock Service Worker.
 
 ## Notes on the demo data
 
@@ -174,7 +178,7 @@ Stack: React 19, TypeScript (strict), Tailwind CSS v4 via `@tailwindcss/vite`, V
 - Sydney Festival, Vivid Sydney and City2Surf are real Sydney events, included as **demo rosters** with a link to
   the official site. The shift times, places and roles shown for them are invented, no dates are claimed, and this
   project is not affiliated with their organisers.
-- Bump the version in the storage key in `src/lib/savedState.ts` whenever `AppState` changes shape, so old saves are
+- Bump the version in the storage key in `src/mocks/state.ts` whenever `MockState` changes shape, so old saves are
   ignored rather than misread.
 
 ## Accessibility

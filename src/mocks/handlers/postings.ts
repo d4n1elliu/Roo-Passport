@@ -1,18 +1,23 @@
 import { http, HttpResponse } from 'msw/http';
-import { applicationsPath, myApplicationPath, participationPath, postingPath } from '../../api/postings';
+import { POSTINGS_PATH, applicationsPath, myApplicationPath, participationPath, postingPath } from '../../api/postings';
 import { ApplicationInputSchema, type Application } from '../../api/schemas/participation';
+import type { PostingSummary } from '../../api/schemas/posting';
 import { API_BASE_URL } from '../../config';
-import { SLOT_IDS, isEvent, isRole, isSlot } from '../../lib/data';
-import { assignmentOf, ineligibleReason } from '../../lib/logic';
-import { loadState, saveState } from '../../lib/savedState';
-import { forbidden, notFound, problem, volunteerFor } from '../auth';
+import { accountFor, conflict, forbidden, invalid, notFound, unauthorized, volunteerFor } from '../auth';
+import { EVENT_IDS, EVENTS, SLOT_IDS, isEvent, isRole, isSlot } from '../fixtures/postings';
 import { toParticipation, toPosting } from '../mappers';
+import { assignmentOf, ineligibleReason } from '../selection';
+import { loadState, saveState } from '../state';
 
 const POSTING = ':postingId';
 
-const conflict = (detail: string) => problem(409, 'Cannot apply', detail);
-
 export const postingHandlers = [
+  http.get(`${API_BASE_URL}${POSTINGS_PATH}`, ({ request }) => {
+    if (!accountFor(request)) return unauthorized();
+    const summaries: PostingSummary[] = EVENT_IDS.map((id) => ({ id, eventName: EVENTS[id].name }));
+    return HttpResponse.json(summaries);
+  }),
+
   http.get(`${API_BASE_URL}${postingPath(POSTING)}`, ({ request, params }) => {
     const person = volunteerFor(request);
     if (!person) return forbidden();
@@ -36,7 +41,7 @@ export const postingHandlers = [
     if (!isEvent(postingId)) return notFound('posting');
 
     const input = ApplicationInputSchema.safeParse(await request.json());
-    if (!input.success) return problem(400, 'Invalid application', 'Check the task, briefing box and availability.');
+    if (!input.success) return invalid('Check the task, briefing box and availability.');
     const { roleId, slotIds } = input.data;
     if (!isRole(roleId) || !slotIds.every(isSlot)) return notFound('task or time');
 

@@ -15,10 +15,14 @@ export const ApplicationSchema = z.object({
 
 export type Application = z.infer<typeof ApplicationSchema>;
 
+export const ShiftStatusSchema = z.enum(['offered', 'confirmed', 'checked-in', 'verified']);
+
+export type ShiftStatus = z.infer<typeof ShiftStatusSchema>;
+
 export const ShiftSchema = z.object({
   id: z.string(),
   roleId: z.string(),
-  status: z.enum(['offered', 'confirmed', 'checked-in', 'verified']),
+  status: ShiftStatusSchema,
   /** Why this volunteer was offered the shift, including their match score. */
   offerReason: z.string(),
   late: z.boolean(),

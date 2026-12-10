@@ -1,12 +1,12 @@
 import { NavLink, Outlet } from 'react-router';
 import type { Role } from '../api/schemas/session';
 import { Brand } from '../components/Brand';
-import { Button, selectClass } from '../components/ui';
+import { Button } from '../components/ui';
 import { useSignOut, useUser } from '../features/auth';
-import { EVENT_IDS, EVENTS, isEvent } from '../lib/data';
-import { StoreProvider, useStore } from '../lib/store';
+import { PostingPicker, SelectedPostingProvider, useSelectedPostingId } from '../features/postings';
 import { AnnouncerProvider, useAnnouncement } from '../shared/announcer';
 import { PATHS } from './paths';
+import { useResetDemo } from './useResetDemo';
 
 const NAV: Record<Role, { to: string; label: string; icon: string }[]> = {
   volunteer: [
@@ -23,15 +23,15 @@ const ROLE_LABEL: Record<Role, string> = { volunteer: 'Volunteer', organiser: 'O
 export function AppShell() {
   return (
     <AnnouncerProvider>
-      <StoreProvider>
+      <SelectedPostingProvider>
         <Workspace />
-      </StoreProvider>
+      </SelectedPostingProvider>
     </AnnouncerProvider>
   );
 }
 
 function Workspace() {
-  const { event } = useStore();
+  const postingId = useSelectedPostingId();
   const announcement = useAnnouncement();
   const user = useUser();
 
@@ -58,7 +58,7 @@ function Workspace() {
             {announcement}
           </p>
           {/* Keyed so page-local UI (open panels, form fields, game progress) resets with the context. */}
-          <div key={`${user.id}:${event}`}>
+          <div key={`${user.id}:${postingId}`}>
             <Outlet />
           </div>
         </div>
@@ -68,7 +68,7 @@ function Workspace() {
 }
 
 function Sidebar() {
-  const { event, setEvent, reset } = useStore();
+  const reset = useResetDemo();
   const user = useUser();
   const signOut = useSignOut();
 
@@ -97,22 +97,7 @@ function Sidebar() {
           </ul>
         </nav>
 
-        <label className="grid min-w-0 gap-1">
-          <span className="text-xs font-medium text-muted">Demo event</span>
-          <select
-            className={selectClass}
-            value={event}
-            onChange={(e) => {
-              if (isEvent(e.target.value)) setEvent(e.target.value);
-            }}
-          >
-            {EVENT_IDS.map((id) => (
-              <option key={id} value={id}>
-                {EVENTS[id].name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <PostingPicker />
 
         <div className="grid gap-2 md:mt-auto">
           <p className="text-sm leading-tight">
@@ -127,7 +112,14 @@ function Sidebar() {
           >
             Sign out
           </Button>
-          <Button onClick={reset}>Reset demo</Button>
+          <Button
+            disabled={reset.isPending}
+            onClick={() => {
+              reset.mutate();
+            }}
+          >
+            Reset demo
+          </Button>
           <p className="hidden text-xs text-muted md:block">Fictional people. Saved in this browser only.</p>
         </div>
       </div>
