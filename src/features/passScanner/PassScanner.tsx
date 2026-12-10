@@ -5,16 +5,21 @@ import { CheckInInputSchema, type CheckInInput } from '../../api/schemas/checkIn
 import { Button, Card, TextField, Toolbar } from '../../components/ui';
 import { useAnnounce } from '../../shared/announcer';
 import { readQr } from './readQr';
-import { useCheckIn } from './useCheckIn';
 import { useQrCamera } from './useQrCamera';
 
 /**
- * How an organiser checks a volunteer in: by pointing the camera at their pass, uploading a picture of it, or
- * typing its code. All three end in the same check-in.
+ * How an organiser reads a volunteer's pass: by pointing the camera at it, uploading a picture of it, or typing
+ * its code. All three hand the code to `onCode`, which answers whether the pass was accepted.
  */
-export function PassScanner({ postingId }: { postingId: string }) {
+export function PassScanner({
+  busy,
+  onCode,
+}: {
+  /** True while an earlier code is still being checked. */
+  busy: boolean;
+  onCode: (code: string) => Promise<boolean>;
+}) {
   const announce = useAnnounce();
-  const checkIn = useCheckIn(postingId);
   const [cameraOn, setCameraOn] = useState(false);
   const {
     register,
@@ -27,7 +32,7 @@ export function PassScanner({ postingId }: { postingId: string }) {
     cameraOn,
     (code) => {
       setCameraOn(false);
-      checkIn.mutate(code);
+      void onCode(code);
     },
     (message) => {
       setCameraOn(false);
@@ -35,12 +40,9 @@ export function PassScanner({ postingId }: { postingId: string }) {
     },
   );
 
-  const submit = handleSubmit(({ passCode }) => {
-    checkIn.mutate(passCode, {
-      onSuccess: () => {
-        reset();
-      },
-    });
+  const submit = handleSubmit(async ({ passCode }) => {
+    // A refused code stays in the field so it can be corrected.
+    if (await onCode(passCode)) reset();
   });
 
   const readImage = async (change: ChangeEvent<HTMLInputElement>) => {
@@ -52,7 +54,7 @@ export function PassScanner({ postingId }: { postingId: string }) {
       const image = await createImageBitmap(file);
       const code = await readQr(image, image.width, image.height);
       image.close();
-      if (code) checkIn.mutate(code);
+      if (code) await onCode(code);
       else announce('No QR code found in this image.');
     } catch {
       announce('Could not read this image. Try a PNG or type the pass code.');
@@ -78,7 +80,7 @@ export function PassScanner({ postingId }: { postingId: string }) {
             {...register('passCode')}
           />
         </div>
-        <Button type="submit" variant="primary" disabled={checkIn.isPending}>
+        <Button type="submit" variant="primary" disabled={busy}>
           Verify pass and check in
         </Button>
       </form>

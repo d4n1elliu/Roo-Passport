@@ -195,6 +195,7 @@ export const shiftHandlers = [
       hours: posting.hours,
       points,
       ...input.data,
+      stamp: false,
     });
     saveState(state);
     return HttpResponse.json({ pointsAwarded: points });

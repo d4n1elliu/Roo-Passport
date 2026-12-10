@@ -1,3 +1,9 @@
+export interface DrillResult {
+  seconds: number;
+  /** Tasks taken to a wrong station along the way. */
+  retries: number;
+}
+
 export interface Station {
   id: string;
   name: string;

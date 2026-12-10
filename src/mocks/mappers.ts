@@ -3,6 +3,7 @@
 import type { Briefing, RelayRound } from '../api/schemas/briefing';
 import type { EventMetrics } from '../api/schemas/eventMetrics';
 import type { VolunteerMetrics } from '../api/schemas/metrics';
+import type { Mission, MissionStampResult } from '../api/schemas/mission';
 import type { Participation, Shift } from '../api/schemas/participation';
 import type { Passport } from '../api/schemas/passport';
 import type { NewPosting, Posting } from '../api/schemas/posting';
@@ -12,8 +13,9 @@ import { TIERS, nextTierFor, tierFor } from '../rules/points';
 import { formatTime } from '../shared/lib/formatDate';
 import { BADGE_TEXT } from './fixtures/badges';
 import { GENERIC_EXCEPTION, PRACTICE_INTRO, PUBLISHED_RELAYS, RELAY_EXCEPTIONS } from './fixtures/relay';
+import { MISSION } from './fixtures/mission';
 import { PEOPLE, PERSON_IDS, type PersonId } from './fixtures/people';
-import { FLOOR } from './fixtures/postings';
+import { FLOOR, SEED_TASKS } from './fixtures/postings';
 import {
   candidates,
   hasOpenSeat,
@@ -369,6 +371,28 @@ export function toLeaderboard(state: MockState, posting: MockPosting, scoreAgain
 const pointsOf = (state: MockState, person: PersonId): number =>
   state.records.filter((r) => r.person === person).reduce((sum, r) => sum + r.points, 0);
 
+export function toMission(): Mission {
+  const candidate = (person: PersonId) => ({ volunteerId: person, name: PEOPLE[person].name });
+  return {
+    eventName: MISSION.event.name,
+    listingUrl: MISSION.event.listingUrl,
+    taskTitle: SEED_TASKS.buddy.title,
+    duties: SEED_TASKS.buddy.duties,
+    meetingPlace: MISSION.meetingPlace,
+    meetTime: MISSION.meetTime,
+    lateTime: MISSION.lateTime,
+    hours: MISSION.hours,
+    leadName: PEOPLE[MISSION.lead].name,
+    buddy: candidate(MISSION.buddy),
+    waitlist: MISSION.waitlist.map(candidate),
+  };
+}
+
+export function toMissionStampResult(state: MockState, person: PersonId): MissionStampResult {
+  const points = pointsOf(state, person);
+  return { points, tier: tierFor(points)?.name ?? null };
+}
+
 export function toPassport(state: MockState, person: PersonId): Passport {
   const records = state.records.filter((r) => r.person === person);
   const briefings = state.briefings.filter((b) => b.person === person);
@@ -396,16 +420,19 @@ export function toPassport(state: MockState, person: PersonId): Passport {
       progress: { count: progress[id], goal: BADGE_GOALS[id] },
     })),
     skills: skillNames.map((name) => ({ name, verified: verifiedSkills.has(name) })),
-    records: records.map(({ eventName, date, taskTitle, hours, points: awarded, onTime, mentored, feedback }) => ({
-      eventName,
-      date,
-      taskTitle,
-      hours,
-      points: awarded,
-      onTime,
-      mentored,
-      feedback,
-    })),
+    records: records.map(
+      ({ eventName, date, taskTitle, hours, points: awarded, onTime, mentored, feedback, stamp }) => ({
+        eventName,
+        date,
+        taskTitle,
+        hours,
+        points: awarded,
+        onTime,
+        mentored,
+        feedback,
+        stamp,
+      }),
+    ),
     briefings: briefings.map(({ eventName, taskTitle, score, outOf }) => ({ eventName, taskTitle, score, outOf })),
   };
 }

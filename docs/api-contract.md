@@ -496,20 +496,20 @@ The signed-in volunteer's portable record. Volunteers only.
 
 **Response `200`**: `Passport`
 
-| Field       | Type                   | Notes                                                                                                                                                  |
-| ----------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `name`      | string                 |                                                                                                                                                        |
-| `avatar`    | string                 | Which colours the volunteer's pixel character wears: `coral`, `teal`, `yellow`, `blue`, `orange` or `pink`. The client draws an unknown value in teal. |
-| `memberNo`  | string                 |                                                                                                                                                        |
-| `points`    | number                 |                                                                                                                                                        |
-| `hours`     | number                 |                                                                                                                                                        |
-| `tier`      | string \| null         | `null` below the first tier                                                                                                                            |
-| `nextTier`  | `{ name, at }` \| null | `null` at the top tier                                                                                                                                 |
-| `tiers`     | `{ name, at }[]`       | Every tier, lowest first                                                                                                                               |
-| `badges`    | object[]               | `{ id, name, how, earned, progress: { count, goal } }`. `count` never passes `goal`; the badge is earned when they are equal                           |
-| `skills`    | object[]               | `{ name, verified }`. Verified means used on a verified shift                                                                                          |
-| `records`   | object[]               | Verified shifts, oldest first: `{ eventName, date, taskTitle, hours, points, onTime, mentored, feedback }`                                             |
-| `briefings` | object[]               | Oldest first: `{ eventName, taskTitle, score, outOf }`                                                                                                 |
+| Field       | Type                   | Notes                                                                                                                                                                                  |
+| ----------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`      | string                 |                                                                                                                                                                                        |
+| `avatar`    | string                 | Which colours the volunteer's pixel character wears: `coral`, `teal`, `yellow`, `blue`, `orange` or `pink`. The client draws an unknown value in teal.                                 |
+| `memberNo`  | string                 |                                                                                                                                                                                        |
+| `points`    | number                 |                                                                                                                                                                                        |
+| `hours`     | number                 |                                                                                                                                                                                        |
+| `tier`      | string \| null         | `null` below the first tier                                                                                                                                                            |
+| `nextTier`  | `{ name, at }` \| null | `null` at the top tier                                                                                                                                                                 |
+| `tiers`     | `{ name, at }[]`       | Every tier, lowest first                                                                                                                                                               |
+| `badges`    | object[]               | `{ id, name, how, earned, progress: { count, goal } }`. `count` never passes `goal`; the badge is earned when they are equal                                                           |
+| `skills`    | object[]               | `{ name, verified }`. Verified means used on a verified shift                                                                                                                          |
+| `records`   | object[]               | Verified shifts, oldest first: `{ eventName, date, taskTitle, hours, points, onTime, mentored, feedback, stamp }`. `stamp` is true for a shift recorded by the Shift Missions scenario |
+| `briefings` | object[]               | Oldest first: `{ eventName, taskTitle, score, outOf }`                                                                                                                                 |
 
 ### `GET /volunteers/standings`
 
@@ -523,3 +523,23 @@ Puts the demo back to its starting state. Any signed-in user. Like `GET /auth/de
 development servers only, and a production API should not have it.
 
 **Response `204`** with no body.
+
+### `GET /demo/mission`
+
+The cast and details of the scripted Shift Missions scenario. Any signed-in user. Demo and development servers only.
+
+**Response `200`**: `{ eventName, listingUrl, taskTitle, duties: string[], meetingPlace, meetTime, lateTime, hours, leadName, buddy, waitlist }`.
+Times are 24-hour `HH:mm`. `buddy` holds the place when the scenario starts and `waitlist` is who is offered it
+next, in order; each is `{ volunteerId, name }`. The scenario itself runs in the client and is not saved.
+
+### `POST /demo/mission/stamps`
+
+Records the scenario's verified shift as an event stamp in a volunteer's Passport. Any signed-in user. Demo and
+development servers only.
+
+**Request**: `{ "volunteerId": string, "onTime": boolean }`. The volunteer must be one of the mission's cast.
+
+**Response `200`**: `{ "points": number, "tier": string | null }`, the volunteer's Passport totals with the stamp
+counted. A volunteer is stamped once: a repeat request changes nothing and returns the same totals.
+
+**Errors**: `400` when the volunteer is not in the mission.
