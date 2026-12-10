@@ -69,10 +69,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState(loadState);
   const [ui, setUi] = useState(loadUi);
   const [announcement, setAnnouncement] = useState('');
-
-  // The refs are the source of truth for writes. `act` runs in event handlers (never inside a
-  // setState updater), so each call clones, changes and saves exactly once, even under StrictMode,
-  // and two calls in the same tick build on each other instead of on a stale render.
   const stateRef = useRef(state);
   const uiRef = useRef(ui);
 
