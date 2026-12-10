@@ -22,10 +22,7 @@ export function Volunteer() {
 
   return (
     <>
-      <PageHeader
-        title={`Hi ${user.name.split(' ')[0]}`}
-        lead="Pick a task and tell us when you are free. Places are offered on open criteria, so everyone gets a fair go."
-      />
+      <PageHeader title={`Hi ${user.name.split(' ')[0]}`} lead="Pick a task and tell us when you are free." />
 
       <div className="grid gap-4">
         <PostingSection postingId={postingId} />
