@@ -1,3 +1,5 @@
+import type { LedgerKind } from './ledger';
+
 export const BADGE_IDS = [
   'first-shift',
   'reliable-volunteer',
@@ -17,22 +19,23 @@ export const BADGE_GOALS: Record<BadgeId, number> = {
 };
 
 interface BadgeHistory {
-  /** One entry per verified shift. */
-  shifts: { onTime: boolean; mentored: boolean; feedback: boolean }[];
+  /** The volunteer's ledger entries. Only merits count towards a badge. */
+  ledger: LedgerKind[];
   /** One entry per briefing played: scenarios right on the first try, and how many there were. */
   briefings: { score: number; outOf: number }[];
 }
 
 /**
- * How far a volunteer is towards each badge, counted from verified shifts and briefing results only. The count
+ * How far a volunteer is towards each badge, counted from ledger merits and briefing results only. The count
  * stops at the goal, so a badge is earned exactly when the two are equal.
  */
-export function badgeProgress({ shifts, briefings }: BadgeHistory): Record<BadgeId, number> {
+export function badgeProgress({ ledger, briefings }: BadgeHistory): Record<BadgeId, number> {
+  const count = (kind: LedgerKind) => ledger.filter((entry) => entry === kind).length;
   const tally: Record<BadgeId, number> = {
-    'first-shift': shifts.length,
-    'reliable-volunteer': shifts.filter((shift) => shift.onTime).length,
-    'newcomer-mentor': shifts.filter((shift) => shift.mentored).length,
-    'event-hero': shifts.filter((shift) => shift.feedback).length,
+    'first-shift': count('completion'),
+    'reliable-volunteer': count('on-time'),
+    'newcomer-mentor': count('mentored'),
+    'event-hero': count('feedback'),
     'briefing-ace': briefings.filter(({ score, outOf }) => score === outOf).length,
   };
   for (const id of BADGE_IDS) tally[id] = Math.min(tally[id], BADGE_GOALS[id]);

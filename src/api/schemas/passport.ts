@@ -2,6 +2,24 @@ import { z } from 'zod';
 import { PracticeSummarySchema } from './profile';
 import { RELIABILITY_TIERS } from '../../rules/reliability';
 
+/** Who recorded a ledger entry. `scenario` is the Shift Missions demo scenario. */
+export const LEDGER_SOURCES = ['organiser', 'volunteer', 'scenario'] as const;
+export type LedgerSource = (typeof LEDGER_SOURCES)[number];
+
+const LedgerEntrySchema = z.object({
+  eventName: z.string(),
+  /** The event's date, or null when it has not published one. */
+  date: z.iso.date().nullable(),
+  /** Positive for a merit, negative for a demerit. */
+  points: z.number(),
+  /** The volunteer's points after this entry. Never below zero, so a demerit may take less than `points`. */
+  balance: z.number(),
+  reason: z.string(),
+  source: z.enum(LEDGER_SOURCES),
+});
+
+export type LedgerEntry = z.infer<typeof LedgerEntrySchema>;
+
 const TierSchema = z.object({ name: z.string(), at: z.number() });
 
 const PassportRecordSchema = z.object({
@@ -38,6 +56,7 @@ export const PassportSchema = z.object({
   memberNo: z.string(),
   /** The volunteer's own code, which an organiser scans to add them to an event's applicants. */
   passportCode: z.string(),
+  /** The balance of `ledger`. */
   points: z.number(),
   hours: z.number(),
   /** null below the first tier. */
@@ -65,6 +84,8 @@ export const PassportSchema = z.object({
   practice: PracticeSummarySchema,
   records: z.array(PassportRecordSchema),
   briefings: z.array(BriefingRecordSchema),
+  /** Every merit and demerit, oldest first. Points, tier and all badges but the briefing one come from it. */
+  ledger: z.array(LedgerEntrySchema),
 });
 
 export type Passport = z.infer<typeof PassportSchema>;

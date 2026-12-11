@@ -37,7 +37,7 @@ describe('routes for a signed-in volunteer', () => {
     expect(document.title).toBe('Awards · Volunteer Passport');
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       'content',
-      'Your tier, badges and where you stand among volunteers.',
+      'Your tier, badges, points ledger and where you stand among volunteers.',
     );
 
     await userEvent.click(screen.getByRole('link', { name: 'Passport' }));

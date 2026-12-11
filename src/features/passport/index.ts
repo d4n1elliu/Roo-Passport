@@ -4,6 +4,7 @@ export { decodeCertificate, encodeCertificate, toCertificate } from './certifica
 export { EditProfile } from './EditProfile';
 export { EarnedMedals } from './EarnedMedals';
 export { HistoryCard } from './HistoryCard';
+export { LedgerCard } from './LedgerCard';
 export { LinkedInCard } from './LinkedInCard';
 export { PassportArcade } from './PassportArcade';
 export { PassportCard } from './PassportCard';

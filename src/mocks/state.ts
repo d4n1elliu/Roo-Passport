@@ -2,16 +2,18 @@ import { z } from 'zod';
 import { PracticeRunSchema, ProfileSchema } from '../api/schemas/profile';
 import { ScenarioSchema } from '../api/schemas/briefing';
 import { LateArrivalSchema, ShiftStatusSchema } from '../api/schemas/participation';
+import { LEDGER_SOURCES } from '../api/schemas/passport';
 import { GateSchema, POSTING_OPTIONS, RoleTemplateSchema } from '../api/schemas/posting';
 import { WeightsSchema } from '../api/schemas/weights';
+import { LEDGER_KINDS, meritsFor } from '../rules/ledger';
 import { pointsFor } from '../rules/points';
-import { SEED_GAMES, SEED_RECORDS } from './fixtures/history';
+import { SEED_GAMES, SEED_NO_SHOWS, SEED_RECORDS } from './fixtures/history';
 import { PERSON_IDS } from './fixtures/people';
 import { SEED_TASKS, seedPostings, seedTemplates } from './fixtures/postings';
 import { SCENARIOS } from './fixtures/scenarios';
 
 /** Bump the version when MockState changes shape, so stale saves are ignored rather than misread. */
-const STATE_KEY = 'volunteer-passport:mock:v12';
+const STATE_KEY = 'volunteer-passport:mock:v13';
 
 const PersonIdSchema = z.enum(PERSON_IDS);
 
@@ -97,6 +99,16 @@ const RecordSchema = z.object({
   stamp: z.boolean(),
 });
 
+const LedgerEntrySchema = z.object({
+  person: PersonIdSchema,
+  eventName: z.string(),
+  date: z.string().nullable(),
+  kind: z.enum(LEDGER_KINDS),
+  source: z.enum(LEDGER_SOURCES),
+});
+
+type MockLedgerEntry = z.infer<typeof LedgerEntrySchema>;
+
 const BriefingResultSchema = z.object({
   person: PersonIdSchema,
   postingId: z.string().nullable(),
@@ -113,6 +125,8 @@ const StateSchema = z.object({
   templates: z.array(RoleTemplateSchema),
   records: z.array(RecordSchema),
   briefings: z.array(BriefingResultSchema),
+  /** Every merit and demerit in the order it was recorded. Points are a volunteer's balance of these. */
+  ledger: z.array(LedgerEntrySchema),
   /** Display names and avatars volunteers have chosen. Anyone absent keeps what their account started with. */
   profiles: z.partialRecord(PersonIdSchema, ProfileSchema),
   /** Finished Doors Open practice runs, oldest first. */
@@ -120,6 +134,15 @@ const StateSchema = z.object({
 });
 
 export type MockState = z.infer<typeof StateSchema>;
+
+/** Past events' merits and no-shows in date order, so each volunteer's balance runs the way it happened. */
+function seedLedger(): MockLedgerEntry[] {
+  const merits = SEED_RECORDS.flatMap(({ person, eventName, date, ...recognition }) =>
+    meritsFor(recognition).map((kind): MockLedgerEntry => ({ person, eventName, date, kind, source: 'organiser' })),
+  );
+  const noShows = SEED_NO_SHOWS.map((missed): MockLedgerEntry => ({ ...missed, kind: 'no-show', source: 'organiser' }));
+  return [...merits, ...noShows].sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
+}
 
 function initialState(): MockState {
   return {
@@ -139,6 +162,7 @@ function initialState(): MockState {
       taskTitle: SEED_TASKS[task].title,
       outOf: SCENARIOS[task].length,
     })),
+    ledger: seedLedger(),
     profiles: {},
     practiceRuns: [],
   };

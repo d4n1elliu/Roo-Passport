@@ -17,14 +17,18 @@ export function useShiftActions(postingId: string, shiftId: string, taskTitle: s
 
   const release = useMutation({
     mutationFn: () => releaseShift(shiftId),
-    onSuccess: ({ replacedBy }) => {
-      announce(
-        replacedBy
-          ? `You released ${taskTitle}. ${replacedBy} was offered the place automatically.`
-          : `You released ${taskTitle}. Nobody eligible is waiting, so the shift is open again.`,
-      );
-      // A released spot also counts against the volunteer's track record.
-      return Promise.all([refreshPosting(), queryClient.invalidateQueries({ queryKey: queryKeys.myMetrics })]);
+    onSuccess: ({ replacedBy, pointsDeducted }) => {
+      const handedOn = replacedBy
+        ? `${replacedBy} was offered the place automatically.`
+        : 'Nobody eligible is waiting, so the shift is open again.';
+      const cost = pointsDeducted > 0 ? ` ${pointsDeducted} points were deducted for the short notice.` : '';
+      announce(`You released ${taskTitle}. ${handedOn}${cost}`);
+      // A released spot also counts against the volunteer's track record, and a late one against their points.
+      return Promise.all([
+        refreshPosting(),
+        queryClient.invalidateQueries({ queryKey: queryKeys.myMetrics }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.myPassport }),
+      ]);
     },
     onError,
   });

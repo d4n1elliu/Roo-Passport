@@ -2,10 +2,12 @@ import { http, HttpResponse } from 'msw/http';
 import { DEMO_DATA_PATH, MISSION_PATH, MISSION_STAMPS_PATH } from '../../api/demo';
 import { MissionStampInputSchema } from '../../api/schemas/mission';
 import { API_BASE_URL } from '../../config';
+import { meritsFor } from '../../rules/ledger';
 import { pointsFor } from '../../rules/points';
 import { accountFor, invalid, unauthorized } from '../auth';
 import { MISSION } from '../fixtures/mission';
 import { SEED_TASKS } from '../fixtures/postings';
+import { addToLedger } from '../ledger';
 import { toMission, toMissionStampResult } from '../mappers';
 import { loadState, resetState, saveState } from '../state';
 
@@ -42,6 +44,13 @@ export const demoHandlers = [
         ...recognition,
         stamp: true,
       });
+      addToLedger(
+        state,
+        person,
+        { eventName: MISSION.event.name, date: MISSION.event.startDate },
+        meritsFor(recognition),
+        'scenario',
+      );
       saveState(state);
     }
     return HttpResponse.json(toMissionStampResult(state, person));

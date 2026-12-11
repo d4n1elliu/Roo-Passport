@@ -222,6 +222,65 @@ describe('Awards', () => {
     expect(screen.getByText('5 of 5 earned')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Event Hero' }).closest('li')).toHaveTextContent('Earned');
   });
+
+  const ledgerCard = async () => {
+    const card = (await screen.findByRole('heading', { name: 'Points ledger' })).closest('section');
+    if (!card) throw new Error('No points ledger');
+    return within(card);
+  };
+
+  it('lists every entry behind the points with its reason, who recorded it and the balance', async () => {
+    signInAs('alex');
+    renderAt('/volunteer/awards');
+
+    const ledger = await ledgerCard();
+    expect(ledger.getByText('185 points')).toBeInTheDocument();
+    const [newest] = ledger.getAllByRole('row').slice(1);
+    expect(newest).toHaveTextContent('LLM Study Group');
+    expect(newest).toHaveTextContent('Positive feedback from the organiser');
+    expect(newest).toHaveTextContent('Organiser');
+    expect(newest).toHaveTextContent('+5');
+    expect(
+      within(newest ?? document.body)
+        .getAllByRole('cell')
+        .at(-1),
+    ).toHaveTextContent('185');
+  });
+
+  it('shows a demerit in the ledger and takes it off the points and tier', async () => {
+    const state = loadState();
+    state.ledger.push({
+      person: 'alex',
+      eventName: 'Community AI Night',
+      date: '2026-12-17',
+      kind: 'no-show',
+      source: 'organiser',
+    });
+    saveState(state);
+    signInAs('alex');
+    renderAt('/volunteer/awards');
+
+    const ledger = await ledgerCard();
+    const [newest] = ledger.getAllByRole('row').slice(1);
+    expect(newest).toHaveTextContent('Did not turn up for a confirmed shift');
+    expect(newest).toHaveTextContent('−20');
+    expect(ledger.getByText('165 points')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Progress to Gold' })).toHaveAttribute(
+      'aria-valuetext',
+      '165 of 110 points',
+    );
+  });
+
+  it('says so when the ledger is empty, and explains what earns and costs points', async () => {
+    signInAs('maya');
+    renderAt('/volunteer/awards');
+
+    const ledger = await ledgerCard();
+    expect(ledger.getByText(/No entries yet\./)).toBeInTheDocument();
+    const guide = screen.getByRole('heading', { name: 'How points work' }).closest('section');
+    expect(guide).toHaveTextContent('Not turning up for a confirmed shift−20');
+    expect(guide).toHaveTextContent('Your points never go below zero.');
+  });
 });
 
 describe('Passport', () => {
@@ -314,6 +373,13 @@ describe('Passport', () => {
     if (!posting) throw new Error('The seed posting is missing.');
     posting.released.push('alex');
     posting.noShows.push('alex');
+    state.ledger.push({
+      person: 'alex',
+      eventName: posting.eventName,
+      date: posting.date,
+      kind: 'no-show',
+      source: 'organiser',
+    });
     saveState(state);
     signInAs('alex');
     renderAt('/volunteer/passport');

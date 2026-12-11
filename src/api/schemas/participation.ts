@@ -62,6 +62,8 @@ export const LateInputSchema = z.object({ late: z.boolean() });
 export const ReleaseResultSchema = z.object({
   /** Name of the volunteer the place was offered to next, or null when nobody eligible was waiting. */
   replacedBy: z.string().nullable(),
+  /** Points taken off for releasing a confirmed spot at short notice. 0 when the release cost nothing. */
+  pointsDeducted: z.number(),
 });
 
 export type ReleaseResult = z.infer<typeof ReleaseResultSchema>;
