@@ -4,8 +4,8 @@ The backend for Roo Passport: an ASP.NET Core Web API on .NET 10 with PostgreSQL
 in [`docs/api-contract.md`](../docs/api-contract.md), which the frontend's mock already follows.
 
 So far it starts, reports its health, answers errors in the contract's format and accepts requests from the
-frontend's address. The business rules are written and tested, and no endpoint uses them yet. The database tables and
-the contract's endpoints come next.
+frontend's address. The business rules are written and tested, and the database has its tables and the demo's
+starting data. No endpoint reads them yet: sign-in and the contract's endpoints come next.
 
 ## Run it
 
@@ -25,6 +25,10 @@ dotnet user-secrets set "ConnectionStrings:Default" \
 dotnet run --project src/RooPassport.Api    # http://localhost:5065
 ```
 
+In development the API prepares the database as it starts: it creates or updates the tables, then loads the demo
+data if the database holds none. The first start on an empty database logs one failed query for
+`__EFMigrationsHistory`. That is the check for whether the tables exist yet, and it is expected.
+
 The connection string is kept by `dotnet user-secrets`, outside the repository. In production set the
 `ConnectionStrings__Default` environment variable instead.
 
@@ -38,29 +42,33 @@ The connection string is kept by `dotnet user-secrets`, outside the repository. 
 
 ```bash
 dotnet build                        # warnings are errors
-dotnet test                         # needs no database
+dotnet test                         # needs Docker running: the database tests start their own PostgreSQL
 dotnet format --verify-no-changes   # formatting and code style
 ```
 
 ## Settings
 
-| Setting                     | Where it comes from                          | What it is                                                           |
-| --------------------------- | -------------------------------------------- | -------------------------------------------------------------------- |
-| `ConnectionStrings:Default` | User secrets, or an environment variable     | The PostgreSQL connection string. The API will not start without it. |
-| `Cors:AllowedOrigins`       | `appsettings.json`, or environment variables | The frontend addresses allowed to call the API from a browser.       |
+| Setting                     | Where it comes from                          | What it is                                                                        |
+| --------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------- |
+| `ConnectionStrings:Default` | User secrets, or an environment variable     | The PostgreSQL connection string. The API will not start without it.              |
+| `Cors:AllowedOrigins`       | `appsettings.json`, or environment variables | The frontend addresses allowed to call the API from a browser.                    |
+| `Database:MigrateOnStartup` | `appsettings.json`, or environment variables | `true` prepares the database as the API starts. On in development, off otherwise. |
 
 In development the frontend's dev server, `http://localhost:5173`, is allowed.
 
 ## Layout
 
-| Where                            | What it holds                                                  |
-| -------------------------------- | -------------------------------------------------------------- |
-| `src/RooPassport.Api`            | The web API: startup, health checks and, later, the endpoints. |
-| `src/RooPassport.Domain`         | The business rules as plain C#, with no framework or database. |
-| `tests/RooPassport.Api.Tests`    | Tests that run the API in memory.                              |
-| `tests/RooPassport.Domain.Tests` | A test for every business rule.                                |
-| `Directory.Build.props`          | Build settings every project shares.                           |
-| `Directory.Packages.props`       | The version of every NuGet package, in one place.              |
+| Where                                    | What it holds                                                                   |
+| ---------------------------------------- | ------------------------------------------------------------------------------- |
+| `src/RooPassport.Api`                    | The web API: startup, health checks and, later, the endpoints.                  |
+| `src/RooPassport.Domain`                 | The business rules and the entities, as plain C# with no framework or database. |
+| `src/RooPassport.Infrastructure`         | The database: table mapping, migrations and the demo data.                      |
+| `tests/RooPassport.Api.Tests`            | Tests that run the API in memory.                                               |
+| `tests/RooPassport.Domain.Tests`         | A test for every business rule.                                                 |
+| `tests/RooPassport.Infrastructure.Tests` | Tests that migrate and seed a real PostgreSQL in Docker.                        |
+| `dotnet-tools.json`                      | The version of the `dotnet ef` migrations tool.                                 |
+| `Directory.Build.props`                  | Build settings every project shares.                                            |
+| `Directory.Packages.props`               | The version of every NuGet package, in one place.                               |
 
 ## Business rules
 
@@ -77,3 +85,32 @@ case for case, so both sides give the same answer. Change a rule in both places.
 | `Eligibility` | Who a task is open to.                                                               |
 | `Scoring`     | The six criterion scores for an applicant, and the weighted match score out of 100.  |
 | `Ranking`     | The order applicants are listed in.                                                  |
+
+## Database
+
+Entity Framework Core maps the entities in `RooPassport.Domain/Entities` to PostgreSQL. Tables and columns are
+`snake_case`, and a value from a fixed list is stored as the same words the API contract uses, such as `checked-in`.
+
+| Table                                                         | What it holds                                                                      |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `users`, `volunteer_profiles`                                 | Everyone in the demo, and what is known about each volunteer.                      |
+| `event_listings`                                              | The events page.                                                                   |
+| `postings`, `posting_slots`, `posting_tasks`                  | An event opened for volunteers: its time windows and tasks, with each task's quiz. |
+| `applications`, `application_also_tasks`, `application_slots` | Who asked for which task, and when they are available.                             |
+| `shifts`, `departures`                                        | Places offered and followed through, and volunteers who left a posting.            |
+| `shift_records`, `ledger_entries`, `briefing_scores`          | The Passport: verified shifts, merits and demerits, and quiz results.              |
+| `role_templates`, `role_template_tasks`                       | Roles kept to start later postings from.                                           |
+| `practice_runs`                                               | Finished practice runs.                                                            |
+
+After changing an entity or its mapping, write a migration and commit it. The command does not need a database:
+
+```bash
+dotnet tool restore     # once, to install dotnet ef
+dotnet ef migrations add <Name> --project src/RooPassport.Infrastructure --startup-project src/RooPassport.Infrastructure
+```
+
+To start again from the demo data, wipe the database from the repository root with `docker compose down -v`, start
+it with `docker compose up -d --wait`, and run the API.
+
+The demo data is the same as the frontend mock's, with two differences. Every volunteer has an email address, where
+the mock gives one to its three accounts only. Ids are generated, where the mock uses fixed words such as `ai-night`.

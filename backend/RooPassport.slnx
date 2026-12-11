@@ -2,9 +2,11 @@
   <Folder Name="/src/">
     <Project Path="src/RooPassport.Api/RooPassport.Api.csproj" />
     <Project Path="src/RooPassport.Domain/RooPassport.Domain.csproj" />
+    <Project Path="src/RooPassport.Infrastructure/RooPassport.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/RooPassport.Api.Tests/RooPassport.Api.Tests.csproj" />
     <Project Path="tests/RooPassport.Domain.Tests/RooPassport.Domain.Tests.csproj" />
+    <Project Path="tests/RooPassport.Infrastructure.Tests/RooPassport.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>

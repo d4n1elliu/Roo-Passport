@@ -11,11 +11,11 @@ in it are fictional. A backend is being built beside it and does not serve the a
 
 ## Project structure
 
-| Folder      | What it holds                                                                                                                                      |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frontend/` | The React app: its source, tests, configuration and `package.json`.                                                                                |
-| `backend/`  | The ASP.NET Core Web API, with the business rules in C#. It has no endpoints for the app's data yet: see [`backend/README.md`](backend/README.md). |
-| `docs/`     | The API contract the frontend's mock implements and the backend will implement.                                                                    |
+| Folder      | What it holds                                                                                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `frontend/` | The React app: its source, tests, configuration and `package.json`.                                                                                                                        |
+| `backend/`  | The ASP.NET Core Web API, with the business rules in C# and the PostgreSQL tables and demo data. It has no endpoints for the app's data yet: see [`backend/README.md`](backend/README.md). |
+| `docs/`     | The API contract the frontend's mock implements and the backend will implement.                                                                                                            |
 
 `docker-compose.yml` at the root starts PostgreSQL for the backend.
 
