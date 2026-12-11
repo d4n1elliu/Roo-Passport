@@ -31,7 +31,6 @@ export function SkillsRelay({
   rounds: Briefing['relay'];
   intro: Briefing['relayIntro'];
   links: Briefing['relayLinks'];
-  /** True while the finished briefing is being saved. */
   finishing: boolean;
   onDone: (result: RelayResult) => void;
 }) {

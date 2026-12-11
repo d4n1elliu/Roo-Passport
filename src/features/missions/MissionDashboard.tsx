@@ -30,7 +30,6 @@ export function MissionDashboard({
 }: {
   mission: Mission;
   state: MissionState;
-  /** True while the verified shift is being saved. */
   verifying: boolean;
   act: (action: MissionAction) => void;
   onVerify: () => void;

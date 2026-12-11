@@ -18,7 +18,6 @@ export const DEMERITS = { lateRelease: 5, lateUnflagged: 5, lateReplaced: 5, noS
 /** A confirmed spot released with less notice than this before the volunteers meet is a late release. */
 export const LATE_RELEASE_HOURS = 48;
 
-/** Merits are positive and demerits negative. */
 export const LEDGER_POINTS: Record<LedgerKind, number> = {
   completion: POINTS.completion,
   'on-time': POINTS.onTime,

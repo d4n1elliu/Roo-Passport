@@ -19,10 +19,8 @@ const REASON: Record<LedgerKind, string> = {
 export const ledgerKindsOf = (state: MockState, person: PersonId): LedgerKind[] =>
   state.ledger.filter((entry) => entry.person === person).map((entry) => entry.kind);
 
-/** A volunteer's points: their ledger's balance. */
 export const pointsOf = (state: MockState, person: PersonId): number => balanceOf(ledgerKindsOf(state, person));
 
-/** Adds entries for one volunteer at one event, in the order given. */
 export function addToLedger(
   state: MockState,
   person: PersonId,
@@ -54,6 +52,5 @@ export function toLedger(state: MockState, person: PersonId): LedgerEntry[] {
   }));
 }
 
-/** Names of events where a no-show was recorded, oldest first. */
 export const noShowEventsOf = (state: MockState, person: PersonId): string[] =>
   state.ledger.filter((entry) => entry.person === person && entry.kind === 'no-show').map((e) => e.eventName);
