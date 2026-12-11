@@ -1,6 +1,6 @@
 import { Columns, PageHeader } from '../components/ui';
 import { useUser } from '../features/auth';
-import { BadgesCard, PointsGuide, StandingsCard, TierCard, usePassport } from '../features/passport';
+import { BadgesCard, LedgerCard, PointsGuide, StandingsCard, TierCard, usePassport } from '../features/passport';
 import { Loadable } from '../shared/Loadable';
 import { PageMeta } from '../shared/PageMeta';
 
@@ -10,10 +10,10 @@ export function Awards() {
 
   return (
     <>
-      <PageMeta title="Awards" description="Your tier, badges and where you stand among volunteers." />
+      <PageMeta title="Awards" description="Your tier, badges, points ledger and where you stand among volunteers." />
       <PageHeader
         title="Awards"
-        lead={`${user.name}'s recognition across every event. Points only come from shifts an organiser has verified.`}
+        lead={`${user.name}'s recognition across every event. Points are earned on shifts an organiser has verified.`}
       />
       <div className="grid gap-4">
         <Loadable query={passport} loading="Loading your awards…" failure="Could not load your awards.">
@@ -21,6 +21,7 @@ export function Awards() {
             <>
               <TierCard passport={loaded} />
               <BadgesCard badges={loaded.badges} />
+              <LedgerCard ledger={loaded.ledger} points={loaded.points} />
             </>
           )}
         </Loadable>

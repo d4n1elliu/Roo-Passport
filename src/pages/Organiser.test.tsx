@@ -31,6 +31,14 @@ afterEach(() => {
   localStorage.clear();
 });
 
+/** Ledger entries recorded for Alex at the seed posting, which has no entries before a test runs. */
+const alexsNewEntries = () =>
+  loadState()
+    .ledger.filter((entry) => entry.person === 'alex' && entry.eventName === 'Community AI Night')
+    .map((entry) => entry.kind);
+
+const lastEntry = () => loadState().ledger.at(-1);
+
 describe('shift coverage', () => {
   it('starts with every task open and the applicants ranked', async () => {
     renderAt('/organiser');
@@ -115,6 +123,31 @@ describe('shift coverage', () => {
 
     expect(await screen.findByText('Alex Chen · Verified')).toBeInTheDocument();
     expect(screen.getByText(/Check-in lead shift verified: \+40 points/)).toBeInTheDocument();
+    expect(alexsNewEntries()).toEqual(['completion', 'on-time', 'mentored']);
+  });
+
+  it('records a demerit for arriving late only when the volunteer had not flagged it', async () => {
+    seedShift('alex', 'lead', 'checked-in');
+    renderAt('/organiser');
+
+    await userEvent.click(await screen.findByRole('checkbox', { name: /On time/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^Verify shift/ }));
+
+    expect(await screen.findByText('Alex Chen · Verified')).toBeInTheDocument();
+    expect(alexsNewEntries()).toEqual(['completion', 'late-unflagged']);
+  });
+
+  it('records no demerit for lateness the volunteer flagged ahead', async () => {
+    seedShift('alex', 'lead', 'checked-in');
+    const state = loadState();
+    for (const shift of state.postings.flatMap((posting) => posting.shifts)) shift.late = true;
+    saveState(state);
+    renderAt('/organiser');
+
+    await userEvent.click(await screen.findByRole('button', { name: /^Verify shift/ }));
+
+    expect(await screen.findByText('Alex Chen · Verified')).toBeInTheDocument();
+    expect(alexsNewEntries()).toEqual(['completion']);
   });
 });
 
@@ -351,6 +384,7 @@ describe('late arrival', () => {
     expect(await screen.findByText(/^Maya Patel's place was offered to .+\.$/)).toBeInTheDocument();
     expect(row('Check-in buddy').queryByText(/Maya Patel/)).not.toBeInTheDocument();
     expect(row('Check-in buddy').getByText(/· Offered$/)).toBeInTheDocument();
+    expect(lastEntry()).toMatchObject({ person: 'maya', kind: 'late-replaced', source: 'organiser' });
   });
 
   it('keeps the late volunteer when nobody else is eligible', async () => {
@@ -384,6 +418,7 @@ describe('taking a volunteer off a shift', () => {
     expect(row('Check-in buddy').queryByText(/Maya Patel/)).not.toBeInTheDocument();
     expect(await screen.findByText('Recorded as a no-show: Maya Patel.')).toBeInTheDocument();
     expect(await screen.findByText('No-show')).toBeInTheDocument();
+    expect(lastEntry()).toMatchObject({ person: 'maya', kind: 'no-show', source: 'organiser' });
   });
 
   it('releases a shift whose briefing was never finished without recording a no-show', async () => {

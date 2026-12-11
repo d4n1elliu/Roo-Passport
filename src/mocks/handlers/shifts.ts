@@ -19,9 +19,11 @@ import {
   verificationPath,
 } from '../../api/shifts';
 import { API_BASE_URL } from '../../config';
+import { DEMERITS, isLateRelease, meritsFor } from '../../rules/ledger';
 import { pointsFor } from '../../rules/points';
 import { conflict, forbidden, invalid, isOrganiser, notFound, volunteerFor } from '../auth';
 import { type PersonId } from '../fixtures/people';
+import { addToLedger, hoursBeforeMeeting } from '../ledger';
 import { nameOf } from '../profile';
 import { issuePassCode } from '../passCode';
 import { toBriefing, toShift } from '../mappers';
@@ -79,10 +81,13 @@ export const shiftHandlers = [
       return conflict('A shift cannot be released after check-in.');
     }
 
+    // Declining an offer costs nothing: only a spot the volunteer had confirmed can be released late.
+    const late = shift.status === 'confirmed' && isLateRelease(hoursBeforeMeeting(posting));
+    if (late) addToLedger(state, person, posting, ['late-release'], 'volunteer');
     const next = handOn(state, posting, task, shift);
     saveState(state);
 
-    const result: ReleaseResult = { replacedBy: next };
+    const result: ReleaseResult = { replacedBy: next, pointsDeducted: late ? DEMERITS.lateRelease : 0 };
     return HttpResponse.json(result);
   }),
 
@@ -135,6 +140,7 @@ export const shiftHandlers = [
       result.replacedBy = handOn(state, posting, task, shift);
       // Nothing is saved, so the late volunteer keeps the place when there is nobody to give it to.
       if (result.replacedBy === null) return conflict('Nobody else eligible is waiting for this task.');
+      addToLedger(state, shift.person, posting, ['late-replaced'], 'organiser');
     }
     saveState(state);
     return HttpResponse.json(result);
@@ -151,6 +157,7 @@ export const shiftHandlers = [
     if (input.data.reason === 'no-show') {
       if (shift.status !== 'confirmed') return conflict('Only a confirmed shift can be recorded as a no-show.');
       posting.noShows.push(shift.person);
+      addToLedger(state, shift.person, posting, ['no-show'], 'organiser');
     } else if (shift.status !== 'offered') {
       return conflict('The briefing for this shift is already done.');
     }
@@ -224,6 +231,14 @@ export const shiftHandlers = [
       ...input.data,
       stamp: false,
     });
+    addToLedger(
+      state,
+      shift.person,
+      posting,
+      // Lateness the volunteer flagged ahead costs nothing beyond missing the on-time points.
+      [...meritsFor(input.data), ...(!input.data.onTime && !shift.late ? (['late-unflagged'] as const) : [])],
+      'organiser',
+    );
     saveState(state);
     return HttpResponse.json({ pointsAwarded: points });
   }),

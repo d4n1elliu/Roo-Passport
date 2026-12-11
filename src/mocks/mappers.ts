@@ -27,6 +27,7 @@ import {
   seatsFilled,
   shiftOf,
 } from './selection';
+import { ledgerKindsOf, noShowEventsOf, pointsOf, toLedger } from './ledger';
 import { avatarOf, nameOf, passportCodeOf } from './profile';
 import type { MockPosting, MockShift, MockState, MockTask } from './state';
 
@@ -392,9 +393,6 @@ const toTaskRef = ({ id, title }: MockTask) => ({ id, title });
 
 const recordsOf = (state: MockState, person: PersonId) => state.records.filter((r) => r.person === person);
 
-const pointsOf = (state: MockState, person: PersonId): number =>
-  recordsOf(state, person).reduce((sum, r) => sum + r.points, 0);
-
 export function toMission(state: MockState): Mission {
   const candidate = (person: PersonId) => ({ volunteerId: person, name: nameOf(state, person) });
   return {
@@ -443,7 +441,7 @@ export function toPassport(state: MockState, person: PersonId): Passport {
   const briefings = state.briefings.filter((b) => b.person === person);
   const points = pointsOf(state, person);
   const progress = badgeProgress({
-    shifts: records,
+    ledger: ledgerKindsOf(state, person),
     briefings: briefings.map(({ score, outOf }) => ({ score, outOf })),
   });
   const verifiedSkills = new Set(records.map((r) => r.skill));
@@ -468,7 +466,7 @@ export function toPassport(state: MockState, person: PersonId): Passport {
     practice: toPracticeSummary(state, person),
     skills: skillNames.map((name) => ({ name, verified: verifiedSkills.has(name) })),
     reliability: reliabilityTier(metricsFor(state, person)),
-    noShowEvents: state.postings.filter((posting) => posting.noShows.includes(person)).map((p) => p.eventName),
+    noShowEvents: noShowEventsOf(state, person),
     records: records.map(
       ({ eventName, date, taskTitle, hours, points: awarded, onTime, mentored, feedback, stamp }) => ({
         eventName,
@@ -483,6 +481,7 @@ export function toPassport(state: MockState, person: PersonId): Passport {
       }),
     ),
     briefings: briefings.map(({ eventName, taskTitle, score, outOf }) => ({ eventName, taskTitle, score, outOf })),
+    ledger: toLedger(state, person),
   };
 }
 

@@ -52,6 +52,12 @@ export const SEED_RECORDS: SeedRecord[] = [
   past('aria', 'study', 'floor', { feedback: true }),
 ];
 
+/** Confirmed shifts the volunteer missed at past events. They match the no-shows in the person's track. */
+export const SEED_NO_SHOWS: { person: PersonId; eventName: string; date: string }[] = [
+  { person: 'jordan', eventName: PAST.hack.eventName, date: PAST.hack.date },
+  { person: 'jordan', eventName: PAST.clinic.eventName, date: PAST.clinic.date },
+];
+
 /** First-try briefing scores (out of 3) from past events. */
 export const SEED_GAMES: { person: PersonId; eventName: string; task: SeedTaskId; score: number }[] = [
   { person: 'alex', eventName: PAST.clinic.eventName, task: 'lead', score: 3 },

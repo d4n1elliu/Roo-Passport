@@ -159,6 +159,19 @@ rate, punctuality and average briefing quiz score.
 | Helped a newcomer |    +10 |
 | Positive feedback |     +5 |
 
+Points are kept as a ledger: every entry has a reason and who recorded it, and the Awards page lists them all.
+Demerits are entries too:
+
+| Demerit                                                         | Points |
+| --------------------------------------------------------------- | -----: |
+| Releasing a confirmed spot less than 48 hours before the event  |     −5 |
+| Arriving late without flagging it                               |     −5 |
+| Only able to arrive late, and the organiser gave the place away |     −5 |
+| Not turning up for a confirmed shift                            |    −20 |
+
+Declining an offer, releasing a spot with 48 hours or more of notice and flagging that you are running late cost
+nothing. Points never go below zero. They are separate from MLAI's Roo points.
+
 Tiers: Bronze 20, Silver 60, Gold 110. Badges: First Shift, Reliable Volunteer (three on-time shifts), Newcomer
 Mentor (helped a newcomer), Event Hero (positive feedback on two shifts) and Briefing Ace (every quiz question right
 first try). The Awards page shows progress towards each.

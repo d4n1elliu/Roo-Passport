@@ -241,9 +241,10 @@ the shift can call the three shift endpoints: anyone else gets `404`.
 
 **Response `200`**
 
-| Field        | Type           | Notes                                                               |
-| ------------ | -------------- | ------------------------------------------------------------------- |
-| `replacedBy` | string \| null | Name of the volunteer now offered the place, or `null` if nobody is |
+| Field            | Type           | Notes                                                                                                   |
+| ---------------- | -------------- | ------------------------------------------------------------------------------------------------------- |
+| `replacedBy`     | string \| null | Name of the volunteer now offered the place, or `null` if nobody is                                     |
+| `pointsDeducted` | number         | Points taken off for a late release (see the ledger rules under the Passport). `0` when it cost nothing |
 
 **Response `409`** once the shift is checked in or verified.
 
@@ -301,7 +302,8 @@ The volunteer's answer to an offer when they can only arrive after the briefing.
 Organisers only. Answers a late arrival.
 
 **Request**: `{ "decision": "wait" | "replace" }`. `wait` keeps the volunteer's place (`lateArrival` becomes
-`waiting`). `replace` takes them off the shift and offers it to the next eligible applicant by the usual ranking.
+`waiting`). `replace` takes them off the shift and offers it to the next eligible applicant by the usual ranking,
+and adds a `late-replaced` demerit to the volunteer's ledger.
 
 **Response `200`**: `{ "volunteerName": string, "replacedBy": string | null }`, where `replacedBy` is the newly
 offered volunteer, or `null` after `wait`.
@@ -318,7 +320,7 @@ ranking. The volunteer cannot apply to this posting again.
 
 - `incomplete-briefing` is for a shift that is still `offered`. It counts as a released spot.
 - `no-show` is for a `confirmed` shift whose volunteer did not turn up. It is recorded against the volunteer and
-  counts as a no-show in their metrics, not as a release.
+  counts as a no-show in their metrics, not as a release. It adds a no-show demerit to their ledger.
 
 **Response `200`**: `{ "volunteerName": string, "replacedBy": string | null }`, where `replacedBy` is the newly
 offered volunteer, or `null` when nobody eligible was waiting and the place is open again.
@@ -512,7 +514,9 @@ Offers every open seat to the top-ranked eligible applicant for its task. Nobody
 
 ### `POST /shifts/{shiftId}/verification`
 
-An organiser confirms a checked-in shift happened. This is the only thing that adds points to a Passport.
+An organiser confirms a checked-in shift happened. This is the only thing that adds points to a Passport. Each
+thing it awards becomes a ledger entry. A shift verified without `onTime`, whose volunteer had not flagged running
+late, also adds a demerit.
 
 **Request**: `{ "onTime": boolean, "mentored": boolean, "feedback": boolean }`
 
@@ -554,7 +558,7 @@ The signed-in volunteer's portable record. Volunteers only.
 | `avatar`       | string                 | Which colours the volunteer's pixel character wears: `coral`, `teal`, `yellow`, `blue`, `orange` or `pink`. The client draws an unknown value in teal.                                 |
 | `passportCode` | string                 | The volunteer's own code, starting `VP-ID-`. An organiser scans it to add them to an event's applicants                                                                                |
 | `memberNo`     | string                 |                                                                                                                                                                                        |
-| `points`       | number                 |                                                                                                                                                                                        |
+| `points`       | number                 | The balance of `ledger`                                                                                                                                                                |
 | `hours`        | number                 |                                                                                                                                                                                        |
 | `tier`         | string \| null         | `null` below the first tier                                                                                                                                                            |
 | `nextTier`     | `{ name, at }` \| null | `null` at the top tier                                                                                                                                                                 |
@@ -566,6 +570,27 @@ The signed-in volunteer's portable record. Volunteers only.
 | `practice`     | object                 | `{ runs, latest }` for the Doors Open practice game. `latest` is `{ seconds, retries }`, or `null` before the first run                                                                |
 | `records`      | object[]               | Verified shifts, oldest first: `{ eventName, date, taskTitle, hours, points, onTime, mentored, feedback, stamp }`. `stamp` is true for a shift recorded by the Shift Missions scenario |
 | `briefings`    | object[]               | Oldest first: `{ eventName, taskTitle, score, outOf }`                                                                                                                                 |
+| `ledger`       | object[]               | Every merit and demerit, oldest first. See below                                                                                                                                       |
+
+**Ledger.** Each entry is `{ eventName, date, points, balance, reason, source }`. `points` is positive for a merit
+and negative for a demerit. `balance` is the volunteer's points after the entry. `source` says who recorded it:
+`"organiser"`, `"volunteer"` or `"scenario"` (the Shift Missions scenario). `points`, `tier`, `nextTier` and every
+badge but Briefing Ace are worked out from the ledger.
+
+| Entry                                                                   | Points |
+| ----------------------------------------------------------------------- | -----: |
+| Completed a verified shift                                              |    +20 |
+| Arrived on time                                                         |    +10 |
+| Helped a newcomer                                                       |    +10 |
+| Positive feedback                                                       |     +5 |
+| Released a confirmed spot less than 48 hours before the volunteers meet |     −5 |
+| Arrived late without flagging it                                        |     −5 |
+| Could only arrive late and the organiser gave the place to someone else |     −5 |
+| Did not turn up for a confirmed shift                                   |    −20 |
+
+Declining an offer, releasing a spot with 48 hours or more of notice, releasing one at an event with no published
+date, and arriving late after flagging it add no entry. The balance never goes below zero: a demerit takes only what
+is there, and points earned afterwards count in full.
 
 **Reliability tier.** Only shifts where attendance was recorded count: verified shifts and confirmed no-shows.
 Released spots and unanswered offers do not. With no such outcome the tier is `new`. With at least three, and on-time

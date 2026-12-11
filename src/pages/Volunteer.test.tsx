@@ -142,6 +142,38 @@ describe('a shift the volunteer has been offered', () => {
   });
 });
 
+describe('releasing a confirmed spot', () => {
+  const confirmedShiftOn = (date: string) => {
+    seedShift('maya', 'buddy', 'confirmed');
+    const state = loadState();
+    const posting = state.postings.find((p) => p.id === SEED_POSTING_ID);
+    if (!posting) throw new Error('The seed posting is missing.');
+    posting.date = date;
+    saveState(state);
+  };
+  const mayasLedger = () => loadState().ledger.filter((entry) => entry.person === 'maya');
+
+  it('takes points off when the event is less than 48 hours away', async () => {
+    confirmedShiftOn(new Date().toISOString().slice(0, 10));
+    renderAt('/volunteer');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Release my spot' }));
+
+    expect(await screen.findByText(/5 points were deducted for the short notice\.$/)).toBeInTheDocument();
+    expect(mayasLedger()).toMatchObject([{ kind: 'late-release', source: 'volunteer' }]);
+  });
+
+  it('costs nothing with enough notice', async () => {
+    confirmedShiftOn('2999-01-01');
+    renderAt('/volunteer');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Release my spot' }));
+
+    expect(await screen.findByText(/^You released Check-in buddy\. .+ automatically\.$/)).toBeInTheDocument();
+    expect(mayasLedger()).toEqual([]);
+  });
+});
+
 describe('a confirmed shift', () => {
   it('tells a volunteer when the organiser recorded a no-show', async () => {
     seedShift('maya', 'buddy', 'confirmed');
