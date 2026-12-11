@@ -1,7 +1,7 @@
 import type { DemoAccount, User } from '../../api/schemas/session';
 
 /** One password for every demo account. These people are fictional and the accounts exist only in the mock. */
-const DEMO_PASSWORD = 'volunteer-passport-demo';
+const DEMO_PASSWORD = 'roo-passport-demo';
 
 export interface Account extends DemoAccount {
   id: User['id'];

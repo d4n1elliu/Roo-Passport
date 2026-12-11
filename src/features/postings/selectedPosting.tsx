@@ -7,7 +7,7 @@ import { selectClass } from '../../components/ui';
 import { useAnnounce } from '../../shared/announcer';
 import { Loadable } from '../../shared/Loadable';
 
-const STORAGE_KEY = 'volunteer-passport:posting';
+const STORAGE_KEY = 'roo-passport:posting';
 
 function readSavedId(): string | null {
   try {

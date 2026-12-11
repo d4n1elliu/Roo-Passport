@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'volunteer-passport:token';
+const TOKEN_KEY = 'roo-passport:token';
 
 /** The session token is kept in localStorage so a refresh does not sign the visitor out. */
 export function readToken(): string | null {
