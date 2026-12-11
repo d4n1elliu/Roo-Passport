@@ -1,4 +1,7 @@
 # PostgreSQL for local development. Copy .env.example to .env and choose a password first.
+# Without a name, Compose calls the project after whatever folder it is checked out into.
+name: roo-passport
+
 services:
   db:
     image: postgres:18

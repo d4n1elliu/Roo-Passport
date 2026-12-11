@@ -1,0 +1,63 @@
+using RooPassport.Domain.Entities;
+
+namespace RooPassport.Infrastructure.Seed;
+
+/// <summary>
+/// Real Sydney events, each linking to its organiser's own page. The cover images are the organisers' own and are
+/// loaded from their sites, not copied here.
+/// </summary>
+internal static class DemoEvents
+{
+    public static EventListing[] Create() =>
+    [
+        new()
+        {
+            Name = "Hacks of Kindness",
+            Kind = EventKind.Hackathon,
+            StartDate = new DateOnly(2026, 12, 5),
+            EndDate = new DateOnly(2026, 12, 5),
+            StartTime = new TimeOnly(9, 0),
+            Venue = "UTS Central, Sydney",
+            ListingUrl = new Uri("https://mlai.au/kindness"),
+            CoverUrl = new Uri("https://images.lumacdn.com/uploads/x8/ca2c5681-3439-47e7-909f-8f011d862886.jpg"),
+            CoverBackground = "#00ffd7",
+        },
+        new()
+        {
+            Name = "AI Engineer Sydney 2026",
+            Kind = EventKind.Conference,
+            StartDate = new DateOnly(2026, 12, 7),
+            EndDate = new DateOnly(2026, 12, 8),
+            Venue = "Hilton Sydney",
+            ListingUrl = new Uri("https://webdirections.org/ai-engineer/"),
+            CoverUrl = new Uri("https://webdirections.org/ai-engineer/images/aie-syd-social-card.png?v=73d24136"),
+            CoverBackground = "#172538",
+        },
+        new()
+        {
+            Name = "Build AI × NeurIPS: Koalas After Dark",
+            Kind = EventKind.Meetup,
+            StartDate = new DateOnly(2026, 12, 10),
+            EndDate = new DateOnly(2026, 12, 10),
+            StartTime = new TimeOnly(18, 0),
+            EndTime = new TimeOnly(22, 0),
+            Venue = "WILD LIFE Sydney Zoo, Darling Harbour",
+            ListingUrl = new Uri("https://luma.com/hxduf68y"),
+            CoverUrl = new Uri("https://images.lumacdn.com/uploads/k6/cd84f977-060b-4d0b-9b37-005566c6bfd4.png"),
+            CoverBackground = "#191d36",
+        },
+        new()
+        {
+            Name = "Beyond Earth · Digital Space Hackathon",
+            Kind = EventKind.Hackathon,
+            StartDate = new DateOnly(2026, 12, 14),
+            EndDate = new DateOnly(2026, 12, 14),
+            StartTime = new TimeOnly(8, 30),
+            EndTime = new TimeOnly(19, 0),
+            Venue = "UTS Tech Lab, Botany",
+            ListingUrl = new Uri("https://events.humanitix.com/beyond-earth-digital-space-hackathon"),
+            CoverUrl = new Uri(
+                "https://images.humanitix.com/i/5f3db76f-be13-42db-be2d-d1a89bbe5071.png@responsive-1600.webp"),
+        },
+    ];
+}
