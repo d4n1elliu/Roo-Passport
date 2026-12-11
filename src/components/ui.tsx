@@ -31,7 +31,8 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={`rounded-card border border-line bg-white p-5 ${className}`}>
+    // min-w-0 lets a wide table inside scroll within the card, not stretch the page past a narrow screen.
+    <section className={`min-w-0 rounded-card border border-line bg-white p-5 ${className}`}>
       {(title ?? aside) && (
         <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="text-xl leading-tight font-bold tracking-[-0.033em]">{title}</h2>}

@@ -1,6 +1,11 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw/http';
 import { afterEach, describe, expect, it } from 'vitest';
+import { participationPath } from '../api/postings';
+import { MY_PASSPORT_PATH, STANDINGS_PATH } from '../api/volunteers';
+import { API_BASE_URL } from '../config';
+import { server } from '../mocks/server';
 import { loadState, saveState } from '../mocks/state';
 import { renderAt } from '../test/renderAt';
 import { SEED_POSTING_ID, seedShift } from '../test/seedShift';
@@ -356,5 +361,48 @@ describe('Passport', () => {
 
     expect(await screen.findByText(/5 verified shifts/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Alex Chen' })).toBeInTheDocument();
+  });
+});
+
+describe('when a part of a page fails or is empty', () => {
+  const failOnce = (path: string) =>
+    http.get(
+      `${API_BASE_URL}${path}`,
+      () => HttpResponse.json({ title: 'Server error', status: 500, detail: 'Try again shortly.' }, { status: 500 }),
+      { once: true },
+    );
+
+  it('says so when there is nobody in the standings', async () => {
+    server.use(http.get(`${API_BASE_URL}${STANDINGS_PATH}`, () => HttpResponse.json([])));
+    signInAs('maya');
+    renderAt('/volunteer/awards');
+
+    expect(await screen.findByText('No volunteers to rank yet.')).toBeInTheDocument();
+  });
+
+  it('loads the event pass after Try again', async () => {
+    seedShift('maya', 'buddy', 'confirmed');
+    server.use(failOnce(participationPath(SEED_POSTING_ID)));
+    signInAs('maya');
+    renderAt('/volunteer/passport');
+
+    expect(await screen.findByText('Could not load your event pass.')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('heading', { name: 'Volunteer event pass' })).toBeInTheDocument();
+  });
+
+  it('loads the briefing history after Try again', async () => {
+    server.use(failOnce(MY_PASSPORT_PATH));
+    signInAs('alex');
+    renderAt('/volunteer/briefing');
+
+    expect(await screen.findByText(/Could not load your briefing history\./)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    const history = (await screen.findByRole('heading', { name: 'Your briefing history' })).closest('section');
+    expect(history).toHaveTextContent('Founders Demo Day');
   });
 });

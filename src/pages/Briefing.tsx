@@ -1,6 +1,6 @@
 import type { Shift } from '../api/schemas/participation';
 import { PATHS } from '../app/paths';
-import { ButtonLink, Card, PageHeader, Pill, Toolbar } from '../components/ui';
+import { ButtonLink, Card, ErrorMessage, PageHeader, Pill, Toolbar } from '../components/ui';
 import { ShiftBriefing } from '../features/briefing';
 import { BriefingHistory, usePassport } from '../features/passport';
 import { useParticipation, usePosting, useSelectedPostingId } from '../features/postings';
@@ -51,10 +51,19 @@ export function Briefing() {
           }
         </Loadable>
 
-        {briefings.length > 0 && (
+        {passport.isError ? (
           <Card title="Your briefing history">
-            <BriefingHistory briefings={briefings} />
+            <ErrorMessage
+              message={`Could not load your briefing history. ${passport.error.message}`}
+              onRetry={() => void passport.refetch()}
+            />
           </Card>
+        ) : (
+          briefings.length > 0 && (
+            <Card title="Your briefing history">
+              <BriefingHistory briefings={briefings} />
+            </Card>
+          )
         )}
       </div>
     </>
