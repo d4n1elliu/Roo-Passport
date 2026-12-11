@@ -82,14 +82,14 @@ function Sidebar() {
         <Brand />
 
         <nav aria-label="Main">
-          <ul className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
+          <ul className="flex flex-wrap gap-1 md:flex-col md:flex-nowrap">
             {NAV[user.role].map(({ to, label, icon }) => (
               <li key={to} className="shrink-0">
                 {/* `end` stops Volunteer staying highlighted on the pages nested under its path. */}
                 <NavLink
                   to={to}
                   end
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[15px] font-bold text-muted hover:bg-line hover:text-ink aria-[current=page]:bg-mint aria-[current=page]:text-ink md:py-2.5"
+                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[15px] font-bold text-muted hover:bg-line hover:text-ink aria-[current=page]:bg-mint aria-[current=page]:text-ink md:gap-3 md:px-3 md:py-2.5"
                 >
                   <span aria-hidden="true" className="w-5 text-center text-base leading-none font-normal">
                     {icon}
@@ -108,22 +108,24 @@ function Sidebar() {
             <span className="block text-xs text-muted">Signed in as</span>
             <span className="font-semibold">{user.name}</span> · {ROLE_LABEL[user.role]}
           </p>
-          <Button
-            disabled={signOut.isPending}
-            onClick={() => {
-              signOut.mutate();
-            }}
-          >
-            Sign out
-          </Button>
-          <Button
-            disabled={reset.isPending}
-            onClick={() => {
-              reset.mutate();
-            }}
-          >
-            Reset demo
-          </Button>
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-1">
+            <Button
+              disabled={signOut.isPending}
+              onClick={() => {
+                signOut.mutate();
+              }}
+            >
+              Sign out
+            </Button>
+            <Button
+              disabled={reset.isPending}
+              onClick={() => {
+                reset.mutate();
+              }}
+            >
+              Reset demo
+            </Button>
+          </div>
           <p className="hidden text-xs text-muted md:block">Fictional people. Saved in this browser only.</p>
         </div>
       </div>

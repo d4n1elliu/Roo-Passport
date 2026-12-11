@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { PATHS, certificatePath, shiftCertificatePath } from '../app/paths';
 import type { Passport as PassportData } from '../api/schemas/passport';
-import { Button, ButtonLink, Card, Columns, Metric, PageHeader } from '../components/ui';
+import { Button, ButtonLink, Card, Columns, ErrorMessage, Metric, PageHeader } from '../components/ui';
 import {
   BriefingHistory,
   EditProfile,
@@ -151,7 +151,17 @@ function MyEventPass({ volunteerName }: { volunteerName: string }) {
   const task = posting.data?.tasks.find((t) => t.id === shift?.taskId);
 
   if (participation.isError || posting.isError) {
-    return <p className="text-sm text-danger">Could not load your event pass. Reload the page to try again.</p>;
+    return (
+      <Card title="Event pass">
+        <ErrorMessage
+          message="Could not load your event pass."
+          onRetry={() => {
+            void posting.refetch();
+            void participation.refetch();
+          }}
+        />
+      </Card>
+    );
   }
   if (!shift?.passCode || !posting.data || !task) return null;
 
