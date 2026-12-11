@@ -6,12 +6,21 @@ A volunteer workspace for an AI community (MLAI) in Sydney: fair shift allocatio
 recognition across events. Each volunteer carries one portable **Passport** of verified shifts, points, badges and
 skills from event to event.
 
-This is a front-end prototype. There is no backend and no API keys: state lives in `localStorage`, and all the
-people in it are fictional.
+The frontend runs on its own today. There is no backend yet and no API keys: state lives in `localStorage`, and
+all the people in it are fictional.
+
+## Project structure
+
+| Folder      | What it holds                                                                      |
+| ----------- | ---------------------------------------------------------------------------------- |
+| `frontend/` | The React app: its source, tests, configuration and `package.json`.                |
+| `docs/`     | The API contract the frontend's mock implements and the backend will implement.    |
+| `backend/`  | Not here yet. An ASP.NET Core Web API with PostgreSQL is planned to sit beside it. |
 
 ## Run it
 
 ```bash
+cd frontend
 npm install
 cp .env.example .env   # API base URL and the mock switch
 npm run dev      # local dev server
@@ -21,8 +30,8 @@ npm run check    # type check, ESLint, Prettier, Knip (unused code and dependenc
 npm run test     # unit tests only
 ```
 
-Deploy on Vercel with the **Vite** preset (build `npm run build`, output `dist`), with the two variables from
-`.env.example` set.
+Deploy on Vercel with the **Vite** preset and the project's Root Directory set to `frontend` (build
+`npm run build`, output `dist`), with the two variables from `.env.example` set.
 
 ## Pages and addresses
 
@@ -52,11 +61,11 @@ keeps working. `vercel.json` sends every address to `index.html` so a refresh on
 
 ## Mock API
 
-Every page gets its data through the typed client in `src/api`. There is no backend yet, so
-[Mock Service Worker](https://mswjs.io) answers those requests in the browser from `src/mocks`. The mock holds the
+Every page gets its data through the typed client in `frontend/src/api`. There is no backend yet, so
+[Mock Service Worker](https://mswjs.io) answers those requests in the browser from `frontend/src/mocks`. The mock holds the
 logic a backend would (who is eligible, how applicants rank, what a verified shift is worth) and saves what changes
 to `localStorage`. The frontend never reads that storage or the fixtures itself. Authentication is mocked too: the
-demo accounts and their shared password live in `src/mocks/fixtures/accounts.ts`, and real sign-in comes with the
+demo accounts and their shared password live in `frontend/src/mocks/fixtures/accounts.ts`, and real sign-in comes with the
 backend.
 
 | Setting                            | Default | What it does                                                                              |
@@ -178,6 +187,8 @@ first try). The Awards page shows progress towards each.
 
 ## Code map
 
+Every path below is inside `frontend/`.
+
 | Where                       | What it holds                                                                                                                                                             |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/app/*`                 | The route table, the role guards, the app shell with the sidebar, the per-route error screen and the not-found page.                                                      |
@@ -217,13 +228,13 @@ Mock Service Worker. The typefaces are the prototype's, self-hosted through `@fo
 - **AI Engineer Sydney 2026** is also in the Event picker with a demo roster. For its check-in roles the Skills
   Relay uses the conference's published opening programme (times and speakers as the organiser listed them on
   11 December 2026) and links to the organiser's programme and ticket pages. The guests in it are made up.
-- The **MLAI mascot** in the sidebar (`public/mlai-mascot.png`) is a scaled-down copy of
+- The **MLAI mascot** in the sidebar (`frontend/public/mlai-mascot.png`) is a scaled-down copy of
   `https://mlai.au/press-kit/mascot-teal.png`. It belongs to MLAI.
 - Community AI Night and AI Skills Workshop are fictional MLAI events.
 - Sydney Festival, Vivid Sydney and City2Surf are real Sydney events, included as **demo rosters** with a link to
   the official site. The shift times, places and roles shown for them are invented, no dates are claimed, and this
   project is not affiliated with their organisers.
-- Bump the version in the storage key in `src/mocks/state.ts` whenever `MockState` changes shape, so old saves are
+- Bump the version in the storage key in `frontend/src/mocks/state.ts` whenever `MockState` changes shape, so old saves are
   ignored rather than misread.
 
 ## Accessibility
