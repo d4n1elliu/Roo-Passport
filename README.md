@@ -30,8 +30,8 @@ npm run check    # type check, ESLint, Prettier, Knip (unused code and dependenc
 npm run test     # unit tests only
 ```
 
-Deploy on Vercel with the **Vite** preset and the project's Root Directory set to `frontend` (build
-`npm run build`, output `dist`), with the two variables from `.env.example` set.
+`npm run build` writes a static site to `frontend/dist`, with the variables from `.env.example` read at build
+time. Whatever serves it must send every address to `index.html`, so a refresh on a deep link works.
 
 ## Pages and addresses
 
@@ -57,7 +57,7 @@ every protected address goes to `/sign-in`, and the wrong role gets a not-author
 the two `/certificates/…` pages are public.
 
 A page that fails to load or crashes shows its own error screen with a **Try again** button, and the rest of the app
-keeps working. `vercel.json` sends every address to `index.html` so a refresh on a deep link works once deployed.
+keeps working.
 
 ## Mock API
 
