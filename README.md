@@ -6,18 +6,20 @@ A volunteer workspace for an AI community (MLAI) in Sydney: fair shift allocatio
 recognition across events. Each volunteer carries one portable **Passport** of verified shifts, points, badges and
 skills from event to event.
 
-The frontend runs on its own today. There is no backend yet and no API keys: state lives in `localStorage`, and
-all the people in it are fictional.
+The frontend runs on its own today: its state lives in `localStorage`, there are no API keys, and all the people
+in it are fictional. A backend is being built beside it and does not serve the app's data yet.
 
 ## Project structure
 
-| Folder      | What it holds                                                                      |
-| ----------- | ---------------------------------------------------------------------------------- |
-| `frontend/` | The React app: its source, tests, configuration and `package.json`.                |
-| `docs/`     | The API contract the frontend's mock implements and the backend will implement.    |
-| `backend/`  | Not here yet. An ASP.NET Core Web API with PostgreSQL is planned to sit beside it. |
+| Folder      | What it holds                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| `frontend/` | The React app: its source, tests, configuration and `package.json`.                        |
+| `backend/`  | The ASP.NET Core Web API. A skeleton so far: see [`backend/README.md`](backend/README.md). |
+| `docs/`     | The API contract the frontend's mock implements and the backend will implement.            |
 
-## Run it
+`docker-compose.yml` at the root starts PostgreSQL for the backend.
+
+## Run the frontend
 
 ```bash
 cd frontend
