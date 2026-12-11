@@ -9,6 +9,8 @@ public sealed class RooPassportDbContext(DbContextOptions<RooPassportDbContext> 
 {
     public DbSet<User> Users => Set<User>();
 
+    public DbSet<Session> Sessions => Set<Session>();
+
     public DbSet<VolunteerProfile> VolunteerProfiles => Set<VolunteerProfile>();
 
     public DbSet<EventListing> EventListings => Set<EventListing>();
