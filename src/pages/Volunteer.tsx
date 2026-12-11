@@ -46,7 +46,8 @@ function PostingSection({ postingId }: { postingId: string }) {
 
   if (posting.isPending || participation.isPending) {
     return (
-      <Card title="Your event">
+      // Tall enough to keep the cards below off screen, so they do not jump when the event arrives.
+      <Card title="Your event" className="min-h-[70vh]">
         <LoadingMessage>Loading the event…</LoadingMessage>
       </Card>
     );

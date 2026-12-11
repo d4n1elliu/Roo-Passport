@@ -22,13 +22,14 @@ export function Awards() {
               <TierCard passport={loaded} />
               <BadgesCard badges={loaded.badges} />
               <LedgerCard ledger={loaded.ledger} points={loaded.points} />
+              {/* Shown with the rest, so they are not pushed down the page when the cards above arrive. */}
+              <Columns>
+                <PointsGuide />
+                <StandingsCard volunteerId={user.id} />
+              </Columns>
             </>
           )}
         </Loadable>
-        <Columns>
-          <PointsGuide />
-          <StandingsCard volunteerId={user.id} />
-        </Columns>
       </div>
     </>
   );

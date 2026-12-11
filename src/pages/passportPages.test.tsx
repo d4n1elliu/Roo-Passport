@@ -326,7 +326,10 @@ describe('Passport', () => {
     signInAs('alex');
     renderAt('/volunteer/passport');
 
-    const link = await screen.findByRole('link', { name: 'Certificate for LLM Study Group (opens in a new tab)' });
+    const history = (await screen.findByRole('heading', { name: 'Event history' })).closest('section');
+    const link = within(history ?? document.body).getByRole('link', {
+      name: /^View\s*certificate for LLM Study Group \(opens in a new tab\)$/,
+    });
     const path = link.getAttribute('href') ?? '';
     expect(path).toMatch(/^\/certificates\/shifts\//);
 
