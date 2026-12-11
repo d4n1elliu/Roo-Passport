@@ -3,9 +3,10 @@ services:
   db:
     image: postgres:18
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-roo}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:-roo_passport}
+      # Named without a value, so it is passed through from .env. The container will not start without one.
+      - POSTGRES_PASSWORD
+      - POSTGRES_USER=${POSTGRES_USER:-roo}
+      - POSTGRES_DB=${POSTGRES_DB:-roo_passport}
     ports:
       # Bound to this machine only, so the database is not reachable from the network.
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
