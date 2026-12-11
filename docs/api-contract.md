@@ -34,8 +34,8 @@ The frontend retries network failures and 5xx responses twice. It does not retry
 `Authorization: Bearer <token>`. A request with a missing, expired or unknown token gets `401`, and the frontend then
 treats the visitor as signed out.
 
-The mock's tokens only name a demo account. The backend will issue and verify real tokens, and nothing in the
-frontend depends on what a token contains.
+The mock's tokens only name a demo account. The backend's are random, last seven days, and are stored only as a
+hash. Nothing in the frontend depends on what a token contains.
 
 ## Endpoints
 
@@ -80,7 +80,8 @@ Signs out. **Response `204`** with no body. The frontend discards its token whet
 ### `GET /auth/demo-accounts`
 
 Lists ready-made accounts for the sign-in screen. This is for demo and development servers only. A production API
-should not have this endpoint: any error response hides the demo section and leaves the sign-in form.
+should not have this endpoint: any error response hides the demo section and leaves the sign-in form. The backend
+answers `404` unless its `Demo:Password` setting is set.
 
 **Response `200`**: `DemoAccount[]`
 

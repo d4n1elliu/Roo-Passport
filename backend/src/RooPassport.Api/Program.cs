@@ -1,3 +1,7 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+using RooPassport.Api.Auth;
 using RooPassport.Api.Health;
 using RooPassport.Infrastructure;
 
@@ -10,6 +14,10 @@ var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get
 
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddHealth();
+builder.Services.AddAuth();
+// Fixed lists of values travel as the contract's own words, such as "checked-in".
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.KebabCaseLower)));
 // Every error leaves as an RFC 9457 problem details body, which is what the frontend's client reads.
 builder.Services.AddProblemDetails();
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
@@ -20,12 +28,14 @@ var app = builder.Build();
 
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
-    await app.Services.MigrateAndSeedDatabaseAsync();
+    await app.Services.MigrateAndSeedDatabaseAsync(app.Configuration[AuthEndpoints.DemoPasswordSetting]);
 }
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
@@ -33,5 +43,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapHealth();
+
+// Everything under /api needs a signed-in user unless it says otherwise, so a new endpoint is never open by mistake.
+app.MapGroup("/api").RequireAuthorization().MapAuth();
 
 await app.RunAsync();

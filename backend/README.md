@@ -5,7 +5,8 @@ in [`docs/api-contract.md`](../docs/api-contract.md), which the frontend's mock 
 
 So far it starts, reports its health, answers errors in the contract's format and accepts requests from the
 frontend's address. The business rules are written and tested, and the database has its tables and the demo's
-starting data. No endpoint reads them yet: sign-in and the contract's endpoints come next.
+starting data. Sign-in works: the four `/api/auth` endpoints of the contract are there. The rest of the contract's
+endpoints come next.
 
 ## Run it
 
@@ -32,11 +33,12 @@ data if the database holds none. The first start on an empty database logs one f
 The connection string is kept by `dotnet user-secrets`, outside the repository. In production set the
 `ConnectionStrings__Default` environment variable instead.
 
-| Address                | What it answers                                                     |
-| ---------------------- | ------------------------------------------------------------------- |
-| `GET /health/live`     | `200` while the process is running. It does not touch the database. |
-| `GET /health/ready`    | `200` when the database answers, `503` when it cannot be reached.   |
-| `GET /openapi/v1.json` | The OpenAPI description of the API. Served in development only.     |
+| Address                | What it answers                                                                              |
+| ---------------------- | -------------------------------------------------------------------------------------------- |
+| `GET /health/live`     | `200` while the process is running. It does not touch the database.                          |
+| `GET /health/ready`    | `200` when the database answers, `503` when it cannot be reached.                            |
+| `/api/auth/...`        | Sign-in, the signed-in user, sign-out and the demo accounts, as the contract describes them. |
+| `GET /openapi/v1.json` | The OpenAPI description of the API. Served in development only.                              |
 
 ## Check it
 
@@ -48,13 +50,28 @@ dotnet format --verify-no-changes   # formatting and code style
 
 ## Settings
 
-| Setting                     | Where it comes from                          | What it is                                                                        |
-| --------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------- |
-| `ConnectionStrings:Default` | User secrets, or an environment variable     | The PostgreSQL connection string. The API will not start without it.              |
-| `Cors:AllowedOrigins`       | `appsettings.json`, or environment variables | The frontend addresses allowed to call the API from a browser.                    |
-| `Database:MigrateOnStartup` | `appsettings.json`, or environment variables | `true` prepares the database as the API starts. On in development, off otherwise. |
+| Setting                     | Where it comes from                                        | What it is                                                                         |
+| --------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `ConnectionStrings:Default` | User secrets, or an environment variable                   | The PostgreSQL connection string. The API will not start without it.               |
+| `Cors:AllowedOrigins`       | `appsettings.json`, or environment variables               | The frontend addresses allowed to call the API from a browser.                     |
+| `Database:MigrateOnStartup` | `appsettings.json`, or environment variables               | `true` prepares the database as the API starts. On in development, off otherwise.  |
+| `Demo:Password`             | `appsettings.Development.json`, or an environment variable | The demo accounts' shared password. Unset, they cannot sign in and are not listed. |
 
 In development the frontend's dev server, `http://localhost:5173`, is allowed.
+
+## Signing in
+
+`POST /api/auth/session` checks the email and password and returns a random token. The frontend sends it back as
+`Authorization: Bearer <token>`, and everything under `/api` needs one unless the endpoint says otherwise.
+
+- **Passwords** are stored as salted PBKDF2 hashes, made by ASP.NET Core's own password hasher.
+- **Tokens** are stored as SHA-256 hashes in the `sessions` table, so a copy of the database signs nobody in. A
+  session lasts seven days, and signing out deletes it.
+- **Demo accounts.** Maya, Alex and Priya share the password in `Demo:Password`. It is the one the frontend's mock
+  already publishes, not a secret, and each start of the API sets it on those three accounts. To run a server without
+  demo accounts, leave the setting unset.
+- **Roles.** A user is a volunteer or an organiser. The role travels with the signed-in request, ready for the
+  endpoints that are open to one of them only.
 
 ## Layout
 
@@ -94,6 +111,7 @@ Entity Framework Core maps the entities in `RooPassport.Domain/Entities` to Post
 | Table                                                         | What it holds                                                                      |
 | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `users`, `volunteer_profiles`                                 | Everyone in the demo, and what is known about each volunteer.                      |
+| `sessions`                                                    | Who is signed in. Holds a hash of each token, never the token.                     |
 | `event_listings`                                              | The events page.                                                                   |
 | `postings`, `posting_slots`, `posting_tasks`                  | An event opened for volunteers: its time windows and tasks, with each task's quiz. |
 | `applications`, `application_also_tasks`, `application_slots` | Who asked for which task, and when they are available.                             |

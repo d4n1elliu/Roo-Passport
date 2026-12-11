@@ -10,6 +10,9 @@ public sealed class User
 
     public required UserRole Role { get; init; }
 
+    /// <summary>Null for someone who cannot sign in, such as a volunteer an organiser added at the door.</summary>
+    public string? PasswordHash { get; set; }
+
     /// <summary>Present for volunteers only.</summary>
     public VolunteerProfile? Profile { get; set; }
 }

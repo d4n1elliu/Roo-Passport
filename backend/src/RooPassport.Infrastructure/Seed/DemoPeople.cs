@@ -36,7 +36,7 @@ internal static class DemoPeople
         [Priya] = new User { Email = EmailOf(Priya), Name = "Priya Nair", Role = UserRole.Organiser },
     };
 
-    private static string EmailOf(string key) => $"{key}@example.org";
+    public static string EmailOf(string key) => $"{key}@example.org";
 
     private static User Volunteer(
         string key,

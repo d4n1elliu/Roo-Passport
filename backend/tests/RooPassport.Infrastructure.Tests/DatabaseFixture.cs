@@ -10,6 +10,8 @@ namespace RooPassport.Infrastructure.Tests;
 /// </summary>
 public sealed class DatabaseFixture : IAsyncLifetime
 {
+    public const string DemoPassword = "a-password-for-tests";
+
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
 
     private ServiceProvider? _services;
@@ -31,7 +33,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
         await _container.DisposeAsync();
     }
 
-    public Task MigrateAndSeedAsync() => Services.MigrateAndSeedDatabaseAsync();
+    public Task MigrateAndSeedAsync() => Services.MigrateAndSeedDatabaseAsync(DemoPassword);
 
     public AsyncServiceScope CreateScope() => Services.CreateAsyncScope();
 
