@@ -119,9 +119,8 @@ function PassportDetails({ passport }: { passport: PassportData }) {
                 href={shiftCertificatePath(encodeCertificate(certificate))}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={`Certificate for ${record.eventName} (opens in a new tab)`}
               >
-                View
+                View<span className="sr-only">{` certificate for ${record.eventName} (opens in a new tab)`}</span>
               </a>
             )
           );

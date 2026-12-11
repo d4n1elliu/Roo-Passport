@@ -23,7 +23,8 @@ export function SignInPage() {
   });
 
   return (
-    <main className="mx-auto grid min-h-screen max-w-md content-center gap-5 px-4 py-8">
+    // Starts from the top, not centred, so the form does not jump when the demo accounts arrive below it.
+    <main className="mx-auto grid max-w-md content-start gap-5 px-4 pt-[8vh] pb-8">
       <PageMeta title="Sign in" description="Sign in to Volunteer Passport as a volunteer or an organiser." />
       <Brand stacked />
 

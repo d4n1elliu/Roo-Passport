@@ -8,7 +8,7 @@ export function Brand({ stacked = false }: { stacked?: boolean }) {
   if (stacked) {
     return (
       <div className="grid justify-items-center gap-3 text-center">
-        <img src={MASCOT} alt="" width={112} height={128} className="h-32 w-auto" />
+        <img src={MASCOT} alt="" width={112} height={128} fetchPriority="high" className="h-32 w-28" />
         <div>
           <p className="font-display text-4xl leading-tight font-bold tracking-[-0.02em] uppercase sm:text-5xl">
             {NAME}
