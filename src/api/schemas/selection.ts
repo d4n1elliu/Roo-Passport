@@ -70,7 +70,6 @@ const LeaderboardRowSchema = z.object({
   daysWaiting: z.number(),
   /** True when the posting ranks this applicant ahead of the rest as a first-time volunteer. */
   prioritised: z.boolean(),
-  /** The task this row is scored against. */
   scoredTask: TaskRefSchema,
   chosenTask: TaskRefSchema,
   /** Other tasks they said they would take, in the posting's order. */

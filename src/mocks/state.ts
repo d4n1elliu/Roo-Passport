@@ -52,7 +52,6 @@ const ShiftSchema = z.object({
   score: z.number(),
   late: z.boolean(),
   lateArrival: LateArrivalSchema,
-  /** The code on the volunteer's event pass. null until the briefing is done. */
   passCode: z.string().nullable(),
 });
 
@@ -95,7 +94,6 @@ const RecordSchema = z.object({
   onTime: z.boolean(),
   mentored: z.boolean(),
   feedback: z.boolean(),
-  /** True for a shift recorded by the Shift Missions scenario. */
   stamp: z.boolean(),
 });
 
@@ -114,7 +112,6 @@ const BriefingResultSchema = z.object({
   postingId: z.string().nullable(),
   eventName: z.string(),
   taskTitle: z.string(),
-  /** Quiz questions answered correctly on the first try. */
   score: z.number(),
   outOf: z.number(),
 });
