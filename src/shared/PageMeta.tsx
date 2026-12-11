@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const APP_NAME = 'Volunteer Passport';
+const APP_NAME = 'Roo Passport';
 
 export function PageMeta({ title, description }: { title: string; description: string }) {
   useEffect(() => {

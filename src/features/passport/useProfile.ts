@@ -11,7 +11,7 @@ export function useSaveProfile(onSaved: () => void) {
     onSuccess: async () => {
       // The name appears on rosters, standings and the sign-in details, so everything loaded is refreshed.
       await queryClient.invalidateQueries();
-      announce('Your Volunteer Passport was saved.');
+      announce('Your Roo Passport was saved.');
       onSaved();
     },
   });

@@ -15,7 +15,7 @@ export function SharedPassport() {
           title="Passport snapshot"
           description="A read-only snapshot of a volunteer’s verified shifts, points, badges and skills."
         />
-        <h1 className={PAGE_TITLE}>Volunteer Passport</h1>
+        <h1 className={PAGE_TITLE}>Roo Passport</h1>
         <Pill tone="accent">Read-only snapshot</Pill>
       </header>
 
@@ -73,7 +73,7 @@ export function SharedPassport() {
 
       <p>
         <Link className="font-medium text-accent underline" to="/">
-          Open the Volunteer Passport workspace
+          Open the Roo Passport workspace
         </Link>
       </p>
     </main>

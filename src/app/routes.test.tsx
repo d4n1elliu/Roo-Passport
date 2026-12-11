@@ -34,7 +34,7 @@ describe('routes for a signed-in volunteer', () => {
     renderAt('/volunteer/awards');
 
     await screen.findByRole('heading', { level: 1, name: 'Awards' });
-    expect(document.title).toBe('Awards · Volunteer Passport');
+    expect(document.title).toBe('Awards · Roo Passport');
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       'content',
       'Your tier, badges, points ledger and where you stand among volunteers.',
@@ -42,7 +42,7 @@ describe('routes for a signed-in volunteer', () => {
 
     await userEvent.click(screen.getByRole('link', { name: 'Passport' }));
     await screen.findByRole('heading', { level: 1, name: 'Passport' });
-    expect(document.title).toBe('Passport · Volunteer Passport');
+    expect(document.title).toBe('Passport · Roo Passport');
   });
 
   it('moves between pages with the navigation links', async () => {

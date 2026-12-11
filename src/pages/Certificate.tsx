@@ -4,7 +4,7 @@ import { LinkedInCard, decodeCertificate } from '../features/passport';
 import { formatEventDate } from '../shared/lib/formatDate';
 import { PageMeta } from '../shared/PageMeta';
 
-const ISSUER = 'Volunteer Passport';
+const ISSUER = 'Roo Passport';
 
 /** Read-only certificate for one verified shift, carried in the link. It never touches saved state. */
 export function Certificate() {
@@ -69,7 +69,7 @@ export function Certificate() {
 
       <p>
         <Link className="font-medium text-accent underline" to="/">
-          Open the Volunteer Passport workspace
+          Open the Roo Passport workspace
         </Link>
       </p>
     </main>

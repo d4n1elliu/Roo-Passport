@@ -134,7 +134,7 @@ describe('Skills relay', () => {
 
   it('uses the published programme for a conference desk role, with links to the organiser’s pages', async () => {
     seedShift('maya', 'buddy', 'offered', 'ai-engineer-sydney');
-    localStorage.setItem('volunteer-passport:posting', 'ai-engineer-sydney');
+    localStorage.setItem('roo-passport:posting', 'ai-engineer-sydney');
     signInAs('maya');
     renderAt('/volunteer/briefing');
     await finishQuiz();
@@ -156,7 +156,7 @@ describe('Skills relay', () => {
 
   it('keeps the roster-built relay for a conference role away from the desk', async () => {
     seedShift('maya', 'floor', 'offered', 'ai-engineer-sydney');
-    localStorage.setItem('volunteer-passport:posting', 'ai-engineer-sydney');
+    localStorage.setItem('roo-passport:posting', 'ai-engineer-sydney');
     signInAs('maya');
     renderAt('/volunteer/briefing');
     await finishQuiz();
@@ -309,7 +309,7 @@ describe('Passport', () => {
     await userEvent.click(screen.getByRole('radio', { name: 'Pink' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save Passport' }));
 
-    expect(await screen.findByText('Your Volunteer Passport was saved.')).toBeInTheDocument();
+    expect(await screen.findByText('Your Roo Passport was saved.')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: 'Lex Chen', level: 2 })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Edit your Passport' })).not.toBeInTheDocument();
     await waitFor(() => {
