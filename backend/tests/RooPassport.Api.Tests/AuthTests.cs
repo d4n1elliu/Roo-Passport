@@ -12,8 +12,8 @@ namespace RooPassport.Api.Tests;
 
 public sealed class AuthTests(DatabaseApiFactory factory) : IClassFixture<DatabaseApiFactory>
 {
-    private const string Maya = "maya@example.org";
-    private const string Priya = "priya@example.org";
+    private const string Maya = DatabaseApiFactory.Maya;
+    private const string Priya = DatabaseApiFactory.Priya;
 
     private readonly HttpClient _client = factory.CreateClient();
 
@@ -35,16 +35,6 @@ public sealed class AuthTests(DatabaseApiFactory factory) : IClassFixture<Databa
         }
 
         return await _client.SendAsync(request);
-    }
-
-    private static async Task<JsonElement> AssertProblem(HttpResponseMessage response, HttpStatusCode status)
-    {
-        Assert.Equal(status, response.StatusCode);
-        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal((int)status, problem.GetProperty("status").GetInt32());
-        Assert.False(string.IsNullOrEmpty(problem.GetProperty("title").GetString()));
-        return problem;
     }
 
     [Fact]
@@ -88,7 +78,7 @@ public sealed class AuthTests(DatabaseApiFactory factory) : IClassFixture<Databa
     {
         var response = await SignIn(email, password);
 
-        var problem = await AssertProblem(response, HttpStatusCode.Unauthorized);
+        var problem = await JsonAssert.ProblemAsync(response, HttpStatusCode.Unauthorized);
         Assert.Equal("That email and password do not match an account.", problem.GetProperty("detail").GetString());
     }
 
@@ -97,7 +87,7 @@ public sealed class AuthTests(DatabaseApiFactory factory) : IClassFixture<Databa
     {
         var response = await _client.PostAsJsonAsync("/api/auth/session", new { });
 
-        await AssertProblem(response, HttpStatusCode.Unauthorized);
+        await JsonAssert.ProblemAsync(response, HttpStatusCode.Unauthorized);
     }
 
     [Fact]
@@ -118,7 +108,7 @@ public sealed class AuthTests(DatabaseApiFactory factory) : IClassFixture<Databa
     {
         var response = await Send(HttpMethod.Get, token);
 
-        await AssertProblem(response, HttpStatusCode.Unauthorized);
+        await JsonAssert.ProblemAsync(response, HttpStatusCode.Unauthorized);
     }
 
     [Fact]
@@ -134,7 +124,7 @@ public sealed class AuthTests(DatabaseApiFactory factory) : IClassFixture<Databa
 
         var response = await Send(HttpMethod.Get, token);
 
-        await AssertProblem(response, HttpStatusCode.Unauthorized);
+        await JsonAssert.ProblemAsync(response, HttpStatusCode.Unauthorized);
     }
 
     [Fact]

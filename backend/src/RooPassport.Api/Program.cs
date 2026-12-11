@@ -2,7 +2,10 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 using RooPassport.Api.Auth;
+using RooPassport.Api.Events;
 using RooPassport.Api.Health;
+using RooPassport.Api.Json;
+using RooPassport.Api.Postings;
 using RooPassport.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,7 +20,14 @@ builder.Services.AddHealth();
 builder.Services.AddAuth();
 // Fixed lists of values travel as the contract's own words, such as "checked-in".
 builder.Services.ConfigureHttpJsonOptions(options =>
-    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.KebabCaseLower)));
+{
+    options.SerializerOptions.Converters.Add(
+        new JsonStringEnumConverter(JsonNamingPolicy.KebabCaseLower, allowIntegerValues: false));
+    options.SerializerOptions.Converters.Add(new HourMinuteJsonConverter());
+});
+// A body that cannot be read is the sender's mistake in every environment. Development would otherwise throw,
+// which reaches the client as a 500.
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 // Every error leaves as an RFC 9457 problem details body, which is what the frontend's client reads.
 builder.Services.AddProblemDetails();
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
@@ -45,6 +55,11 @@ if (app.Environment.IsDevelopment())
 app.MapHealth();
 
 // Everything under /api needs a signed-in user unless it says otherwise, so a new endpoint is never open by mistake.
-app.MapGroup("/api").RequireAuthorization().MapAuth();
+var api = app.MapGroup("/api").RequireAuthorization();
+api.MapAuth();
+api.MapEvents();
+api.MapPostings();
+api.MapWeights();
+api.MapRoleTemplates();
 
 await app.RunAsync();

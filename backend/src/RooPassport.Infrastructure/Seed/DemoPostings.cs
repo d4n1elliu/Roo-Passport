@@ -28,9 +28,12 @@ internal static class DemoPostings
             "Start-line corral C", 6, "05:45", "07:00", "11:00", "11:45"),
     ];
 
-    /// <param name="now">The first posting's creation time. Each later one is a second newer, to keep their order.</param>
+    /// <summary>
+    /// Each posting is created a second after the one before, to keep their order, and all of them before
+    /// <paramref name="now"/>, so a posting opened straight after seeding still lists last.
+    /// </summary>
     public static Posting[] Create(DateTimeOffset now) =>
-        [.. Events.Select((window, index) => ToPosting(window, now.AddSeconds(index)))];
+        [.. Events.Select((window, index) => ToPosting(window, now.AddSeconds(index - Events.Length)))];
 
     /// <summary>The demo's roles as templates, as if an organiser had saved them from Community AI Night.</summary>
     public static RoleTemplate[] CreateTemplates() =>

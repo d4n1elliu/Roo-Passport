@@ -95,7 +95,7 @@ answers `404` unless its `Demo:Password` setting is set.
 
 ### `GET /events`
 
-Lists the events that volunteers can browse.
+Lists the events that volunteers can browse. Any signed-in user.
 
 **Response `200`**: `Event[]`
 

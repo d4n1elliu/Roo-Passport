@@ -24,7 +24,11 @@ internal static class AuthEndpoints
             .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(
                 SessionAuthenticationHandler.SchemeName,
                 configureOptions: null);
-        return services.AddAuthorization().AddSingleton(TimeProvider.System);
+        services
+            .AddAuthorizationBuilder()
+            .AddPolicy(Policies.Volunteer, policy => policy.RequireRole(nameof(UserRole.Volunteer)))
+            .AddPolicy(Policies.Organiser, policy => policy.RequireRole(nameof(UserRole.Organiser)));
+        return services.AddSingleton(TimeProvider.System);
     }
 
     public static void MapAuth(this IEndpointRouteBuilder app)
@@ -82,7 +86,7 @@ internal static class AuthEndpoints
         RooPassportDbContext database,
         CancellationToken cancellationToken)
     {
-        var userId = Guid.Parse(principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty);
+        var userId = principal.UserId();
         var user = await database.Users.SingleAsync(user => user.Id == userId, cancellationToken);
         return TypedResults.Ok(UserResponse.From(user));
     }

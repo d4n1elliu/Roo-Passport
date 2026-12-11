@@ -5,8 +5,8 @@ in [`docs/api-contract.md`](../docs/api-contract.md), which the frontend's mock 
 
 So far it starts, reports its health, answers errors in the contract's format and accepts requests from the
 frontend's address. The business rules are written and tested, and the database has its tables and the demo's
-starting data. Sign-in works: the four `/api/auth` endpoints of the contract are there. The rest of the contract's
-endpoints come next.
+starting data. Of the contract's 38 endpoints, 11 are there: sign-in, events, postings, weights and role templates.
+The table under [Endpoints](#endpoints) lists them. The rest come next.
 
 ## Run it
 
@@ -33,12 +33,12 @@ data if the database holds none. The first start on an empty database logs one f
 The connection string is kept by `dotnet user-secrets`, outside the repository. In production set the
 `ConnectionStrings__Default` environment variable instead.
 
-| Address                | What it answers                                                                              |
-| ---------------------- | -------------------------------------------------------------------------------------------- |
-| `GET /health/live`     | `200` while the process is running. It does not touch the database.                          |
-| `GET /health/ready`    | `200` when the database answers, `503` when it cannot be reached.                            |
-| `/api/auth/...`        | Sign-in, the signed-in user, sign-out and the demo accounts, as the contract describes them. |
-| `GET /openapi/v1.json` | The OpenAPI description of the API. Served in development only.                              |
+| Address                | What it answers                                                          |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `GET /health/live`     | `200` while the process is running. It does not touch the database.      |
+| `GET /health/ready`    | `200` when the database answers, `503` when it cannot be reached.        |
+| `/api/...`             | The contract's endpoints that exist so far. See [Endpoints](#endpoints). |
+| `GET /openapi/v1.json` | The OpenAPI description of the API. Served in development only.          |
 
 ## Check it
 
@@ -72,6 +72,25 @@ In development the frontend's dev server, `http://localhost:5173`, is allowed.
   demo accounts, leave the setting unset.
 - **Roles.** A user is a volunteer or an organiser. The role travels with the signed-in request, ready for the
   endpoints that are open to one of them only.
+
+## Endpoints
+
+Every path is under `/api`, and each needs a signed-in user unless the table says otherwise. Their shapes are in
+[`docs/api-contract.md`](../docs/api-contract.md).
+
+| Endpoint                                                                 | Who can call it    |
+| ------------------------------------------------------------------------ | ------------------ |
+| `POST /auth/session`, `DELETE /auth/session`, `GET /auth/demo-accounts`  | Anyone             |
+| `GET /auth/session`                                                      | Any signed-in user |
+| `GET /events`                                                            | Any signed-in user |
+| `GET /postings`                                                          | Any signed-in user |
+| `POST /postings`                                                         | Organisers         |
+| `GET /postings/{postingId}`                                              | Volunteers         |
+| `GET /postings/{postingId}/weights`, `PUT /postings/{postingId}/weights` | Organisers         |
+| `GET /role-templates`                                                    | Organisers         |
+
+The code for each area is its own folder in `src/RooPassport.Api`: `Auth`, `Events`, `Postings`. An endpoint talks to
+the database directly and calls `RooPassport.Domain` for every decision a business rule makes.
 
 ## Layout
 
