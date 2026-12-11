@@ -9,6 +9,12 @@ internal static class Problems
         detail: $"That {what} does not exist.",
         statusCode: StatusCodes.Status404NotFound);
 
+    /// <summary>The request is well formed but cannot be done as things stand.</summary>
+    public static IResult Conflict(string detail) => TypedResults.Problem(
+        title: "Conflict",
+        detail: detail,
+        statusCode: StatusCodes.Status409Conflict);
+
     public static IResult Invalid(string detail) => TypedResults.Problem(
         title: "Invalid request",
         detail: detail,

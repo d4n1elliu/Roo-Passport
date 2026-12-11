@@ -5,7 +5,7 @@ in [`docs/api-contract.md`](../docs/api-contract.md), which the frontend's mock 
 
 So far it starts, reports its health, answers errors in the contract's format and accepts requests from the
 frontend's address. The business rules are written and tested, and the database has its tables and the demo's
-starting data. Of the contract's 38 endpoints, 11 are there: sign-in, events, postings, weights and role templates.
+starting data. Of the contract's 38 endpoints, 22 are there: sign-in, events, postings, weights, role templates, applications and shifts.
 The table under [Endpoints](#endpoints) lists them. The rest come next.
 
 ## Run it
@@ -78,18 +78,21 @@ In development the frontend's dev server, `http://localhost:5173`, is allowed.
 Every path is under `/api`, and each needs a signed-in user unless the table says otherwise. Their shapes are in
 [`docs/api-contract.md`](../docs/api-contract.md).
 
-| Endpoint                                                                 | Who can call it    |
-| ------------------------------------------------------------------------ | ------------------ |
-| `POST /auth/session`, `DELETE /auth/session`, `GET /auth/demo-accounts`  | Anyone             |
-| `GET /auth/session`                                                      | Any signed-in user |
-| `GET /events`                                                            | Any signed-in user |
-| `GET /postings`                                                          | Any signed-in user |
-| `POST /postings`                                                         | Organisers         |
-| `GET /postings/{postingId}`                                              | Volunteers         |
-| `GET /postings/{postingId}/weights`, `PUT /postings/{postingId}/weights` | Organisers         |
-| `GET /role-templates`                                                    | Organisers         |
+| Endpoint                                                                                                                                                                   | Who can call it                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `POST /auth/session`, `DELETE /auth/session`, `GET /auth/demo-accounts`                                                                                                    | Anyone                            |
+| `GET /auth/session`                                                                                                                                                        | Any signed-in user                |
+| `GET /events`                                                                                                                                                              | Any signed-in user                |
+| `GET /postings`                                                                                                                                                            | Any signed-in user                |
+| `POST /postings`                                                                                                                                                           | Organisers                        |
+| `GET /postings/{postingId}`                                                                                                                                                | Volunteers                        |
+| `GET /postings/{postingId}/weights`, `PUT /postings/{postingId}/weights`                                                                                                   | Organisers                        |
+| `GET /role-templates`                                                                                                                                                      | Organisers                        |
+| `GET /postings/{postingId}/participation`, `POST /postings/{postingId}/applications`, `DELETE /postings/{postingId}/applications/mine`                                     | Volunteers                        |
+| `POST /shifts/{shiftId}/release`, `PUT /shifts/{shiftId}/late`, `POST /shifts/{shiftId}/late-arrival`, `GET /shifts/{shiftId}/briefing`, `POST /shifts/{shiftId}/briefing` | The volunteer who holds the shift |
+| `PUT /shifts/{shiftId}/late-arrival/decision`, `POST /shifts/{shiftId}/removal`, `POST /shifts/{shiftId}/verification`                                                     | Organisers                        |
 
-The code for each area is its own folder in `src/RooPassport.Api`: `Auth`, `Events`, `Postings`. An endpoint talks to
+The code for each area is its own folder in `src/RooPassport.Api`: `Auth`, `Events`, `Postings`, `Applications`, `Shifts`, and `Selection` for ranking the applicants a place can be offered to. An endpoint talks to
 the database directly and calls `RooPassport.Domain` for every decision a business rule makes.
 
 ## Layout

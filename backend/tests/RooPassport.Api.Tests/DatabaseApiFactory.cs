@@ -3,7 +3,13 @@ using System.Net.Http.Json;
 using System.Text.Json;
 
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+using RooPassport.Domain.Entities;
+using RooPassport.Infrastructure;
 
 using Testcontainers.PostgreSql;
 
@@ -18,15 +24,37 @@ public sealed class DatabaseApiFactory : WebApplicationFactory<Program>, IAsyncL
     public const string DemoPassword = "a-password-for-tests";
     public const string Maya = "maya@example.org";
     public const string Alex = "alex@example.org";
+    public const string Sam = "sam@example.org";
+    public const string Ellie = "ellie@example.org";
+    public const string Jordan = "jordan@example.org";
+    public const string Aria = "aria@example.org";
     public const string Priya = "priya@example.org";
 
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
 
     public Task InitializeAsync() => _container.StartAsync();
 
-    /// <summary>A client that sends the token of one of the demo accounts with every request.</summary>
+    /// <summary>Runs work against the API's own database, for what a test cannot set up or see through the API.</summary>
+    public async Task<T> DatabaseAsync<T>(Func<RooPassportDbContext, Task<T>> work)
+    {
+        // Creating a client starts the API, which migrates and seeds the database.
+        using var started = CreateClient();
+        await using var scope = Services.CreateAsyncScope();
+        return await work(scope.ServiceProvider.GetRequiredService<RooPassportDbContext>());
+    }
+
+    /// <summary>
+    /// A client that sends the token of one of the demo's people with every request. Those without a demo account
+    /// are given the same password first.
+    /// </summary>
     public async Task<HttpClient> SignInAsync(string email)
     {
+        await DatabaseAsync(async database =>
+        {
+            var user = await database.Users.SingleAsync(user => user.Email == email);
+            user.PasswordHash ??= new PasswordHasher<User>().HashPassword(user, DemoPassword);
+            return await database.SaveChangesAsync();
+        });
         var client = CreateClient();
         var response = await client.PostAsJsonAsync("/api/auth/session", new { email, password = DemoPassword });
         var session = await response.Content.ReadFromJsonAsync<JsonElement>();
