@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
 using RooPassport.Api.Postings;
+using RooPassport.Api.Volunteers;
 using RooPassport.Domain;
 using RooPassport.Infrastructure;
 
@@ -9,9 +10,6 @@ namespace RooPassport.Api.Selection;
 /// <summary>Adding a volunteer to a posting's applicants at the desk, from their personal Passport code.</summary>
 internal static class IntakeEndpoints
 {
-    // Starts every personal Passport code, which is how a scanner tells one from an event pass.
-    private const string PassportCodePrefix = "VP-ID-";
-
     public static async Task<IResult> PreviewAsync(
         Guid postingId,
         string passportCode,
@@ -36,7 +34,7 @@ internal static class IntakeEndpoints
 
         var metrics = volunteer.Metrics;
         return TypedResults.Ok(new IntakePreviewResponse(
-            PassportCodePrefix + volunteer.MemberNo,
+            PassportEndpoint.PassportCodePrefix + volunteer.MemberNo,
             volunteer.Name,
             Returning: await database.ShiftRecords.AnyAsync(record => record.UserId == volunteer.Id, cancellationToken),
             Reliability.TierFor(metrics.Attended, metrics.OnTime, metrics.NoShows),
@@ -92,7 +90,7 @@ internal static class IntakeEndpoints
     /// <summary>Capitals and spaces around the code do not matter.</summary>
     private static BoardVolunteer? WithPassportCode(SelectionBoard board, string code) =>
         board.FindVolunteer(volunteer =>
-            string.Equals(PassportCodePrefix + volunteer.MemberNo, code.Trim(), StringComparison.OrdinalIgnoreCase));
+            string.Equals(PassportEndpoint.PassportCodePrefix + volunteer.MemberNo, code.Trim(), StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Why a scanned volunteer cannot be added to this posting's applicants, or null when they can.</summary>
     private static string? Block(SelectionBoard board, BoardVolunteer volunteer)
