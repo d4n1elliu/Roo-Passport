@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router';
 import type { Role } from '../api/schemas/session';
 import { Brand } from '../components/Brand';
 import { Button } from '../components/ui';
+import { API_MOCK_ENABLED } from '../config';
 import { useSignOut, useUser } from '../features/auth';
 import { PostingPicker, SelectedPostingProvider, useSelectedPostingId } from '../features/postings';
 import { AnnouncerProvider, useAnnouncement } from '../shared/announcer';
@@ -23,6 +24,9 @@ const NAV: Record<Role, { to: string; label: string; icon: string }[]> = {
 };
 
 const ROLE_LABEL: Record<Role, string> = { volunteer: 'Volunteer', organiser: 'Organiser' };
+
+/** The mock keeps what changes in the browser's own storage. A real API keeps it for everyone who signs in. */
+const SAVED_WHERE = API_MOCK_ENABLED ? 'Saved in this browser only.' : 'Saved on the demo server.';
 
 export function AppShell() {
   return (
@@ -126,7 +130,7 @@ function Sidebar() {
               Reset demo
             </Button>
           </div>
-          <p className="hidden text-xs text-muted md:block">Fictional people. Saved in this browser only.</p>
+          <p className="hidden text-xs text-muted md:block">Fictional people. {SAVED_WHERE}</p>
         </div>
       </div>
     </aside>

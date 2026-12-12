@@ -1,10 +1,10 @@
 # Roo Passport API
 
 The backend for Roo Passport: an ASP.NET Core Web API on .NET 10 with PostgreSQL. It is being built to the contract
-in [`docs/api-contract.md`](../docs/api-contract.md), which the frontend's mock already follows.
+in [`docs/api-contract.md`](../docs/api-contract.md), which the frontend's mock follows too.
 
 All 38 endpoints of the contract are there, each tested against PostgreSQL. The table under
-[Endpoints](#endpoints) lists them. The frontend still runs on its mock: pointing it at this API is the next step.
+[Endpoints](#endpoints) lists them. The frontend uses this API by default.
 
 ## Run it
 
@@ -31,12 +31,12 @@ data if the database holds none. The first start on an empty database logs one f
 The connection string is kept by `dotnet user-secrets`, outside the repository. In production set the
 `ConnectionStrings__Default` environment variable instead.
 
-| Address                | What it answers                                                          |
-| ---------------------- | ------------------------------------------------------------------------ |
-| `GET /health/live`     | `200` while the process is running. It does not touch the database.      |
-| `GET /health/ready`    | `200` when the database answers, `503` when it cannot be reached.        |
-| `/api/...`             | The contract's endpoints that exist so far. See [Endpoints](#endpoints). |
-| `GET /openapi/v1.json` | The OpenAPI description of the API. Served in development only.          |
+| Address                | What it answers                                                     |
+| ---------------------- | ------------------------------------------------------------------- |
+| `GET /health/live`     | `200` while the process is running. It does not touch the database. |
+| `GET /health/ready`    | `200` when the database answers, `503` when it cannot be reached.   |
+| `/api/...`             | The contract's endpoints. See [Endpoints](#endpoints).              |
+| `GET /openapi/v1.json` | The OpenAPI description of the API. Served in development only.     |
 
 ## Check it
 
