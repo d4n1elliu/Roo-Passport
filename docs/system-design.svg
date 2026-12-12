@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1014 466" role="img" aria-labelledby="title desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="title">Roo Passport system design</title>
+  <desc id="desc">A volunteer or organiser uses the website in a browser. The website has pages and features, loading and caching, and a typed API client. The client sends JSON over HTTP with a sign-in token to the API, which has endpoints, business rules and data access. Data access sends SQL to a PostgreSQL database running in Docker.</desc>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#084c40"/>
+    </marker>
+    <style>
+      .h { font-size: 17px; font-weight: 700; fill: #1a1a1a; }
+      .t { font-size: 14px; font-weight: 600; fill: #1a1a1a; }
+      .s { font-size: 12px; fill: #57514a; }
+      .l { font-size: 12px; font-weight: 600; fill: #084c40; }
+      .a { fill: none; stroke: #084c40; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+  <rect x="0.75" y="0.75" width="1012.5" height="464.5" rx="16" fill="#f4efe8" stroke="#e3dbcf" stroke-width="1.5"/>
+  <rect x="50" y="16" width="190" height="34" rx="17" fill="#1a1a1a"/>
+  <text x="145" y="38" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">Volunteer or organiser</text>
+  <path d="M145 50 V75" class="a" marker-end="url(#head)"/>
+  <rect x="20" y="78" width="250" height="368" rx="14" fill="#ffffff" stroke="#e3dbcf" stroke-width="1.5"/>
+  <text x="40" y="109" class="h">Website</text>
+  <text x="40" y="128" class="s">React in the browser · frontend/</text>
+  <line x1="40" y1="141" x2="250" y2="141" stroke="#e3dbcf" stroke-width="1.5"/>
+  <rect x="45" y="158" width="200" height="64" rx="10" fill="#dcfaf1" stroke="#56eac3" stroke-width="1.5"/>
+  <text x="145" y="186" class="t" text-anchor="middle">Pages and features</text>
+  <text x="145" y="205" class="s" text-anchor="middle">React, Tailwind CSS</text>
+  <rect x="45" y="254" width="200" height="64" rx="10" fill="#dcfaf1" stroke="#56eac3" stroke-width="1.5"/>
+  <text x="145" y="282" class="t" text-anchor="middle">Loading and caching</text>
+  <text x="145" y="301" class="s" text-anchor="middle">TanStack Query</text>
+  <rect x="45" y="350" width="200" height="64" rx="10" fill="#dcfaf1" stroke="#56eac3" stroke-width="1.5"/>
+  <text x="145" y="378" class="t" text-anchor="middle">Typed API client</text>
+  <text x="145" y="397" class="s" text-anchor="middle">Zod checks every response</text>
+  <path d="M145 222 V251" class="a" marker-end="url(#head)"/>
+  <path d="M145 318 V347" class="a" marker-end="url(#head)"/>
+  <path d="M278 286 H419" class="a" marker-end="url(#head)"/>
+  <text x="347" y="270" class="l" text-anchor="middle">JSON over HTTP</text>
+  <text x="347" y="306" class="s" text-anchor="middle">with a sign-in token</text>
+  <rect x="424" y="78" width="250" height="368" rx="14" fill="#ffffff" stroke="#e3dbcf" stroke-width="1.5"/>
+  <text x="444" y="109" class="h">API</text>
+  <text x="444" y="128" class="s">ASP.NET Core · backend/</text>
+  <line x1="444" y1="141" x2="654" y2="141" stroke="#e3dbcf" stroke-width="1.5"/>
+  <rect x="444" y="158" width="196" height="64" rx="10" fill="#dcfaf1" stroke="#56eac3" stroke-width="1.5"/>
+  <text x="542" y="186" class="t" text-anchor="middle">Endpoints</text>
+  <text x="542" y="205" class="s" text-anchor="middle">sign-in, roles, validation</text>
+  <rect x="444" y="254" width="196" height="64" rx="10" fill="#dcfaf1" stroke="#56eac3" stroke-width="1.5"/>
+  <text x="542" y="282" class="t" text-anchor="middle">Business rules</text>
+  <text x="542" y="301" class="s" text-anchor="middle">plain C#, tested on their own</text>
+  <rect x="444" y="350" width="196" height="64" rx="10" fill="#dcfaf1" stroke="#56eac3" stroke-width="1.5"/>
+  <text x="542" y="378" class="t" text-anchor="middle">Data access</text>
+  <text x="542" y="397" class="s" text-anchor="middle">Entity Framework Core</text>
+  <path d="M542 222 V251" class="a" marker-end="url(#head)"/>
+  <path d="M640 190 H650 Q657 190 657 197 V375 Q657 382 650 382 H643" class="a" marker-end="url(#head)"/>
+  <path d="M682 286 H759" class="a" marker-end="url(#head)"/>
+  <text x="719" y="270" class="l" text-anchor="middle">SQL</text>
+  <rect x="764" y="78" width="230" height="368" rx="14" fill="#ffffff" stroke="#e3dbcf" stroke-width="1.5"/>
+  <text x="784" y="109" class="h">Database</text>
+  <text x="784" y="128" class="s">PostgreSQL 18 in Docker</text>
+  <line x1="784" y1="141" x2="974" y2="141" stroke="#e3dbcf" stroke-width="1.5"/>
+  <path d="M809 178 V262 A70 16 0 0 0 949 262 V178" fill="#dcfaf1" stroke="#56eac3" stroke-width="1.5"/>
+  <ellipse cx="879" cy="178" rx="70" ry="16" fill="#ffffff" stroke="#56eac3" stroke-width="1.5"/>
+  <text x="879" y="229" class="t" text-anchor="middle">PostgreSQL</text>
+  <text x="879" y="248" class="s" text-anchor="middle">stores facts only</text>
+  <text x="879" y="318" class="s" text-anchor="middle">people · postings</text>
+  <text x="879" y="338" class="s" text-anchor="middle">applications · shifts</text>
+  <text x="879" y="358" class="s" text-anchor="middle">points ledger</text>
+  <line x1="804" y1="380" x2="954" y2="380" stroke="#e3dbcf" stroke-width="1.5"/>
+  <text x="879" y="404" class="s" text-anchor="middle">Points, tiers and badges are</text>
+  <text x="879" y="421" class="s" text-anchor="middle">worked out, never stored</text>
+</svg>
