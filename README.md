@@ -2,223 +2,241 @@
 
 Hacks of Kindness Hackathon Project.
 
-A volunteer workspace for an AI community (MLAI) in Sydney: fair shift allocation, pre-event briefings and
-recognition across events. Each volunteer carries one portable **Passport** of verified shifts, points, badges and
-skills from event to event.
+A volunteer workspace for an AI community (MLAI) in Sydney. It does three things:
 
-The frontend gets its data from the backend's API, which keeps it in PostgreSQL. There are no API keys, and all the
-people in it are fictional.
+- **Fair shift allocation.** Volunteers apply for a task, and organisers offer places from a scored leaderboard
+  that shows why each person was chosen.
+- **Briefings before the event.** A short quiz and game confirm the shift.
+- **Recognition across events.** Each volunteer carries one **Passport** of verified shifts, points, badges and
+  skills from event to event.
 
-## Project structure
+All the people in it are fictional, and it needs no API keys.
 
-| Folder      | What it holds                                                                                                                                  |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frontend/` | The React app: its source, tests, configuration and `package.json`.                                                                            |
-| `backend/`  | The ASP.NET Core Web API, with the business rules in C# and the PostgreSQL tables and demo data. See [`backend/README.md`](backend/README.md). |
-| `docs/`     | The API contract that the backend implements and the frontend is written to.                                                                   |
+## How it works
 
-`docker-compose.yml` at the root starts PostgreSQL for the backend.
+The project has three parts: a website that runs in the browser, an API that holds the rules, and a database that
+keeps the data.
 
-## Run the frontend
+```mermaid
+flowchart TB
+    user(["Volunteer or organiser"])
 
-Start the database and the API first, as [`backend/README.md`](backend/README.md) describes. Then:
+    subgraph browser["Browser"]
+        pages["Pages and features<br/>React, Tailwind CSS"]
+        cache["Loading and caching<br/>TanStack Query"]
+        client["Typed API client<br/>checks every response with Zod"]
+        pages --> cache --> client
+    end
 
-```bash
-cd frontend
-npm install
-cp .env.example .env   # where the API is
-npm run dev      # local dev server
-npm run build    # tsc -b && vite build (must pass with zero type errors)
-npm run preview  # serve the production build
-npm run check    # type check, ESLint, Prettier, Knip (unused code and dependencies) and unit tests
-npm run test     # unit tests only
+    subgraph server["API server: ASP.NET Core on .NET 10"]
+        endpoints["Endpoints<br/>sign-in, roles, validation"]
+        rules["Business rules<br/>plain C#, no framework"]
+        data["Data access<br/>Entity Framework Core"]
+        endpoints --> rules
+        endpoints --> data
+    end
+
+    db[("PostgreSQL<br/>in Docker")]
+
+    user --> pages
+    client -- "JSON over HTTP<br/>with a sign-in token" --> endpoints
+    data -- "SQL" --> db
 ```
 
-`npm run build` writes a static site to `frontend/dist`, with the variables from `.env.example` read at build
-time. Whatever serves it must send every address to `index.html`, so a refresh on a deep link works.
+**The website (`frontend/`)** is a React app written in TypeScript. It only draws screens and collects input. Every
+piece of data comes from the API through one typed client, and each response is checked against a schema before
+the page uses it, so a wrong answer shows an error and never a broken screen.
 
-## Pages and addresses
+**The API (`backend/`)** is an ASP.NET Core Web API. It decides everything that matters: who is eligible for a
+task, how applicants are ranked, who gets a place when someone drops out, and what a verified shift is worth in
+points. These rules are plain C# in their own project with no web or database code, so each one is tested on its
+own.
 
-Every page has its own address, so it can be linked to, refreshed and reached with the back button. Each page's code
-is downloaded the first time it is visited.
+**The database** is PostgreSQL, started with Docker Compose. It stores facts only: people, postings, applications,
+shifts and a points ledger. Totals such as a volunteer's points, tier and badges are worked out from those facts
+each time they are asked for, so they can never disagree with the record.
 
-| Address                      | Page                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------ |
-| `/sign-in`                   | Sign-in screen with the demo accounts                                                |
-| `/`                          | Redirects to the signed-in user's home page                                          |
-| `/volunteer`                 | Choose a task and follow your shift                                                  |
-| `/volunteer/briefing`        | Briefing: quiz, then the Skills Relay game                                           |
-| `/volunteer/missions`        | Shift Missions: the Doors Open practice game and the organiser demo scenario         |
-| `/volunteer/awards`          | Tier, badges and standings                                                           |
-| `/volunteer/passport`        | Passport and the share link                                                          |
-| `/organiser`                 | Coverage, criteria, the leaderboard and event metrics                                |
-| `/certificates/:code`        | Read-only Passport snapshot, shown without the workspace                             |
-| `/certificates/shifts/:code` | Read-only certificate for one verified shift, with the details to add it to LinkedIn |
-| anything else                | Not found page                                                                       |
+What happens when someone uses the app:
 
-Volunteer pages need a volunteer account and the organiser page needs an organiser account. Without a session
-every protected address goes to `/sign-in`, and the wrong role gets a not-authorised page. Only `/sign-in` and
-the two `/certificates/…` pages are public.
+1. **Sign in.** The website sends the email and password to the API. The API checks them against a stored hash and
+   returns a random token, which the website sends with every later request.
+2. **Ask.** A page asks for what it needs, such as the roster for an event. The API checks the token and the role:
+   volunteer pages and organiser pages are answered for the right role only.
+3. **Decide.** For anything with a rule, such as sending offers, the API loads the facts from the database, runs the
+   rule and saves the result.
+4. **Show.** The website checks the answer's shape and draws it. After a change it reloads the affected data, so
+   the screen always matches the database.
 
-A page that fails to load or crashes shows its own error screen with a **Try again** button, and the rest of the app
-keeps working.
+The two sides agree on one written contract, [`docs/api-contract.md`](docs/api-contract.md), which lists all 38
+endpoints with their requests and responses.
 
-## Settings and the API
+| Part     | Built with                                                                                         |
+| -------- | -------------------------------------------------------------------------------------------------- |
+| Website  | React 19, TypeScript (strict), Vite, Tailwind CSS v4, React Router, TanStack Query, Zod            |
+| API      | ASP.NET Core minimal APIs on .NET 10, Entity Framework Core                                        |
+| Database | PostgreSQL 18 in Docker                                                                            |
+| Tests    | Vitest and Mock Service Worker for the website; xUnit with a real PostgreSQL container for the API |
 
-Every page gets its data through the typed client in `frontend/src/api`, which sends its requests to the backend.
-The contract between the two is in [`docs/api-contract.md`](docs/api-contract.md).
+The website's tests run against a mock of the API, so they need no backend. The API's tests start their own
+throwaway PostgreSQL, so they never touch the development database.
 
-| Setting                            | Default                     | What it does                                                                              |
-| ---------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------- |
-| `VITE_API_BASE_URL`                | `http://localhost:5065/api` | Where requests are sent: the backend as `dotnet run` starts it.                           |
-| `VITE_SITE_URL`                    | empty                       | Optional. The site's public address, used for the link preview image.                     |
-| `VITE_LINKEDIN_ADD_TO_PROFILE_URL` | empty                       | Optional. The issuing organisation's LinkedIn Add to Profile link, shown on certificates. |
+## Run it
 
-The app itself has no mock. The tests do: [Mock Service Worker](https://mswjs.io) answers their requests from
-`frontend/src/mocks`, so they run with no backend or database. That mock holds the same logic as the backend (who is
-eligible, how applicants rank, what a verified shift is worth) and its accounts live in
-`frontend/src/mocks/fixtures/accounts.ts`.
+You need Node.js, the .NET 10 SDK and Docker.
 
-## Three-minute walkthrough
+```bash
+# 1. Database. From the repository root:
+cp .env.example .env            # then choose a POSTGRES_PASSWORD in .env
+docker compose up -d --wait
 
-The sign-in screen lists three demo accounts. Press a **Sign in as …** button to use one, and **Sign out** in the
-sidebar to switch. Start from a clean slate with **Reset demo** (also in the sidebar).
+# 2. API. From backend/, once, with the password you chose:
+cd backend
+dotnet user-secrets set "ConnectionStrings:Default" \
+  "Host=localhost;Port=5432;Database=roo_passport;Username=roo;Password=<your password>" \
+  --project src/RooPassport.Api
+dotnet run --project src/RooPassport.Api     # http://localhost:5065
 
-| Account    | Role      | What they are for                |
-| ---------- | --------- | -------------------------------- |
-| Maya Patel | Volunteer | A first-timer with no shifts yet |
-| Alex Chen  | Volunteer | An experienced check-in lead     |
-| Priya Nair | Organiser | Sends offers and verifies shifts |
+# 3. Website. In another terminal, from the repository root:
+cd frontend
+npm install
+cp .env.example .env            # where the API is
+npm run dev                     # http://localhost:5173
+```
 
-1. **Sign in as Maya Patel.** On _Choose a task_, Check-in lead is disabled with "Needs lead experience". Press
-   **Select task** on _Check-in buddy_, tick the briefing box, add **Setup** to her availability and press
-   **Confirm task**. _Your application_ now shows the task, her availability and "Briefing acknowledged".
-2. **Sign out, then sign in as Priya Nair.** The leaderboard shows all 6 applicants, each scored out of 100 with a
-   bar per criterion.
-   - Drag **Reliability** to 50: Maya moves above Jordan, and the "Weights total" pill turns amber. Press
-     **Restore default weights**.
-   - Set the filter to **Event floor support**: Maya's role fit drops to 0. Set it back.
-   - Press **Send suggested offers**: lead goes to Alex, buddy to Maya, floor to the top-ranked floor applicant
-     (Aria).
-3. **Sign in as Maya.** _Your shift_ shows "Why you were offered this shift" with her match score. Press
-   **Accept and start the briefing**, answer the three quiz questions (a wrong answer gives coaching and another go), and finish to
-   confirm the shift. Press **Open event pass** to see the
-   QR pass on the Passport page (it can be downloaded as an image) and note the pass code.
-4. **Sign in as Priya.** Under **Scan volunteer pass**, type Maya's pass code and press **Verify pass and check in**
-   (or use the camera, or upload the downloaded QR image). Then tick what applies and press **Verify shift**. Points land in Maya's Passport, and
-   **Event metrics** at the bottom of the page shows what each volunteer did: status, briefing score, hours, points
-   and what was recorded.
-5. **Sign in as Maya** and open **Awards** and **Passport.** See the tier, badges, event history, and the
-   credit-card Passport. **Copy link** gives a read-only snapshot that opens without signing in.
+On its first start the API creates the tables and loads the demo data. After pulling new backend code, stop the
+API and start it again, or new endpoints answer "Not Found".
 
-To see the waitlist: after step 2, sign in as Maya and press **Decline offer**. Sam Nguyen, the next eligible
-newcomer, is offered the buddy place automatically.
+| Folder      | What it holds                                                                       | More detail                                    |
+| ----------- | ----------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `frontend/` | The React website: pages, features, the API client and its tests.                   | This file                                      |
+| `backend/`  | The ASP.NET Core API: endpoints, business rules, database tables and the demo data. | [`backend/README.md`](backend/README.md)       |
+| `docs/`     | The contract between the two: every endpoint with its request and response.         | [`docs/api-contract.md`](docs/api-contract.md) |
 
-To see a late arrival: after step 2, sign in as Maya and press **I can only arrive after briefing**. Sign in as
-Priya and choose **Wait for volunteer** (Maya keeps the place and can do her briefing) or **Offer to next candidate**
-(the place goes to the next person on the leaderboard).
+### Checks
 
-To open a new event: as Priya, go to **Hiring**, fill in the event, add roles and their tasks (each task says how many
-people it needs), set the criteria weights and press **Create posting**. A role can be filled in from a saved one with **Use saved
-role**, and ticking **Save this role as a template** keeps it for the next posting. Under **Who gets places** a posting can
-**prioritise first-time volunteers** (they rank ahead of everyone else, whatever their score) and be restricted to
-**MLAI community members** (Alex Chen is the one demo account outside the community, so he cannot apply to one). The new event opens on the Organiser page and
-is in the picker for volunteers. A task created this way has no quiz questions, so its briefing is the briefing points
-to read, followed by the Skills Relay.
+```bash
+cd frontend && npm run check    # types, ESLint, Prettier, unused code and tests
+cd backend && dotnet test       # Docker must be running
+```
 
-Use the **Event** picker in the sidebar to switch events. Each event has its own roster; the Passport is shared
-across all of them. The other four applicants (Sam, Ellie, Jordan and Aria) are seeded and have no account.
+### Website settings
+
+Set in `frontend/.env`. They are read when the site is built.
+
+| Setting                            | Default                     | What it does                                                       |
+| ---------------------------------- | --------------------------- | ------------------------------------------------------------------ |
+| `VITE_API_BASE_URL`                | `http://localhost:5065/api` | Where the website sends its requests.                              |
+| `VITE_SITE_URL`                    | empty                       | Optional. The site's public address, used for link preview images. |
+| `VITE_LINKEDIN_ADD_TO_PROFILE_URL` | empty                       | Optional. A LinkedIn Add to Profile link, shown on certificates.   |
+
+`npm run build` writes a static site to `frontend/dist`. Whatever serves it must send every address to
+`index.html`, so that refreshing a page works.
+
+## Try it
+
+The sign-in screen lists three demo accounts, each with a **Sign in as …** button. **Reset demo** in the sidebar
+puts everything back to the start.
+
+| Account    | Role      | What they are for                               |
+| ---------- | --------- | ----------------------------------------------- |
+| Maya Patel | Volunteer | A first-timer with no shifts yet                |
+| Alex Chen  | Volunteer | An experienced check-in lead with a full record |
+| Priya Nair | Organiser | Sends offers, checks people in, verifies shifts |
+
+A three-minute walkthrough:
+
+1. **As Maya**, choose _Check-in buddy_, tick the briefing box and an availability window, and confirm.
+2. **As Priya**, look at the leaderboard, move a criteria slider to see the ranking change, then press
+   **Send suggested offers**.
+3. **As Maya**, accept the offer and finish the briefing quiz. This confirms the shift and gives her an event pass
+   with a code.
+4. **As Priya**, enter Maya's pass code under **Scan volunteer pass** to check her in, then press **Verify shift**.
+5. **As Maya**, open **Awards** and **Passport** to see her points, badge and shareable Passport link.
+
+Other things to try:
+
+- **Waitlist.** As Maya, decline the offer. The next eligible newcomer is offered the place automatically.
+- **Late arrival.** As Maya, press **I can only arrive after briefing**. Priya then keeps her place or gives it to
+  the next person.
+- **A new event.** As Priya, open **Hiring**, add roles and tasks, set the weights and create the posting.
+- **Another event.** Use the **Event** picker in the sidebar. Each event has its own roster, and the Passport is
+  shared across all of them.
+
+### Pages
+
+| Address                      | Page                                                        |
+| ---------------------------- | ----------------------------------------------------------- |
+| `/sign-in`                   | Sign in, with the demo accounts                             |
+| `/volunteer`                 | Choose a task and follow your shift                         |
+| `/volunteer/briefing`        | The briefing quiz and the Skills Relay game                 |
+| `/volunteer/missions`        | A practice game and the organiser demo scenario             |
+| `/volunteer/awards`          | Tier, badges, points ledger and standings                   |
+| `/volunteer/passport`        | The Passport and its share link                             |
+| `/organiser`                 | Shift coverage, criteria, the leaderboard and event metrics |
+| `/organiser/hiring`          | Open a new event for volunteers                             |
+| `/certificates/:code`        | A read-only Passport snapshot. Public                       |
+| `/certificates/shifts/:code` | A read-only certificate for one verified shift. Public      |
+
+Volunteer pages need a volunteer account and organiser pages need an organiser account. Everything except
+`/sign-in` and the two certificate pages needs a sign-in.
 
 ## How selection works
 
-Eligibility is a gate, not a score: **Check-in lead** needs lead experience, and **Check-in buddy** is reserved for
-volunteers with zero verified shifts. Everyone who passes the gate is ranked by a match score.
+There are two steps: a gate, then a score.
 
-Each criterion is scored 0–1 for one applicant and one task:
+**The gate** decides who may apply for a task. _Check-in lead_ needs lead experience, and _Check-in buddy_ is kept
+for volunteers with no verified shifts yet.
 
-| Criterion          | Default weight | Score                                                                              |
-| ------------------ | -------------: | ---------------------------------------------------------------------------------- |
-| Reliability        |             30 | 0.65 × show-up + 0.25 × punctuality + 0.10 × (1 − release rate). No history = 0.6. |
-| Experience         |             20 | min(events ÷ 5, 1)                                                                 |
-| Role fit           |             20 | 0.6 if this was their chosen task (0.3 if same group) + 0.4 if they have the skill |
-| Availability       |             15 | windows covered ÷ 3, × 0.5 if the main window is missing                           |
-| Briefing readiness |              5 | average first-try game score ÷ 3. None = 0.5.                                      |
-| Fair access        |             10 | min(days waiting ÷ 30, 1)                                                          |
+**The score** ranks everyone who passes the gate, out of 100. Each criterion is scored from 0 to 1, multiplied by
+its weight, and the total is scaled so it can never go above 100.
 
-**Total = Σ(score × weight) ÷ Σ weights × 100**, rounded. Because the total is normalised, no score can exceed 100
-whatever the sliders are set to. Ties break by days waiting, then by name.
+| Criterion          | Default weight | What it measures                                                |
+| ------------------ | -------------: | --------------------------------------------------------------- |
+| Reliability        |             30 | Show-up rate, punctuality and how rarely they give a place back |
+| Experience         |             20 | Verified events done, capped at five                            |
+| Role fit           |             20 | Whether they chose this task and have its skill                 |
+| Availability       |             15 | How many of the time windows they can cover                     |
+| Briefing readiness |              5 | Their average briefing quiz score                               |
+| Fair access        |             10 | How long they have been waiting for a shift, capped at 30 days  |
 
-Each event keeps its own weights, so changing the sliders for one event does not re-rank another.
+Organisers can change the weights for each event with sliders. Ties go to whoever has waited longest. The same
+score is used for suggested offers, single offers and automatic replacements, and the volunteer is shown the reason
+and score for their offer. The exact formulas are in
+[`backend/src/RooPassport.Domain/Scoring.cs`](backend/src/RooPassport.Domain/Scoring.cs).
 
-The same score drives every allocation path: **Send suggested offers**, the per-shift offer dropdown
-("Name · 87/100 match") and the automatic replacement after a release. The reason and score are stored with the
-offer and shown to the volunteer.
+## Points, tiers and badges
 
-### Metrics behind the scores
+Points are earned only on shifts an organiser has verified.
 
-Per volunteer, from their seeded track record plus what happens in the demo (verified shifts and released spots):
-events done, hours, commitments, attended, on time, released, no-shows (committed − attended − released), show-up
-rate, punctuality and average briefing quiz score.
-
-### Points, tiers and badges
-
-| Verified shift    | Points |
-| ----------------- | -----: |
-| Completing it     |    +20 |
-| On time           |    +10 |
-| Helped a newcomer |    +10 |
-| Positive feedback |     +5 |
-
-Points are kept as a ledger: every entry has a reason and who recorded it, and the Awards page lists them all.
-Demerits are entries too:
-
-| Demerit                                                         | Points |
+| What happened                                                   | Points |
 | --------------------------------------------------------------- | -----: |
-| Releasing a confirmed spot less than 48 hours before the event  |     −5 |
-| Arriving late without flagging it                               |     −5 |
+| Completing a verified shift                                     |    +20 |
+| Arriving on time                                                |    +10 |
+| Helping a newcomer                                              |    +10 |
+| Positive feedback from the organiser                            |     +5 |
+| Releasing a confirmed place less than 48 hours before the event |     −5 |
+| Arriving late without saying so                                 |     −5 |
 | Only able to arrive late, and the organiser gave the place away |     −5 |
 | Not turning up for a confirmed shift                            |    −20 |
 
-Declining an offer, releasing a spot with 48 hours or more of notice and flagging that you are running late cost
-nothing. Points never go below zero. They are separate from MLAI's Roo points.
+Every change is an entry in a ledger with its reason, and the Awards page lists them all. Declining an offer or
+releasing a place with 48 hours of notice costs nothing, and points never go below zero.
 
-Tiers: Bronze 20, Silver 60, Gold 110. Badges: First Shift, Reliable Volunteer (three on-time shifts), Newcomer
-Mentor (helped a newcomer), Event Hero (positive feedback on two shifts) and Briefing Ace (every quiz question right
-first try). The Awards page shows progress towards each.
+- **Tiers:** Bronze at 20 points, Silver at 60, Gold at 110.
+- **Badges:** First Shift, Reliable Volunteer (three on-time shifts), Newcomer Mentor, Event Hero (positive
+  feedback on two shifts) and Briefing Ace (every quiz question right first try).
 
-## Code map
+## Where the code is
 
-Every path below is inside `frontend/`.
-
-| Where                       | What it holds                                                                                                                                                  |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/*`                 | The route table, the role guards, the app shell with the sidebar, the per-route error screen and the not-found page.                                           |
-| `src/pages/*`               | One thin component per address. A page only picks which feature components to show.                                                                            |
-| `src/features/auth`         | The sign-in screen and the session hooks.                                                                                                                      |
-| `src/features/events`       | The event listings card.                                                                                                                                       |
-| `src/features/postings`     | The posting overview, the task board and the "Event" picker.                                                                                                   |
-| `src/features/applications` | The apply form and the application card.                                                                                                                       |
-| `src/features/shifts`       | The volunteer's shift card and the organiser's verify form.                                                                                                    |
-| `src/features/briefing`     | The briefing quiz.                                                                                                                                             |
-| `src/features/eventPass`    | The volunteer's event pass: the pass code as text and as a QR code.                                                                                            |
-| `src/features/passScanner`  | The organiser's check-in: reads a volunteer's pass by camera, from an image, or from the typed code.                                                           |
-| `src/features/hiring`       | The form an organiser fills in to create a posting: event, roles, tasks and criteria weights.                                                                  |
-| `src/features/eventMetrics` | The organiser's event metrics card: totals and what each volunteer did.                                                                                        |
-| `src/features/selection`    | The organiser's tools: shift coverage, the criteria sliders and the leaderboard.                                                                               |
-| `src/features/passport`     | Track record, tier, badges, standings, event history, and the shareable snapshot.                                                                              |
-| `src/rules/*`               | Business rules as plain functions with unit tests beside them: scoring, ranking, eligibility, metrics, points, tiers and badges. No React and no stored state. |
-| `src/api/*`                 | The typed API client, one file of endpoint functions per resource, and the Zod schemas the types are inferred from.                                            |
-| `src/mocks/*`               | The mock API: handlers per resource, the saved state that stands in for a database, and the fixtures it starts from. Used by the tests only.                   |
-| `src/shared/*`              | Code any feature may use: the announcer behind the live status region, the loading and error wrapper, and date and percent formatting.                         |
-| `src/components/ui.tsx`     | Tailwind primitives: Card, Pill, Button, Toolbar, Columns, Fieldset, Option, form fields, Metric.                                                              |
-| `src/index.css`             | Tailwind v4 import, `@theme` design tokens, and the Passport card's layered gradients.                                                                         |
-
-Each feature folder has an `index.ts`, and other code imports a feature only through it. Forms use React Hook Form
-with a Zod schema that the mock also validates against.
-
-Stack: React 19, TypeScript (strict), Tailwind CSS v4, Vite, React Router, TanStack Query, React Hook Form, Zod and
-Mock Service Worker. The typefaces are the prototype's, self-hosted through `@fontsource/roboto` (text) and `@fontsource/oswald`
-(page titles and event names).
+| Where                          | What it holds                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------ |
+| `frontend/src/pages`           | One small component per address.                                               |
+| `frontend/src/features`        | The screens' building blocks, one folder per feature, such as `passport`.      |
+| `frontend/src/api`             | The typed API client and the schemas that check every response.                |
+| `frontend/src/mocks`           | A mock of the API. Used by the website's tests only.                           |
+| `backend/src/*.Api`            | The endpoints, sign-in and roles.                                              |
+| `backend/src/*.Domain`         | The business rules in plain C#: scoring, ranking, eligibility, points, badges. |
+| `backend/src/*.Infrastructure` | The database tables, migrations and demo data.                                 |
 
 ## Notes on the demo data
 
@@ -238,5 +256,5 @@ Mock Service Worker. The typefaces are the prototype's, self-hosted through `@fo
 
 ## Accessibility
 
-Semantic landmarks, a skip link, navigation links that mark the current page with `aria-current`, a `role="status"` line that confirms every
-action, visible focus rings, and full keyboard operation. Leaderboard bars carry an `aria-label` with their value.
+The app works fully from the keyboard and has a skip link, visible focus rings, landmarks for screen readers and a
+status line that announces the result of every action.
