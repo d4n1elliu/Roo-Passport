@@ -7,6 +7,7 @@ using RooPassport.Api.Events;
 using RooPassport.Api.Health;
 using RooPassport.Api.Json;
 using RooPassport.Api.Postings;
+using RooPassport.Api.Selection;
 using RooPassport.Api.Shifts;
 using RooPassport.Infrastructure;
 
@@ -66,5 +67,6 @@ api.MapRoleTemplates();
 api.MapApplications();
 api.MapShifts();
 api.MapShiftDecisions();
+api.MapSelection();
 
 await app.RunAsync();

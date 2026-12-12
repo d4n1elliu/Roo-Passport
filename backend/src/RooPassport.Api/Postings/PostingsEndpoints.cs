@@ -58,11 +58,7 @@ internal static class PostingsEndpoints
         RooPassportDbContext database,
         CancellationToken cancellationToken)
     {
-        var posting = await database.Postings
-            .AsNoTracking()
-            .Include(posting => posting.Slots.OrderBy(slot => slot.Position))
-            .Include(posting => posting.Tasks.OrderBy(task => task.Position))
-            .SingleOrDefaultAsync(posting => posting.Id == postingId, cancellationToken);
+        var posting = await database.FindPostingAsync(postingId, cancellationToken);
         if (posting is null)
         {
             return Problems.NotFound("posting");

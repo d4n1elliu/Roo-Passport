@@ -491,7 +491,7 @@ What happened at the posting. Organisers only.
 | `hours`       | number                | From verified shifts only                                                                                   |
 | `points`      | number                | From verified shifts only                                                                                   |
 | `volunteers`  | `VolunteerActivity[]` | One per filled seat, in task order                                                                          |
-| `released`    | string[]              | Names of volunteers who released their spot                                                                 |
+| `released`    | string[]              | Names of volunteers who released their spot, by name                                                        |
 | `noShows`     | string[]              | Names of volunteers an organiser recorded as missing a confirmed shift. They are not repeated in `released` |
 
 `VolunteerActivity`: `{ volunteerId, name, taskTitle, status, late, briefing, verified }`. `briefing` is

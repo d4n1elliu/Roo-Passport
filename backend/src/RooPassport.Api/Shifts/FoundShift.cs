@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 
+using RooPassport.Api.Postings;
 using RooPassport.Domain.Entities;
 using RooPassport.Infrastructure;
 
@@ -19,10 +20,8 @@ internal sealed record FoundShift(Shift Shift, Posting Posting, PostingTask Task
             return null;
         }
 
-        var posting = await database.Postings
-            .Include(posting => posting.Slots.OrderBy(slot => slot.Position))
-            .Include(posting => posting.Tasks.OrderBy(task => task.Position))
-            .SingleAsync(posting => posting.Id == shift.PostingId, cancellationToken);
+        var posting = await database.FindPostingAsync(shift.PostingId, cancellationToken)
+            ?? throw new InvalidOperationException("A shift always belongs to a posting.");
         return new FoundShift(shift, posting, posting.Tasks.Single(task => task.Id == shift.TaskId));
     }
 

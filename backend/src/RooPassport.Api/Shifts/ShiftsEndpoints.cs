@@ -1,6 +1,7 @@
 using System.Security.Claims;
 
 using RooPassport.Api.Auth;
+using RooPassport.Api.Selection;
 using RooPassport.Domain;
 using RooPassport.Domain.Entities;
 using RooPassport.Infrastructure;
@@ -47,7 +48,7 @@ internal static class ShiftsEndpoints
             LedgerEntries.Add(database, userId, posting, LedgerSource.Volunteer, LedgerKind.LateRelease);
         }
 
-        var replacedBy = await Handover.HandOnAsync(database, found, noShow: false, cancellationToken);
+        var replacedBy = (await SelectionBoard.LoadAsync(database, posting, cancellationToken)).HandOn(shift, noShow: false);
         await database.SaveChangesAsync(cancellationToken);
         return TypedResults.Ok(new ReleaseResponse(replacedBy, late ? -Ledger.PointsFor(LedgerKind.LateRelease) : 0));
     }
