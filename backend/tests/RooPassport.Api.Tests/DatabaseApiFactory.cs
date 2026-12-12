@@ -19,7 +19,7 @@ namespace RooPassport.Api.Tests;
 /// Runs the API in memory against a throwaway PostgreSQL in Docker, which the API migrates and seeds as it starts.
 /// The image matches docker-compose.yml.
 /// </summary>
-public sealed class DatabaseApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class DatabaseApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string DemoPassword = "a-password-for-tests";
     public const string Maya = "maya@example.org";
@@ -29,6 +29,9 @@ public sealed class DatabaseApiFactory : WebApplicationFactory<Program>, IAsyncL
     public const string Jordan = "jordan@example.org";
     public const string Aria = "aria@example.org";
     public const string Priya = "priya@example.org";
+
+    /// <summary>False for a server with no demo password, as a production one would be.</summary>
+    protected virtual bool IsDemo => true;
 
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18").Build();
 
@@ -76,6 +79,9 @@ public sealed class DatabaseApiFactory : WebApplicationFactory<Program>, IAsyncL
         builder.UseEnvironment("Production");
         builder.UseSetting("ConnectionStrings:Default", _container.GetConnectionString());
         builder.UseSetting("Database:MigrateOnStartup", "true");
-        builder.UseSetting("Demo:Password", DemoPassword);
+        if (IsDemo)
+        {
+            builder.UseSetting("Demo:Password", DemoPassword);
+        }
     }
 }

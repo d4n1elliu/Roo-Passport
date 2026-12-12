@@ -628,7 +628,12 @@ Every volunteer by points, highest first. Volunteers only.
 Puts the demo back to its starting state. Any signed-in user. Like `GET /auth/demo-accounts`, this is for demo and
 development servers only, and a production API should not have it.
 
+The people keep their accounts and stay signed in, and get their starting names and avatars back. Everything else is
+removed and loaded again, so ids of postings, tasks, slots and shifts from before the reset no longer exist.
+
 **Response `204`** with no body.
+
+The three demo endpoints answer `404` on a server that is not a demo.
 
 ### `GET /demo/mission`
 
