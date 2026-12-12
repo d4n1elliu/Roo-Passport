@@ -6,25 +6,28 @@ A volunteer workspace for an AI community (MLAI) in Sydney: fair shift allocatio
 recognition across events. Each volunteer carries one portable **Passport** of verified shifts, points, badges and
 skills from event to event.
 
-The frontend runs on its own today: its state lives in `localStorage`, there are no API keys, and all the people
-in it are fictional. A backend is being built beside it and does not serve the app's data yet.
+The frontend gets its data from the backend's API, which keeps it in PostgreSQL. There are no API keys, and all the
+people in it are fictional. The frontend can also run on its own against a mock of the API: see
+[Mock API](#mock-api).
 
 ## Project structure
 
-| Folder      | What it holds                                                                                                                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `frontend/` | The React app: its source, tests, configuration and `package.json`.                                                                                                                        |
-| `backend/`  | The ASP.NET Core Web API, with the business rules in C# and the PostgreSQL tables and demo data. It has no endpoints for the app's data yet: see [`backend/README.md`](backend/README.md). |
-| `docs/`     | The API contract the frontend's mock implements and the backend will implement.                                                                                                            |
+| Folder      | What it holds                                                                                                                                  |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontend/` | The React app: its source, tests, configuration and `package.json`.                                                                            |
+| `backend/`  | The ASP.NET Core Web API, with the business rules in C# and the PostgreSQL tables and demo data. See [`backend/README.md`](backend/README.md). |
+| `docs/`     | The API contract that the backend and the frontend's mock both implement.                                                                      |
 
 `docker-compose.yml` at the root starts PostgreSQL for the backend.
 
 ## Run the frontend
 
+Start the database and the API first, as [`backend/README.md`](backend/README.md) describes. Then:
+
 ```bash
 cd frontend
 npm install
-cp .env.example .env   # API base URL and the mock switch
+cp .env.example .env   # where the API is, and the mock switch
 npm run dev      # local dev server
 npm run build    # tsc -b && vite build (must pass with zero type errors)
 npm run preview  # serve the production build
@@ -63,22 +66,26 @@ keeps working.
 
 ## Mock API
 
-Every page gets its data through the typed client in `frontend/src/api`. There is no backend yet, so
-[Mock Service Worker](https://mswjs.io) answers those requests in the browser from `frontend/src/mocks`. The mock holds the
-logic a backend would (who is eligible, how applicants rank, what a verified shift is worth) and saves what changes
-to `localStorage`. The frontend never reads that storage or the fixtures itself. Authentication is mocked too: the
-demo accounts and their shared password live in `frontend/src/mocks/fixtures/accounts.ts`, and real sign-in comes with the
-backend.
+Every page gets its data through the typed client in `frontend/src/api`, and by default those requests go to the
+backend. The tests, and a frontend run with `VITE_API_MOCK=true`, are answered by
+[Mock Service Worker](https://mswjs.io) from `frontend/src/mocks` instead. The mock holds the same logic as the
+backend (who is eligible, how applicants rank, what a verified shift is worth) and saves what changes to
+`localStorage`. The frontend never reads that storage or the fixtures itself. The mock's demo accounts and their
+shared password live in `frontend/src/mocks/fixtures/accounts.ts`.
 
-| Setting                            | Default | What it does                                                                              |
-| ---------------------------------- | ------- | ----------------------------------------------------------------------------------------- |
-| `VITE_API_BASE_URL`                | `/api`  | Where requests are sent. Use a full URL for a real backend.                               |
-| `VITE_API_MOCK`                    | `true`  | `true` starts the mock. `false` sends requests to the base URL.                           |
-| `VITE_SITE_URL`                    | empty   | Optional. The site's public address, used for the link preview image.                     |
-| `VITE_LINKEDIN_ADD_TO_PROFILE_URL` | empty   | Optional. The issuing organisation's LinkedIn Add to Profile link, shown on certificates. |
+| Setting                            | Default                     | What it does                                                                              |
+| ---------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`                | `http://localhost:5065/api` | Where requests are sent: the backend as `dotnet run` starts it.                           |
+| `VITE_API_MOCK`                    | `false`                     | `false` sends requests to the base URL. `true` starts the mock.                           |
+| `VITE_SITE_URL`                    | empty                       | Optional. The site's public address, used for the link preview image.                     |
+| `VITE_LINKEDIN_ADD_TO_PROFILE_URL` | empty                       | Optional. The issuing organisation's LinkedIn Add to Profile link, shown on certificates. |
 
-To switch to a real API, point `VITE_API_BASE_URL` at it and set `VITE_API_MOCK=false`. No frontend code changes. The
-contract the mock implements is in [`docs/api-contract.md`](docs/api-contract.md).
+To run the frontend with no backend, set `VITE_API_MOCK=true` and `VITE_API_BASE_URL=/api` in `frontend/.env` and
+restart `npm run dev`. No frontend code changes either way. The contract both sides implement is in
+[`docs/api-contract.md`](docs/api-contract.md).
+
+The two differ in one way a user can see. **Reset demo** on the backend gives every posting a new id, where the mock
+keeps the same ones.
 
 ## Three-minute walkthrough
 
@@ -191,28 +198,28 @@ first try). The Awards page shows progress towards each.
 
 Every path below is inside `frontend/`.
 
-| Where                       | What it holds                                                                                                                                                             |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/*`                 | The route table, the role guards, the app shell with the sidebar, the per-route error screen and the not-found page.                                                      |
-| `src/pages/*`               | One thin component per address. A page only picks which feature components to show.                                                                                       |
-| `src/features/auth`         | The sign-in screen and the session hooks.                                                                                                                                 |
-| `src/features/events`       | The event listings card.                                                                                                                                                  |
-| `src/features/postings`     | The posting overview, the task board and the "Event" picker.                                                                                                              |
-| `src/features/applications` | The apply form and the application card.                                                                                                                                  |
-| `src/features/shifts`       | The volunteer's shift card and the organiser's verify form.                                                                                                               |
-| `src/features/briefing`     | The briefing quiz.                                                                                                                                                        |
-| `src/features/eventPass`    | The volunteer's event pass: the pass code as text and as a QR code.                                                                                                       |
-| `src/features/passScanner`  | The organiser's check-in: reads a volunteer's pass by camera, from an image, or from the typed code.                                                                      |
-| `src/features/hiring`       | The form an organiser fills in to create a posting: event, roles, tasks and criteria weights.                                                                             |
-| `src/features/eventMetrics` | The organiser's event metrics card: totals and what each volunteer did.                                                                                                   |
-| `src/features/selection`    | The organiser's tools: shift coverage, the criteria sliders and the leaderboard.                                                                                          |
-| `src/features/passport`     | Track record, tier, badges, standings, event history, and the shareable snapshot.                                                                                         |
-| `src/rules/*`               | Business rules as plain functions with unit tests beside them: scoring, ranking, eligibility, metrics, points, tiers and badges. No React and no stored state.            |
-| `src/api/*`                 | The typed API client, one file of endpoint functions per resource, and the Zod schemas the types are inferred from.                                                       |
-| `src/mocks/*`               | The mock API: handlers per resource, the saved state that stands in for a database, and the fixtures it starts from. Used by the browser in development and by the tests. |
-| `src/shared/*`              | Code any feature may use: the announcer behind the live status region, the loading and error wrapper, and date and percent formatting.                                    |
-| `src/components/ui.tsx`     | Tailwind primitives: Card, Pill, Button, Toolbar, Columns, Fieldset, Option, form fields, Metric.                                                                         |
-| `src/index.css`             | Tailwind v4 import, `@theme` design tokens, and the Passport card's layered gradients.                                                                                    |
+| Where                       | What it holds                                                                                                                                                                            |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/*`                 | The route table, the role guards, the app shell with the sidebar, the per-route error screen and the not-found page.                                                                     |
+| `src/pages/*`               | One thin component per address. A page only picks which feature components to show.                                                                                                      |
+| `src/features/auth`         | The sign-in screen and the session hooks.                                                                                                                                                |
+| `src/features/events`       | The event listings card.                                                                                                                                                                 |
+| `src/features/postings`     | The posting overview, the task board and the "Event" picker.                                                                                                                             |
+| `src/features/applications` | The apply form and the application card.                                                                                                                                                 |
+| `src/features/shifts`       | The volunteer's shift card and the organiser's verify form.                                                                                                                              |
+| `src/features/briefing`     | The briefing quiz.                                                                                                                                                                       |
+| `src/features/eventPass`    | The volunteer's event pass: the pass code as text and as a QR code.                                                                                                                      |
+| `src/features/passScanner`  | The organiser's check-in: reads a volunteer's pass by camera, from an image, or from the typed code.                                                                                     |
+| `src/features/hiring`       | The form an organiser fills in to create a posting: event, roles, tasks and criteria weights.                                                                                            |
+| `src/features/eventMetrics` | The organiser's event metrics card: totals and what each volunteer did.                                                                                                                  |
+| `src/features/selection`    | The organiser's tools: shift coverage, the criteria sliders and the leaderboard.                                                                                                         |
+| `src/features/passport`     | Track record, tier, badges, standings, event history, and the shareable snapshot.                                                                                                        |
+| `src/rules/*`               | Business rules as plain functions with unit tests beside them: scoring, ranking, eligibility, metrics, points, tiers and badges. No React and no stored state.                           |
+| `src/api/*`                 | The typed API client, one file of endpoint functions per resource, and the Zod schemas the types are inferred from.                                                                      |
+| `src/mocks/*`               | The mock API: handlers per resource, the saved state that stands in for a database, and the fixtures it starts from. Used by the tests, and by the browser when the mock is switched on. |
+| `src/shared/*`              | Code any feature may use: the announcer behind the live status region, the loading and error wrapper, and date and percent formatting.                                                   |
+| `src/components/ui.tsx`     | Tailwind primitives: Card, Pill, Button, Toolbar, Columns, Fieldset, Option, form fields, Metric.                                                                                        |
+| `src/index.css`             | Tailwind v4 import, `@theme` design tokens, and the Passport card's layered gradients.                                                                                                   |
 
 Each feature folder has an `index.ts`, and other code imports a feature only through it. Forms use React Hook Form
 with a Zod schema that the mock also validates against.
