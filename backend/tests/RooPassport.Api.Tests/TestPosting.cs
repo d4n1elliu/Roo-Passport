@@ -23,7 +23,8 @@ internal sealed record TestPosting(Guid Id, Guid TaskId, Guid SlotId, string Eve
         DateOnly? date,
         IReadOnlyList<string> applicants,
         Gate gate = Gate.Open,
-        bool quiz = true)
+        bool quiz = true,
+        bool prioritiseFirstTimers = false)
     {
         var posting = new Posting
         {
@@ -34,6 +35,7 @@ internal sealed record TestPosting(Guid Id, Guid TaskId, Guid SlotId, string Eve
             MeetTime = new TimeOnly(17, 15),
             Hours = 3.5,
             Weights = Weights.Default,
+            PrioritiseFirstTimers = prioritiseFirstTimers,
             Slots = [new PostingSlot { Position = 0, Label = "Main event", StartTime = new(18, 0), EndTime = new(20, 30), IsMain = true }],
             Tasks =
             [

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
 using RooPassport.Api.Auth;
+using RooPassport.Api.Selection;
 using RooPassport.Domain;
 using RooPassport.Domain.Entities;
 using RooPassport.Infrastructure;
@@ -48,7 +49,7 @@ internal static class ShiftDecisionsEndpoints
             return TypedResults.Ok(new HandoverResponse(volunteerName, ReplacedBy: null));
         }
 
-        var replacedBy = await Handover.HandOnAsync(database, found, noShow: false, cancellationToken);
+        var replacedBy = (await SelectionBoard.LoadAsync(database, posting, cancellationToken)).HandOn(shift, noShow: false);
         if (replacedBy is null)
         {
             // Nothing is saved, so the late volunteer keeps the place when there is nobody to give it to.
@@ -93,7 +94,7 @@ internal static class ShiftDecisionsEndpoints
         }
 
         var volunteerName = await NameOfAsync(database, shift.UserId, cancellationToken);
-        var replacedBy = await Handover.HandOnAsync(database, found, noShow, cancellationToken);
+        var replacedBy = (await SelectionBoard.LoadAsync(database, posting, cancellationToken)).HandOn(shift, noShow);
         await database.SaveChangesAsync(cancellationToken);
         return TypedResults.Ok(new HandoverResponse(volunteerName, replacedBy));
     }

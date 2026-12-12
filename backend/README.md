@@ -5,7 +5,7 @@ in [`docs/api-contract.md`](../docs/api-contract.md), which the frontend's mock 
 
 So far it starts, reports its health, answers errors in the contract's format and accepts requests from the
 frontend's address. The business rules are written and tested, and the database has its tables and the demo's
-starting data. Of the contract's 38 endpoints, 22 are there: sign-in, events, postings, weights, role templates, applications and shifts.
+starting data. Of the contract's 38 endpoints, 30 are there: sign-in, events, postings, weights, role templates, applications, shifts and the organiser's selection tools.
 The table under [Endpoints](#endpoints) lists them. The rest come next.
 
 ## Run it
@@ -91,8 +91,11 @@ Every path is under `/api`, and each needs a signed-in user unless the table say
 | `GET /postings/{postingId}/participation`, `POST /postings/{postingId}/applications`, `DELETE /postings/{postingId}/applications/mine`                                     | Volunteers                        |
 | `POST /shifts/{shiftId}/release`, `PUT /shifts/{shiftId}/late`, `POST /shifts/{shiftId}/late-arrival`, `GET /shifts/{shiftId}/briefing`, `POST /shifts/{shiftId}/briefing` | The volunteer who holds the shift |
 | `PUT /shifts/{shiftId}/late-arrival/decision`, `POST /shifts/{shiftId}/removal`, `POST /shifts/{shiftId}/verification`                                                     | Organisers                        |
+| `GET /postings/{postingId}/roster`, `GET /postings/{postingId}/leaderboard`, `GET /postings/{postingId}/metrics`                                                           | Organisers                        |
+| `POST /postings/{postingId}/offers`, `POST /postings/{postingId}/offers/suggested`                                                                                         | Organisers                        |
+| `GET /postings/{postingId}/intake/{passportCode}`, `POST /postings/{postingId}/intake`, `POST /postings/{postingId}/check-ins`                                             | Organisers                        |
 
-The code for each area is its own folder in `src/RooPassport.Api`: `Auth`, `Events`, `Postings`, `Applications`, `Shifts`, and `Selection` for ranking the applicants a place can be offered to. An endpoint talks to
+The code for each area is its own folder in `src/RooPassport.Api`: `Auth`, `Events`, `Postings`, `Applications`, `Shifts` and `Selection`. `Selection/SelectionBoard.cs` holds one posting with everyone who could take a place at it, and every offer, replacement and ranking goes through it. An endpoint talks to
 the database directly and calls `RooPassport.Domain` for every decision a business rule makes.
 
 ## Layout

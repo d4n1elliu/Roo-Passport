@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 
 using RooPassport.Api.Auth;
+using RooPassport.Api.Postings;
 using RooPassport.Api.Shifts;
 using RooPassport.Api.Volunteers;
 using RooPassport.Domain;
@@ -27,7 +28,7 @@ internal static class ApplicationsEndpoints
         RooPassportDbContext database,
         CancellationToken cancellationToken)
     {
-        var posting = await LoadAsync(database, postingId, cancellationToken);
+        var posting = await database.FindPostingAsync(postingId, cancellationToken);
         if (posting is null)
         {
             return Problems.NotFound("posting");
@@ -60,7 +61,7 @@ internal static class ApplicationsEndpoints
         RooPassportDbContext database,
         CancellationToken cancellationToken)
     {
-        var posting = await LoadAsync(database, postingId, cancellationToken);
+        var posting = await database.FindPostingAsync(postingId, cancellationToken);
         if (posting is null)
         {
             return Problems.NotFound("posting");
@@ -147,15 +148,6 @@ internal static class ApplicationsEndpoints
             .ExecuteDeleteAsync(cancellationToken);
         return TypedResults.NoContent();
     }
-
-    private static Task<Posting?> LoadAsync(
-        RooPassportDbContext database,
-        Guid postingId,
-        CancellationToken cancellationToken) =>
-        database.Postings
-            .Include(posting => posting.Slots.OrderBy(slot => slot.Position))
-            .Include(posting => posting.Tasks.OrderBy(task => task.Position))
-            .SingleOrDefaultAsync(posting => posting.Id == postingId, cancellationToken);
 
     private static ApplicationResponse ToResponse(Posting posting, Application application) => new(
         application.TaskId,
