@@ -234,3 +234,8 @@ releasing a place with 48 hours of notice costs nothing, and points never go bel
 
 The app works fully from the keyboard and has a skip link, visible focus rings, landmarks for screen readers and a
 status line that announces the result of every action.
+
+## Licence
+
+The code is released under the [MIT licence](LICENSE). The MLAI mascot and the event cover images belong to their
+owners and are not covered by it: see [Notes on the demo data](#notes-on-the-demo-data).
