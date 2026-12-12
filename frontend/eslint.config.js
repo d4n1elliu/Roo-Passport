@@ -7,7 +7,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['dist', 'public/mockServiceWorker.js']),
+  globalIgnores(['dist']),
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

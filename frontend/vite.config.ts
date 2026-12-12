@@ -19,8 +19,8 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'jsdom',
       setupFiles: './src/test/setup.ts',
-      // Node's fetch needs a full URL, and the mock stays off because tests use the MSW server directly.
-      env: { VITE_API_BASE_URL: 'http://localhost/api', VITE_API_MOCK: 'false' },
+      // Node's fetch needs a full URL. The tests' mock answers requests to it.
+      env: { VITE_API_BASE_URL: 'http://localhost/api' },
     },
   };
 });
