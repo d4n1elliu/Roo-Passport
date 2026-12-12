@@ -17,31 +17,7 @@ All the people in it are fictional, and it needs no API keys.
 The project has three parts: a website that runs in the browser, an API that holds the rules, and a database that
 keeps the data.
 
-```mermaid
-flowchart TB
-    user(["Volunteer or organiser"])
-
-    subgraph browser["Browser"]
-        pages["Pages and features<br/>React, Tailwind CSS"]
-        cache["Loading and caching<br/>TanStack Query"]
-        client["Typed API client<br/>checks every response with Zod"]
-        pages --> cache --> client
-    end
-
-    subgraph server["API server: ASP.NET Core on .NET 10"]
-        endpoints["Endpoints<br/>sign-in, roles, validation"]
-        rules["Business rules<br/>plain C#, no framework"]
-        data["Data access<br/>Entity Framework Core"]
-        endpoints --> rules
-        endpoints --> data
-    end
-
-    db[("PostgreSQL<br/>in Docker")]
-
-    user --> pages
-    client -- "JSON over HTTP<br/>with a sign-in token" --> endpoints
-    data -- "SQL" --> db
-```
+![System design: the website in the browser sends JSON over HTTP to the API, which reads and writes PostgreSQL in Docker](docs/system-design.svg)
 
 **The website (`frontend/`)** is a React app written in TypeScript. It only draws screens and collects input. Every
 piece of data comes from the API through one typed client, and each response is checked against a schema before
