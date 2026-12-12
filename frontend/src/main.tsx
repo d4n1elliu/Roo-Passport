@@ -5,7 +5,6 @@ import { createBrowserRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { ApiError } from './api/client';
 import { routes } from './app/routes';
-import { API_MOCK_ENABLED } from './config';
 import './index.css';
 
 const MAX_RETRIES = 2;
@@ -18,17 +17,8 @@ const shouldRetry = (failures: number, error: Error): boolean =>
 const router = createBrowserRouter(routes);
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetry } } });
 
-/** The mock is imported on demand so a build that talks to a real backend does not ship it. */
-async function startMockApi(): Promise<void> {
-  if (!API_MOCK_ENABLED) return;
-  const { worker } = await import('./mocks/browser');
-  await worker.start({ onUnhandledFrame: 'bypass', quiet: true });
-}
-
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
-
-await startMockApi();
 
 createRoot(root).render(
   <StrictMode>
