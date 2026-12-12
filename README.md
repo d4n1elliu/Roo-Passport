@@ -95,6 +95,9 @@ cd frontend && npm run check    # types, ESLint, Prettier, unused code and tests
 cd backend && dotnet test       # Docker must be running
 ```
 
+GitHub Actions runs both, with the builds and format checks, on every pull request and on `main`. The workflow is
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
 ### Website settings
 
 Set in `frontend/.env`. They are read when the site is built.
