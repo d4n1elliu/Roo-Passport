@@ -249,6 +249,9 @@ the shift can call the three shift endpoints: anyone else gets `404`.
 
 **Response `409`** once the shift is checked in or verified.
 
+A release is late when the shift was confirmed and the volunteers meet in under 48 hours. The meeting time is the
+posting's `date` and `meetTime` in Sydney time.
+
 ### `PUT /shifts/{shiftId}/late`
 
 Sets or clears the running-late flag.

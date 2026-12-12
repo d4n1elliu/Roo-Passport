@@ -1,11 +1,13 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using RooPassport.Api.Applications;
 using RooPassport.Api.Auth;
 using RooPassport.Api.Events;
 using RooPassport.Api.Health;
 using RooPassport.Api.Json;
 using RooPassport.Api.Postings;
+using RooPassport.Api.Shifts;
 using RooPassport.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -61,5 +63,8 @@ api.MapEvents();
 api.MapPostings();
 api.MapWeights();
 api.MapRoleTemplates();
+api.MapApplications();
+api.MapShifts();
+api.MapShiftDecisions();
 
 await app.RunAsync();
