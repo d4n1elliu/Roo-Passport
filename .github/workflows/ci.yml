@@ -37,7 +37,7 @@ jobs:
         run: npm run check
 
       - name: Format of the documents outside frontend/
-        run: npx prettier --check ../README.md ../backend/README.md "../docs/**/*.md"
+        run: npx prettier --check "../*.md" ../backend/README.md "../docs/**/*.md"
 
       - name: Build
         run: |
