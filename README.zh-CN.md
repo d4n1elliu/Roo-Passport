@@ -96,6 +96,24 @@ GitHub Actions 会在每个拉取请求和 `main` 分支上运行这两项检查
 
 `npm run build` 会把静态网站输出到 `frontend/dist`。托管它的服务器必须把所有地址都指向 `index.html`，这样刷新页面才能正常工作。
 
+## 部署
+
+应用用 Docker 运行在一台 Linux 服务器上，每次合并到 `main` 都会自动部署。
+
+1. **构建。** `main` 上的检查通过后，GitHub Actions 构建两个镜像（API 和网站各一个），并发布到 GitHub Container Registry。
+2. **部署。** 第二个工作流通过 SSH 登录服务器，拉取新镜像并重启有变化的容器，然后检查网站是否正常响应。
+3. **提供服务。** Cloudflare Tunnel 让服务器主动连接到 Cloudflare，由 Cloudflare 处理 HTTPS，并把访客通过这条连接送到网站。服务器不需要为应用开放任何端口，数据库只有 API 能访问。
+
+| 文件                           | 内容                                |
+| ------------------------------ | ----------------------------------- |
+| `docker-compose.prod.yml`      | 四个容器：数据库、API、网站和隧道。 |
+| `.env.prod.example`            | 服务器的设置，不含任何密钥。        |
+| `backend/Dockerfile`           | 构建 API 镜像。                     |
+| `frontend/Dockerfile`          | 构建网站镜像，由 Caddy 提供服务。   |
+| `.github/workflows/deploy.yml` | 部署工作流。                        |
+
+服务器、隧道和 GitHub 密钥的一次性设置步骤见 [`docs/deployment.md`](docs/deployment.md)（英文）。
+
 ## 试用
 
 登录页面列出三个演示账号，每个都有 **Sign in as …** 按钮。侧边栏的 **Reset demo** 可以把所有数据恢复到初始状态。
