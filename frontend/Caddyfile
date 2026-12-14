@@ -1,0 +1,19 @@
+# Serves the built website and passes API requests to the api container.
+# Plain HTTP on port 80: Cloudflare adds HTTPS in front of it.
+:80 {
+	encode zstd gzip
+
+	@api path /api/* /health/*
+	handle @api {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		root * /srv
+		# Built file names change with their content, so browsers may keep them.
+		header /assets/* Cache-Control "public, max-age=31536000, immutable"
+		# Every other address is a page of the app, which index.html draws.
+		try_files {path} /index.html
+		file_server
+	}
+}

@@ -68,3 +68,36 @@ jobs:
       # The tests start their own PostgreSQL in Docker, which the runner already has.
       - name: Tests
         run: dotnet test --no-build
+
+  images:
+    name: Docker image (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - name: api
+            context: backend
+          - name: web
+            context: frontend
+    env:
+      IMAGE: ghcr.io/d4n1elliu/roo-passport-${{ matrix.name }}
+      PUBLISH: ${{ github.event_name == 'push' }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      # A pull request only proves the image builds. A push to main also publishes it for the Deploy workflow.
+      - name: Build
+        run: docker build --tag "$IMAGE:$GITHUB_SHA" --tag "$IMAGE:latest" "${{ matrix.context }}"
+
+      - name: Publish
+        if: env.PUBLISH == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push --all-tags "$IMAGE"

@@ -1,0 +1,103 @@
+name: Deploy
+
+# Runs after CI has passed on main, which is also when CI publishes the images this installs.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+# One deploy at a time, and a deploy that has started is left to finish.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  SITE_URL: https://roo-passport.dev
+
+jobs:
+  deploy:
+    name: Deploy
+    # DEPLOY_ENABLED is a repository variable, so deploys stay off until the server is ready for them.
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Set up SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CONFIG
+          Host server
+            HostName $SSH_HOST
+            User $SSH_USER
+            IdentityFile ~/.ssh/deploy_key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+          CONFIG
+
+      - name: Copy the Compose file
+        run: scp docker-compose.prod.yml server:roo-passport/docker-compose.prod.yml
+
+      # The sign-in is kept in the app's own folder, so it cannot replace one another project on the server uses.
+      # The token arrives on standard input and stops working when this run ends.
+      - name: Sign the server in to the image registry
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GITHUB_TOKEN" | ssh server \
+            "DOCKER_CONFIG=\$HOME/roo-passport/.docker docker login ghcr.io --username '$GITHUB_ACTOR' --password-stdin"
+
+      - name: Pull the images and restart
+        run: |
+          ssh server "IMAGE_TAG='$IMAGE_TAG' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cd ~/roo-passport
+          export DOCKER_CONFIG="$PWD/.docker"
+          compose() { docker compose -f docker-compose.prod.yml --env-file .env.prod "$@"; }
+
+          compose pull --quiet
+          compose up -d --no-build
+          docker logout ghcr.io
+
+          # The API creates its tables as it starts, so the site takes a moment to answer.
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail --max-time 5 http://127.0.0.1:8082/health/ready > /dev/null; then
+              break
+            fi
+            sleep 4
+          done
+          curl --silent --show-error --fail --max-time 5 http://127.0.0.1:8082/health/ready
+          echo
+
+          for service in db api web tunnel; do
+            compose ps --status running --services | grep --quiet --line-regexp "$service" \
+              || { echo "The $service container is not running."; exit 1; }
+          done
+          echo "The db, api, web and tunnel containers are running."
+          REMOTE
+
+      - name: Check the live site
+        run: |
+          curl --silent --show-error --fail --max-time 10 \
+            --retry 10 --retry-delay 6 --retry-all-errors "$SITE_URL/health/ready"
