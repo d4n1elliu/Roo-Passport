@@ -113,6 +113,29 @@ Set in `frontend/.env`. They are read when the site is built.
 `npm run build` writes a static site to `frontend/dist`. Whatever serves it must send every address to
 `index.html`, so that refreshing a page works.
 
+## Deployment
+
+The app runs on one Linux server with Docker, and every merge to `main` deploys itself.
+
+1. **Build.** After the checks pass on `main`, GitHub Actions builds two images, one for the API and one for the
+   website, and publishes them to the GitHub Container Registry.
+2. **Deploy.** A second workflow signs in to the server over SSH, pulls the new images and restarts the containers
+   that changed. It then checks that the site answers.
+3. **Serve.** A Cloudflare Tunnel connects the server out to Cloudflare, which handles HTTPS and sends visitors down
+   that connection to the website. The server opens no ports for the app, and the database can only be reached by
+   the API.
+
+| File                           | What it is                                              |
+| ------------------------------ | ------------------------------------------------------- |
+| `docker-compose.prod.yml`      | The four containers: database, API, website and tunnel. |
+| `.env.prod.example`            | The server's settings, with no secrets.                 |
+| `backend/Dockerfile`           | Builds the API image.                                   |
+| `frontend/Dockerfile`          | Builds the website image, served by Caddy.              |
+| `.github/workflows/deploy.yml` | The deploy workflow.                                    |
+
+The one-time setup of the server, the tunnel and the GitHub secrets is in
+[`docs/deployment.md`](docs/deployment.md).
+
 ## Try it
 
 The sign-in screen lists three demo accounts, each with a **Sign in as …** button. **Reset demo** in the sidebar
