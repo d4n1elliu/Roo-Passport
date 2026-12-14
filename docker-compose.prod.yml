@@ -1,0 +1,63 @@
+# Production setup. Run on the server with:
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+#
+# Settings come from .env.prod (see .env.prod.example).
+# The name differs from docker-compose.yml's, so this never touches the local development database.
+name: roo-passport-prod
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: roo
+      POSTGRES_DB: roo_passport
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    # No ports: only the api container can reach the database.
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    image: ghcr.io/d4n1elliu/roo-passport-api:${IMAGE_TAG:-latest}
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - ConnectionStrings__Default=Host=db;Port=5432;Database=roo_passport;Username=roo;Password=${POSTGRES_PASSWORD}
+      # Creates or updates the tables as the API starts, and loads the demo data into an empty database.
+      - Database__MigrateOnStartup=true
+      # Named without a value, so it is passed through from .env.prod when it is set there.
+      - Demo__Password
+
+  web:
+    image: ghcr.io/d4n1elliu/roo-passport-web:${IMAGE_TAG:-latest}
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    # For checking the site from the machine it runs on. Visitors arrive through the tunnel instead.
+    ports:
+      - "127.0.0.1:8082:80"
+
+  # Connects out to Cloudflare, which sends the domain's visitors down this connection to the web container.
+  # The server needs no open ports for it. It only starts when COMPOSE_PROFILES=live is set in .env.prod,
+  # so the stack can be tested on a computer without a tunnel.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [live]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      - web
+
+volumes:
+  db-data:
