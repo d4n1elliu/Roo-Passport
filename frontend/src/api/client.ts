@@ -38,7 +38,6 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
   return response;
 }
 
-/** GETs a path under the API base URL and checks the response against its schema before returning it. */
 export async function get<Schema extends z.ZodType>(path: string, schema: Schema): Promise<z.infer<Schema>> {
   const response = await send('GET', path);
   return schema.parse(await response.json());

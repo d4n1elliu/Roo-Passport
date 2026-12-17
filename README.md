@@ -50,7 +50,7 @@ endpoints with their requests and responses.
 
 | Part     | Built with                                                                                         |
 | -------- | -------------------------------------------------------------------------------------------------- |
-| Website  | React 19, TypeScript (strict), Vite, Tailwind CSS v4, React Router, TanStack Query, Zod            |
+| Website  | React 19, TypeScript (strict), Vite, Tailwind CSS v4, Motion, React Router, TanStack Query, Zod    |
 | API      | ASP.NET Core minimal APIs on .NET 10, Entity Framework Core                                        |
 | Database | PostgreSQL 18 in Docker                                                                            |
 | Tests    | Vitest and Mock Service Worker for the website; xUnit with a real PostgreSQL container for the API |
@@ -247,7 +247,8 @@ releasing a place with 48 hours of notice costs nothing, and points never go bel
 - The four **Sydney event listings** (Hacks of Kindness, AI Engineer Sydney 2026, Koalas After Dark and Beyond Earth)
   are real events. Each one links to its organiser's own page, and this project is not affiliated with the
   organisers. Their cover images are the organisers' own and are loaded from the organisers' sites, not stored in
-  this repository. If one stops loading, the card shows the event name instead.
+  this repository. If one stops loading, the card shows the event name instead. Covers hosted by Luma are
+  requested at the size the cards show them, not at full size.
 - **AI Engineer Sydney 2026** is also in the Event picker with a demo roster. For its check-in roles the Skills
   Relay uses the conference's published opening programme (times and speakers as the organiser listed them on
   11 December 2026) and links to the organiser's programme and ticket pages. The guests in it are made up.
@@ -258,10 +259,23 @@ releasing a place with 48 hours of notice costs nothing, and points never go bel
   the official site. The shift times, places and roles shown for them are invented, no dates are claimed, and this
   project is not affiliated with their organisers.
 
+## Design and motion
+
+- **One look everywhere.** Every card is a square box with an ink outline and a hard offset shadow, after the event
+  cards. Statuses such as "Open" and "Confirmed" are plain labels in small capitals, not coloured pills.
+- **Press.** Buttons, tick boxes and event cards lift off the page under the pointer and are pushed back in when
+  clicked or tapped.
+- **Arrive.** Cards drop in one after another when a page opens, numbers count up and progress bars fill.
+- **Arcade.** Earned medals pop in on stepped frames, like the pixel art they are. The practice game opens with two
+  doors sliding apart, and the organiser scenario shakes its coverage tile when a place is lost.
+- **Phones.** The sidebar folds into a menu button, and a tap gives the same press as a click.
+
+The animations use [Motion](https://motion.dev).
+
 ## Accessibility
 
 The app works fully from the keyboard and has a skip link, visible focus rings, landmarks for screen readers and a
-status line that announces the result of every action.
+status line that announces the result of every action. People who ask their device for less motion get no movement.
 
 ## Licence
 
