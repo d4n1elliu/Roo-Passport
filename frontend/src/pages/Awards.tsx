@@ -1,4 +1,4 @@
-import { Columns, PageHeader } from '../components/ui';
+import { Columns, PageHeader, Stack } from '../components/ui';
 import { useUser } from '../features/auth';
 import { BadgesCard, LedgerCard, PointsGuide, StandingsCard, TierCard, usePassport } from '../features/passport';
 import { Loadable } from '../shared/Loadable';
@@ -15,7 +15,7 @@ export function Awards() {
         title="Awards"
         lead={`${user.name}'s recognition across every event. Points are earned on shifts an organiser has verified.`}
       />
-      <div className="grid gap-4">
+      <Stack>
         <Loadable query={passport} loading="Loading your awards…" failure="Could not load your awards.">
           {(loaded) => (
             <>
@@ -30,7 +30,7 @@ export function Awards() {
             </>
           )}
         </Loadable>
-      </div>
+      </Stack>
     </>
   );
 }

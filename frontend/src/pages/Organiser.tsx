@@ -1,4 +1,4 @@
-import { Columns, PageHeader } from '../components/ui';
+import { Columns, PageHeader, Stack } from '../components/ui';
 import { EventMetricsCard } from '../features/eventMetrics';
 import { CheckInScanner } from '../features/passScanner';
 import { useSelectedPostingId } from '../features/postings';
@@ -24,7 +24,7 @@ export function Organiser() {
       />
       <Loadable query={roster} loading="Loading the roster…" failure="Could not load the roster.">
         {(loaded) => (
-          <div className="grid gap-4">
+          <Stack>
             <Columns>
               <CoverageCard roster={loaded} />
               <CriteriaCard postingId={postingId} />
@@ -32,7 +32,7 @@ export function Organiser() {
             <CheckInScanner postingId={postingId} eventName={loaded.eventName} />
             <Leaderboard postingId={postingId} tasks={loaded.tasks} />
             <EventMetricsCard postingId={postingId} />
-          </div>
+          </Stack>
         )}
       </Loadable>
     </>

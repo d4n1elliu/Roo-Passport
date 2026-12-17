@@ -1,6 +1,6 @@
 import type { Shift } from '../api/schemas/participation';
 import { PATHS } from '../app/paths';
-import { ButtonLink, Card, ErrorMessage, PageHeader, Tag, Toolbar } from '../components/ui';
+import { ButtonLink, Card, ErrorMessage, PageHeader, Stack, Tag, Toolbar } from '../components/ui';
 import { ShiftBriefing } from '../features/briefing';
 import { BriefingHistory, usePassport } from '../features/passport';
 import { useParticipation, usePosting, useSelectedPostingId } from '../features/postings';
@@ -20,7 +20,7 @@ export function Briefing() {
         title="Briefing"
         lead="A short quiz on your task, then the skills relay: drag each card to where it belongs. Finishing both confirms your shift."
       />
-      <div className="grid gap-4">
+      <Stack>
         <Loadable query={participation} loading="Loading your shift…" failure="Could not load your shift.">
           {({ shift }) =>
             shift?.status === 'offered' && shift.lateArrival === 'asked' ? (
@@ -65,7 +65,7 @@ export function Briefing() {
             </Card>
           )
         )}
-      </div>
+      </Stack>
     </>
   );
 }

@@ -1,5 +1,7 @@
+import { motion } from 'motion/react';
 import { useState } from 'react';
 import type { Event, EventKind } from '../../api/schemas/event';
+import { BLOCK_SHADOW, LIFT } from '../../components/motion';
 import { Card } from '../../components/ui';
 import { Loadable } from '../../shared/Loadable';
 import { eventWhen } from './eventWhen';
@@ -39,7 +41,11 @@ export function EventListings() {
 
 function EventListing({ event }: { event: Event }) {
   return (
-    <li className="flex min-w-0 flex-col border-2 border-ink bg-white shadow-block">
+    <motion.li
+      className="flex min-w-0 flex-col border-2 border-ink bg-white"
+      style={{ boxShadow: BLOCK_SHADOW }}
+      {...LIFT}
+    >
       <a href={event.listingUrl} target="_blank" rel="noreferrer" className="group block">
         <EventCover name={event.name} coverUrl={event.coverUrl} background={event.coverBackground} />
         <div className="flex items-start justify-between gap-2.5 px-3.5 pt-3 pb-1">
@@ -54,7 +60,7 @@ function EventListing({ event }: { event: Event }) {
         <p className="text-sm text-muted">{eventWhen(event)}</p>
         <p className="text-sm text-muted">{event.venue}</p>
       </div>
-    </li>
+    </motion.li>
   );
 }
 

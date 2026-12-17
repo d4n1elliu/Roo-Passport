@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PATHS } from '../app/paths';
-import { ButtonLink, Card, ErrorMessage, LoadingMessage, PageHeader, Tag } from '../components/ui';
+import { ButtonLink, Card, ErrorMessage, LoadingMessage, PageHeader, Stack, Tag } from '../components/ui';
 import { ApplicationCard, ApplyForm } from '../features/applications';
 import { useUser } from '../features/auth';
 import { EventListings } from '../features/events';
@@ -29,11 +29,11 @@ export function Volunteer() {
       />
       <PageHeader title={`Hi ${user.name.split(' ')[0]}`} lead="Pick a task and tell us when you are free." />
 
-      <div className="grid gap-4">
+      <Stack>
         <PostingSection postingId={postingId} />
         <TrackRecord />
         <EventListings />
-      </div>
+      </Stack>
     </>
   );
 }

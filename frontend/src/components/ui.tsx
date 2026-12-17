@@ -1,5 +1,7 @@
-import { useId, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from 'react';
-import { Link, type LinkProps } from 'react-router';
+import { animate, motion, useMotionValue, useReducedMotion, useTransform, type HTMLMotionProps } from 'motion/react';
+import { useEffect, useId, useRef, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { DROP_IN, FILL, FLAT_SHADOW, PRESS, SPRITE, STACK, TICK_FILL } from './motion';
 
 export type Tone = 'neutral' | 'success' | 'pending' | 'accent' | 'danger';
 
@@ -32,7 +34,7 @@ export function Card({
 }) {
   return (
     // min-w-0 lets a wide table inside scroll within the card, not stretch the page past a narrow screen.
-    <section className={`min-w-0 border-2 border-ink bg-white p-5 shadow-block ${className}`}>
+    <motion.section variants={DROP_IN} className={`min-w-0 border-2 border-ink bg-white p-5 shadow-block ${className}`}>
       {(title ?? aside) && (
         <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="text-xl leading-tight font-bold tracking-[-0.033em]">{title}</h2>}
@@ -40,7 +42,16 @@ export function Card({
         </header>
       )}
       {children}
-    </section>
+    </motion.section>
+  );
+}
+
+/** A page's column of cards. The cards drop in one after another when the page opens. */
+export function Stack({ children }: { children: ReactNode }) {
+  return (
+    <motion.div className="grid gap-4" variants={STACK} initial="hidden" animate="shown">
+      {children}
+    </motion.div>
   );
 }
 
@@ -76,18 +87,38 @@ export function Button({
   variant = 'secondary',
   className = '',
   type = 'button',
+  disabled,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof BUTTON }) {
-  return <button type={type} className={`${BUTTON_BASE} ${BUTTON[variant]} ${className}`} {...props} />;
+}: HTMLMotionProps<'button'> & { variant?: keyof typeof BUTTON }) {
+  return (
+    <motion.button
+      type={type}
+      disabled={disabled}
+      className={`${BUTTON_BASE} ${BUTTON[variant]} ${className}`}
+      style={{ boxShadow: FLAT_SHADOW }}
+      // A disabled button must not look as though it can be pressed.
+      {...(disabled ? {} : PRESS)}
+      {...props}
+    />
+  );
 }
+
+const MotionLink = motion.create(Link);
 
 /** A link to another page that looks like a button. Navigation stays a link so it can be opened in a new tab. */
 export function ButtonLink({
   variant = 'secondary',
   className = '',
   ...props
-}: LinkProps & { variant?: keyof typeof BUTTON }) {
-  return <Link className={`${BUTTON_BASE} ${BUTTON[variant]} ${className}`} {...props} />;
+}: ComponentProps<typeof MotionLink> & { variant?: keyof typeof BUTTON }) {
+  return (
+    <MotionLink
+      className={`${BUTTON_BASE} ${BUTTON[variant]} ${className}`}
+      style={{ boxShadow: FLAT_SHADOW }}
+      {...PRESS}
+      {...props}
+    />
+  );
 }
 
 export function Toolbar({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -134,25 +165,65 @@ export function Fieldset({
   );
 }
 
+/** A tick or untick anywhere on the page, which is also how a radio learns that another in its group was chosen. */
+const onAnyChange = (notify: () => void) => {
+  document.addEventListener('change', notify);
+  return () => {
+    document.removeEventListener('change', notify);
+  };
+};
+
+const TICK_POP = [1, 1.3, 1];
+
 /** A checkbox or radio with its label (and optional hint) as one large click target. */
 export function Option({
   label,
   hint,
   type = 'checkbox',
+  disabled,
   ...props
 }: Omit<ComponentProps<'input'>, 'type'> & {
   label: ReactNode;
   hint?: ReactNode;
   type?: 'checkbox' | 'radio';
 }) {
+  const labelRef = useRef<HTMLLabelElement>(null);
+  // Forms own the input's state, so the drawn box reads it back from the input itself.
+  const ticked = useSyncExternalStore(onAnyChange, () => {
+    const input = labelRef.current?.control;
+    return input instanceof HTMLInputElement && input.checked;
+  });
+
   return (
-    <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line bg-white px-3 py-2 hover:bg-canvas has-checked:border-accent has-checked:bg-accent-soft has-disabled:cursor-not-allowed has-disabled:opacity-60">
-      <input type={type} className="mt-0.5 size-4 shrink-0" {...props} />
+    <motion.label
+      ref={labelRef}
+      className="relative flex cursor-pointer items-start gap-2.5 border border-line bg-white px-3 py-2 hover:bg-canvas has-checked:border-ink has-checked:bg-accent-soft has-disabled:cursor-not-allowed has-disabled:opacity-60"
+      style={{ boxShadow: FLAT_SHADOW }}
+      {...(disabled ? {} : PRESS)}
+    >
+      {/* The real input stays in place for keyboards and screen readers; the box beside it is what is seen. */}
+      <input type={type} disabled={disabled} className="peer absolute size-5 opacity-0" {...props} />
+      <motion.span
+        aria-hidden="true"
+        className="grid size-5 shrink-0 place-items-center border-2 border-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent"
+        initial={false}
+        animate={{ backgroundColor: ticked ? TICK_FILL.on : TICK_FILL.off, scale: ticked ? TICK_POP : 1 }}
+        transition={SPRITE}
+      >
+        <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.5">
+          <motion.path
+            d="M3 8.5l3.2 3.2L13 4.8"
+            initial={false}
+            animate={{ pathLength: ticked ? 1 : 0, opacity: ticked ? 1 : 0 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+          />
+        </svg>
+      </motion.span>
       <span className="min-w-0">
         <span className="block">{label}</span>
         {hint && <span className="block text-xs text-muted">{hint}</span>}
       </span>
-    </label>
+    </motion.label>
   );
 }
 
@@ -252,10 +323,32 @@ export function Metric({ label, value, hint }: { label: string; value: ReactNode
   return (
     <div className="rounded-lg border border-line bg-canvas px-3 py-2.5">
       <div className="text-xs text-muted">{label}</div>
-      <div className="text-xl font-semibold tabular-nums">{value}</div>
+      <div className="text-xl font-semibold tabular-nums">
+        {typeof value === 'number' && Number.isInteger(value) ? <CountUp to={value} /> : value}
+      </div>
       {hint && <div className="text-xs text-muted">{hint}</div>}
     </div>
   );
+}
+
+/** Counts up to a whole number like a scoreboard. People who ask for less motion see the number at once. */
+function CountUp({ to }: { to: number }) {
+  const still = useReducedMotion();
+  const count = useMotionValue(still ? to : 0);
+  const shown = useTransform(count, (current) => Math.round(current));
+
+  useEffect(() => {
+    if (still) {
+      count.set(to);
+      return;
+    }
+    const counting = animate(count, to, FILL);
+    return () => {
+      counting.stop();
+    };
+  }, [count, to, still]);
+
+  return <motion.span>{shown}</motion.span>;
 }
 
 export function Facts({ items }: { items: [label: string, value: ReactNode][] }) {

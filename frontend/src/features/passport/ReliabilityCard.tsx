@@ -1,4 +1,6 @@
+import { motion } from 'motion/react';
 import type { Passport } from '../../api/schemas/passport';
+import { FILL } from '../../components/motion';
 import { Card } from '../../components/ui';
 import { RELIABILITY_TIERS, type ReliabilityTier } from '../../rules/reliability';
 
@@ -14,6 +16,9 @@ const MEANING: Record<ReliabilityTier, string> = {
   consistent: 'On time for at least two of every three recorded shifts.',
 };
 
+// Each step starts filling as the one before it is part way, so the bar reads left to right.
+const STEP_DELAY_SECONDS = 0.2;
+
 export function ReliabilityCard({ passport }: { passport: Pick<Passport, 'reliability' | 'noShowEvents'> }) {
   const { reliability, noShowEvents } = passport;
   const reached = RELIABILITY_TIERS.indexOf(reliability);
@@ -23,10 +28,16 @@ export function ReliabilityCard({ passport }: { passport: Pick<Passport, 'reliab
       <ol className="grid grid-cols-3 gap-2">
         {RELIABILITY_TIERS.map((tier, step) => (
           <li key={tier} aria-current={tier === reliability ? 'step' : undefined} className="grid gap-1.5">
-            <span
-              aria-hidden="true"
-              className={`h-2 rounded-full ${step <= reached ? 'bg-accent' : 'bg-accent-soft'}`}
-            />
+            <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-accent-soft">
+              {step <= reached && (
+                <motion.span
+                  className="block h-full origin-left bg-accent"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ ...FILL, delay: step * STEP_DELAY_SECONDS }}
+                />
+              )}
+            </span>
             <span className={`text-xs ${tier === reliability ? 'font-semibold text-accent' : 'text-muted'}`}>
               {RELIABILITY_LABEL[tier]}
               {tier === reliability && <span className="sr-only"> (your tier)</span>}

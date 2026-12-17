@@ -1,15 +1,18 @@
+import { motion } from 'motion/react';
 import type { Posting, PostingTask } from '../../api/schemas/posting';
+import { DROP_IN, FLAT_SHADOW, HOVER_LIFT, STACK } from '../../components/motion';
 import { Button, Card, Tag } from '../../components/ui';
 import { GATE_TEXT, isFull } from './taskText';
 
 export function TaskBoard({ posting, onSelect }: { posting: Posting; onSelect: (taskId: string) => void }) {
   return (
     <Card title="Choose a task">
-      <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {/* The tasks are dealt out one after another once the card itself has landed. */}
+      <motion.ul variants={STACK} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {posting.tasks.map((task) => (
           <Task key={task.id} task={task} onSelect={onSelect} />
         ))}
-      </ul>
+      </motion.ul>
     </Card>
   );
 }
@@ -19,7 +22,13 @@ function Task({ task, onSelect }: { task: PostingTask; onSelect: (taskId: string
   const action = full ? 'Join waitlist' : 'Select task';
 
   return (
-    <li className="flex flex-col rounded-card border border-line p-5">
+    <motion.li
+      variants={DROP_IN}
+      className="flex flex-col border border-line bg-white p-5"
+      style={{ boxShadow: FLAT_SHADOW }}
+      // A task that cannot be chosen stays flat, like its disabled button.
+      {...(task.ineligibleReason ? {} : HOVER_LIFT)}
+    >
       <div className="flex items-center justify-between gap-2">
         <Tag tone="accent">{task.roleName}</Tag>
         <Tag tone={full ? 'pending' : 'success'}>{full ? 'Filled' : 'Open'}</Tag>
@@ -50,6 +59,6 @@ function Task({ task, onSelect }: { task: PostingTask; onSelect: (taskId: string
           </Button>
         )}
       </div>
-    </li>
+    </motion.li>
   );
 }
