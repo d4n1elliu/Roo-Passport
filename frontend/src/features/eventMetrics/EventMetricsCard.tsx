@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '../../api/queryKeys';
 import type { EventMetrics, VolunteerActivity } from '../../api/schemas/eventMetrics';
 import { getEventMetrics } from '../../api/selection';
-import { Card, Metric, Pill } from '../../components/ui';
+import { Card, Metric, Tag } from '../../components/ui';
 import { Loadable } from '../../shared/Loadable';
 import { SHIFT_STATUS } from '../shifts';
 
@@ -107,7 +107,7 @@ function ActivityRow({ volunteer }: { volunteer: VolunteerActivity }) {
       </th>
       <td className="py-2 pr-3">{taskTitle}</td>
       <td className="py-2 pr-3">
-        <Pill tone={shown.tone}>{shown.label}</Pill>
+        <Tag tone={shown.tone}>{shown.label}</Tag>
       </td>
       <td className="py-2 pr-3 tabular-nums">{briefing ? `${briefing.score}/${briefing.outOf}` : NONE}</td>
       <td className="py-2 pr-3 tabular-nums">{verified ? verified.hours : NONE}</td>

@@ -1,6 +1,6 @@
 import type { Shift } from '../api/schemas/participation';
 import { PATHS } from '../app/paths';
-import { ButtonLink, Card, ErrorMessage, PageHeader, Pill, Toolbar } from '../components/ui';
+import { ButtonLink, Card, ErrorMessage, PageHeader, Tag, Toolbar } from '../components/ui';
 import { ShiftBriefing } from '../features/briefing';
 import { BriefingHistory, usePassport } from '../features/passport';
 import { useParticipation, usePosting, useSelectedPostingId } from '../features/postings';
@@ -83,7 +83,7 @@ function BriefingComplete({
   const task = posting?.tasks.find((r) => r.id === taskId);
 
   return (
-    <Card title="Briefing complete" aside={<Pill tone="success">Shift confirmed</Pill>}>
+    <Card title="Briefing complete" aside={<Tag tone="success">Shift confirmed</Tag>}>
       <p>
         {result === null ? (
           'You have read the briefing'

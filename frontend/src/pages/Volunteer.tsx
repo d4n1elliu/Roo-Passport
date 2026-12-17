@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PATHS } from '../app/paths';
-import { ButtonLink, Card, ErrorMessage, LoadingMessage, PageHeader, Pill } from '../components/ui';
+import { ButtonLink, Card, ErrorMessage, LoadingMessage, PageHeader, Tag } from '../components/ui';
 import { ApplicationCard, ApplyForm } from '../features/applications';
 import { useUser } from '../features/auth';
 import { EventListings } from '../features/events';
@@ -111,14 +111,14 @@ function PostingSection({ postingId }: { postingId: string }) {
           }
         />
       ) : noShow ? (
-        <Card title="No-show recorded" aside={<Pill tone="danger">No-show</Pill>}>
+        <Card title="No-show recorded" aside={<Tag tone="danger">No-show</Tag>}>
           <p className="text-muted">
             The organiser marked your confirmed shift at {posting.data.eventName} as missed, and the place was reopened.
             It counts towards your track record. Your existing points and badges stay with you.
           </p>
         </Card>
       ) : released ? (
-        <Card title="You released your spot" aside={<Pill tone="danger">Released</Pill>}>
+        <Card title="You released your spot" aside={<Tag tone="danger">Released</Tag>}>
           <p className="text-muted">
             Thanks for letting us know early. Your place at {posting.data.eventName} went to the next eligible volunteer
             on the waitlist. You can still pick a task at another event from the demo event picker.

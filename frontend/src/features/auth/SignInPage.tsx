@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { CredentialsSchema, type Credentials, type Role } from '../../api/schemas/session';
 import { Brand } from '../../components/Brand';
-import { Button, Card, Pill, TextField } from '../../components/ui';
+import { Button, Card, Tag, TextField } from '../../components/ui';
 import { useDemoAccounts } from './useDemoAccounts';
 import { useSignIn } from './useSession';
 import { PageMeta } from '../../shared/PageMeta';
@@ -69,7 +69,7 @@ export function SignInPage() {
               >
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 font-semibold">
-                    {name} <Pill tone="accent">{ROLE_LABEL[role]}</Pill>
+                    {name} <Tag tone="accent">{ROLE_LABEL[role]}</Tag>
                   </p>
                   <p className="text-sm text-muted">{description}</p>
                 </div>

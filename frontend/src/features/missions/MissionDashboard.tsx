@@ -1,5 +1,5 @@
 import type { Mission } from '../../api/schemas/mission';
-import { Button, Card, Pill, Toolbar } from '../../components/ui';
+import { Button, Card, Tag, Toolbar } from '../../components/ui';
 import { formatTime } from '../../shared/lib/formatDate';
 import { isCovered, type MissionAction, type MissionState } from './missionSteps';
 import { PHASE_LABEL, phaseTone } from './missionText';
@@ -37,7 +37,7 @@ export function MissionDashboard({
   const { phase, buddy, remaining, waiting } = state;
 
   return (
-    <Card title="Organiser dashboard" aside={<Pill>{mission.eventName}</Pill>}>
+    <Card title="Organiser dashboard" aside={<Tag>{mission.eventName}</Tag>}>
       <Coverage covered={isCovered(state)} />
 
       <ul className="mt-3 divide-y divide-line">
@@ -46,14 +46,14 @@ export function MissionDashboard({
             <strong className="block">Check-in lead</strong>
             <span className="text-sm text-muted">{mission.leadName}</span>
           </span>
-          <Pill tone="success">Confirmed</Pill>
+          <Tag tone="success">Confirmed</Tag>
         </li>
         <li className="flex items-center justify-between gap-3 py-2.5">
           <span>
             <strong className="block">{mission.taskTitle}</strong>
             <span className="text-sm text-muted">{buddy?.name ?? 'Unassigned'}</span>
           </span>
-          <Pill tone={phaseTone(phase)}>{PHASE_LABEL[phase]}</Pill>
+          <Tag tone={phaseTone(phase)}>{PHASE_LABEL[phase]}</Tag>
         </li>
       </ul>
 

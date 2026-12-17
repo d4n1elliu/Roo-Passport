@@ -1,5 +1,5 @@
 import type { Posting } from '../../api/schemas/posting';
-import { Card, Pill } from '../../components/ui';
+import { Card, Tag } from '../../components/ui';
 import { formatEventDate, formatTime } from '../../shared/lib/formatDate';
 import { mainShiftHours } from './mainShift';
 import { optionNotes } from './taskText';
@@ -8,7 +8,7 @@ export function PostingOverview({ posting }: { posting: Posting }) {
   return (
     <Card
       title={posting.eventName}
-      aside={posting.listingUrl ? <Pill tone="pending">Demo roster</Pill> : <Pill tone="accent">MLAI event</Pill>}
+      aside={posting.listingUrl ? <Tag tone="pending">Demo roster</Tag> : <Tag tone="accent">MLAI event</Tag>}
     >
       <p className="text-sm text-muted">
         {formatEventDate(posting.date)} · Meet {formatTime(posting.meetTime)} · Shift {mainShiftHours(posting)}

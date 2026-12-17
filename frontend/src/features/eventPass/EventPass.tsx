@@ -1,4 +1,4 @@
-import { Card, Pill } from '../../components/ui';
+import { Card, Tag } from '../../components/ui';
 import { useQrImage } from './useQrImage';
 
 const QR_SHOWN_SIZE = 170;
@@ -22,7 +22,7 @@ export function EventPass({
   return (
     <Card
       title="Volunteer event pass"
-      aside={<Pill tone={checkedIn ? 'success' : 'accent'}>{checkedIn ? 'Checked in' : 'Demo pass'}</Pill>}
+      aside={<Tag tone={checkedIn ? 'success' : 'accent'}>{checkedIn ? 'Checked in' : 'Demo pass'}</Tag>}
     >
       <h3 className="font-semibold">{eventName}</h3>
       <p className="text-sm text-muted">

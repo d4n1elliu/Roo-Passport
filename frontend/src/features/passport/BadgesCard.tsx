@@ -1,5 +1,5 @@
 import type { Passport } from '../../api/schemas/passport';
-import { Card, Pill } from '../../components/ui';
+import { Card, Tag } from '../../components/ui';
 import { Medal } from './Medal';
 
 export function BadgesCard({ badges }: Pick<Passport, 'badges'>) {
@@ -7,9 +7,9 @@ export function BadgesCard({ badges }: Pick<Passport, 'badges'>) {
     <Card
       title="Badges"
       aside={
-        <Pill>
+        <Tag>
           {badges.filter((badge) => badge.earned).length} of {badges.length} earned
-        </Pill>
+        </Tag>
       }
     >
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(170px,100%),1fr))] gap-3 pr-1 pb-1">
@@ -21,9 +21,9 @@ export function BadgesCard({ badges }: Pick<Passport, 'badges'>) {
             <h3 className="font-semibold">{badge.name}</h3>
             <p className="mt-1 mb-2.5 text-sm">{badge.how}</p>
             <span className="mt-auto">
-              <Pill tone={badge.earned ? 'success' : 'pending'}>
+              <Tag tone={badge.earned ? 'success' : 'pending'}>
                 {badge.earned ? 'Earned' : `Locked · ${badge.progress.count}/${badge.progress.goal}`}
-              </Pill>
+              </Tag>
             </span>
           </li>
         ))}

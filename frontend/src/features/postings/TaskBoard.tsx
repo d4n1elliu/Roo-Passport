@@ -1,5 +1,5 @@
 import type { Posting, PostingTask } from '../../api/schemas/posting';
-import { Button, Card, Pill } from '../../components/ui';
+import { Button, Card, Tag } from '../../components/ui';
 import { GATE_TEXT, isFull } from './taskText';
 
 export function TaskBoard({ posting, onSelect }: { posting: Posting; onSelect: (taskId: string) => void }) {
@@ -21,8 +21,8 @@ function Task({ task, onSelect }: { task: PostingTask; onSelect: (taskId: string
   return (
     <li className="flex flex-col rounded-card border border-line p-5">
       <div className="flex items-center justify-between gap-2">
-        <Pill tone="accent">{task.roleName}</Pill>
-        <Pill tone={full ? 'pending' : 'success'}>{full ? 'Filled' : 'Open'}</Pill>
+        <Tag tone="accent">{task.roleName}</Tag>
+        <Tag tone={full ? 'pending' : 'success'}>{full ? 'Filled' : 'Open'}</Tag>
       </div>
       <h3 className="mt-4 text-base leading-snug font-semibold">{task.title}</h3>
       <ul className="mt-1 mb-5 grid gap-1 text-sm text-muted">

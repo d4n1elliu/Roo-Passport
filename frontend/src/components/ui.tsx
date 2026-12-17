@@ -44,18 +44,19 @@ export function Card({
   );
 }
 
-const PILL: Record<Tone, string> = {
-  neutral: 'bg-canvas text-muted border-line',
-  success: 'bg-success-soft text-success border-transparent',
-  pending: 'bg-pending-soft text-pending border-transparent',
-  accent: 'bg-mint text-ink border-transparent',
-  danger: 'bg-danger-soft text-danger border-transparent',
+// Tags are plain capitals behind a small square, so a status reads as a label and not as a button.
+const TAG: Record<Tone, string> = {
+  neutral: 'text-muted',
+  success: 'text-success',
+  pending: 'text-pending',
+  accent: 'text-ink before:bg-mint-strong',
+  danger: 'text-danger',
 };
 
-export function Pill({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
+export function Tag({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${PILL[tone]}`}
+      className={`inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider whitespace-nowrap uppercase before:size-1.5 before:shrink-0 before:bg-current ${TAG[tone]}`}
     >
       {children}
     </span>

@@ -1,5 +1,5 @@
 import type { BriefingRecord } from '../../api/schemas/passport';
-import { Pill } from '../../components/ui';
+import { Tag } from '../../components/ui';
 
 /** Past briefing results, newest first. */
 export function BriefingHistory({ briefings }: { briefings: BriefingRecord[] }) {
@@ -10,9 +10,9 @@ export function BriefingHistory({ briefings }: { briefings: BriefingRecord[] }) 
           <span>
             {briefing.eventName} <span className="text-muted">· {briefing.taskTitle}</span>
           </span>
-          <Pill tone={briefing.score === briefing.outOf ? 'success' : 'neutral'}>
+          <Tag tone={briefing.score === briefing.outOf ? 'success' : 'neutral'}>
             {briefing.score}/{briefing.outOf} first try
-          </Pill>
+          </Tag>
         </li>
       ))}
     </ul>

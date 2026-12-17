@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { PassportRecord } from '../../api/schemas/passport';
-import { Card, Pill } from '../../components/ui';
+import { Card, Tag } from '../../components/ui';
 import { formatEventDate } from '../../shared/lib/formatDate';
 
 /** Every verified shift, newest first. */
@@ -50,12 +50,12 @@ export function HistoryCard({
                   </th>
                   <td className="py-2 pr-3">{record.taskTitle}</td>
                   <td className="py-2 pr-3">
-                    <span className="flex flex-wrap gap-1">
-                      <Pill tone="success">Verified</Pill>
-                      {record.onTime && <Pill>On time</Pill>}
-                      {record.mentored && <Pill>Helped a newcomer</Pill>}
-                      {record.feedback && <Pill>Positive feedback</Pill>}
-                      {record.stamp && <Pill tone="accent">✦ Event stamp</Pill>}
+                    <span className="flex flex-wrap gap-x-3 gap-y-1">
+                      <Tag tone="success">Verified</Tag>
+                      {record.onTime && <Tag>On time</Tag>}
+                      {record.mentored && <Tag>Helped a newcomer</Tag>}
+                      {record.feedback && <Tag>Positive feedback</Tag>}
+                      {record.stamp && <Tag tone="accent">✦ Event stamp</Tag>}
                     </span>
                   </td>
                   <td className="py-2 pr-3 text-right tabular-nums">{record.hours}</td>

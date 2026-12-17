@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react';
-import { Button, Card, Fieldset, Option, Pill, Toolbar } from '../../components/ui';
+import { Button, Card, Fieldset, Option, Tag, Toolbar } from '../../components/ui';
 import type { Briefing } from '../../api/schemas/briefing';
 
 /** One question at a time. A wrong answer gets coaching and another go; only first tries count towards the score. */
@@ -47,9 +47,9 @@ export function BriefingQuiz({
     <Card
       title={`${taskTitle} quiz`}
       aside={
-        <Pill tone="accent">
+        <Tag tone="accent">
           Question {step + 1} of {scenarios.length}
-        </Pill>
+        </Tag>
       }
     >
       <form onSubmit={onSubmit} className="grid gap-4">

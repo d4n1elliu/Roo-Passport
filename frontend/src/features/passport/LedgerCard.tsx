@@ -1,5 +1,5 @@
 import type { LedgerEntry, LedgerSource } from '../../api/schemas/passport';
-import { Card, Pill } from '../../components/ui';
+import { Card, Tag } from '../../components/ui';
 import { formatEventDate } from '../../shared/lib/formatDate';
 
 const SOURCE_LABEL: Record<LedgerSource, string> = {
@@ -14,7 +14,7 @@ const signed = (points: number): string => (points < 0 ? `−${Math.abs(points)}
 /** Every merit and demerit behind a volunteer's points, newest first. */
 export function LedgerCard({ ledger, points }: { ledger: LedgerEntry[]; points: number }) {
   return (
-    <Card title="Points ledger" aside={<Pill>{points} points</Pill>}>
+    <Card title="Points ledger" aside={<Tag>{points} points</Tag>}>
       <p className="-mt-2 mb-4 text-sm text-muted">
         Every change to your points, with the reason and who recorded it. Your tier and badges are worked out from these
         entries.

@@ -1,5 +1,5 @@
 import type { Weights } from '../../api/schemas/weights';
-import { Button, Card, Pill, Toolbar } from '../../components/ui';
+import { Button, Card, Tag, Toolbar } from '../../components/ui';
 import { CRITERION_IDS, DEFAULT_WEIGHTS } from '../../rules/scoring';
 import { Loadable } from '../../shared/Loadable';
 import { CRITERIA_TEXT } from './criteriaText';
@@ -15,9 +15,7 @@ export function CriteriaCard({ postingId }: { postingId: string }) {
   return (
     <Card
       title="Selection criteria"
-      aside={
-        total !== null && <Pill tone={total === BALANCED_TOTAL ? 'success' : 'pending'}>Weights total {total}</Pill>
-      }
+      aside={total !== null && <Tag tone={total === BALANCED_TOTAL ? 'success' : 'pending'}>Weights total {total}</Tag>}
     >
       <Loadable query={weights} loading="Loading the criteria…" failure="Could not load the criteria.">
         {(current) => <Sliders postingId={postingId} weights={current} />}
