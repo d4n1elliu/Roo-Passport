@@ -1,6 +1,8 @@
+import { useEffect } from 'react';
 import type { Mission } from '../../api/schemas/mission';
 import { Button, Tag } from '../../components/ui';
 import { formatTime } from '../../shared/lib/formatDate';
+import { useShake } from '../../shared/useShake';
 import { EventPass } from '../eventPass';
 import { PassportCard } from '../passport';
 import { DoorsOpen } from './DoorsOpen';
@@ -137,9 +139,19 @@ function Screen({
 export function MissionPhone(props: { mission: Mission; state: MissionState; act: (action: MissionAction) => void }) {
   const { state } = props;
   const [next] = state.cast.waitlist;
+  const [phone, buzz] = useShake<HTMLElement>();
+
+  // The phone buzzes whenever its screen changes, as a real one would on a new message.
+  useEffect(() => {
+    if (state.phase !== 'ready') buzz();
+  }, [state.phase, buzz]);
 
   return (
-    <section aria-labelledby="mission-phone-title" className="min-w-0 border-2 border-ink bg-canvas shadow-block">
+    <section
+      ref={phone}
+      aria-labelledby="mission-phone-title"
+      className="min-w-0 border-2 border-ink bg-canvas shadow-block"
+    >
       <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 bg-arcade px-5 py-3 text-white">
         <h2 id="mission-phone-title" className="font-bold">
           Volunteer phone

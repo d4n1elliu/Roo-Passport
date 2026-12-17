@@ -40,9 +40,23 @@ export const DROP_IN: Variants = {
   shown: { opacity: 1, y: 0, transition: { duration: 0.22, ease: 'easeOut' } },
 };
 
+/** For content that appears in place, such as a new level or the next step of a scenario. */
+export const APPEAR = {
+  initial: { opacity: 0, y: -10 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.2, ease: 'easeOut' },
+} as const;
+
 export const FILL: Transition = { duration: 0.6, ease: 'easeOut' };
 
 const SPRITE_FRAMES = 4;
 
 /** Stepped like a sprite sheet, to match the pixel art. */
 export const SPRITE: Transition = { duration: 0.4, ease: steps(SPRITE_FRAMES) };
+
+/** A reward or a result pops in on the same stepped frames. */
+export const POP = {
+  initial: { scale: 0.6, opacity: 0 },
+  animate: { scale: 1, opacity: 1 },
+  transition: SPRITE,
+} as const;

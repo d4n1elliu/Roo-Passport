@@ -1,5 +1,7 @@
+import { motion } from 'motion/react';
 import { useState } from 'react';
 import { PATHS } from '../app/paths';
+import { APPEAR, POP } from '../components/motion';
 import { Button, ButtonLink, Card, PageHeader, Toolbar } from '../components/ui';
 import { useUser } from '../features/auth';
 import { DoorsOpen, MissionScenario, retriesText, useMission, type DrillResult } from '../features/missions';
@@ -56,9 +58,9 @@ export function Missions() {
         </Toolbar>
 
         {playing && (
-          <div className="mt-4">
+          <motion.div className="mt-4" {...APPEAR}>
             {result ? (
-              <>
+              <motion.div {...POP} className="origin-left">
                 <p>
                   <strong>Practice complete</strong> · {result.seconds}s · {retriesText(result.retries)}
                 </p>
@@ -71,7 +73,7 @@ export function Missions() {
                     Try again
                   </Button>
                 </Toolbar>
-              </>
+              </motion.div>
             ) : (
               <DoorsOpen
                 finishLabel="Finish practice"
@@ -82,7 +84,7 @@ export function Missions() {
                 }}
               />
             )}
-          </div>
+          </motion.div>
         )}
       </Card>
       <Loadable query={mission} loading="Loading the demo scenario…" failure="Could not load the demo scenario.">
