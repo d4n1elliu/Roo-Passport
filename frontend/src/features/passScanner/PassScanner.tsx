@@ -94,7 +94,7 @@ export function PassScanner({
         >
           {cameraOn ? 'Stop camera' : 'Use camera'}
         </Button>
-        <label className="inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-line bg-white px-3 text-sm font-medium hover:bg-canvas has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
+        <label className="inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-ink bg-white px-3 text-sm font-medium hover:bg-canvas has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
           Read QR image
           <input
             type="file"

@@ -101,7 +101,7 @@ function Sidebar() {
             aria-label="Menu"
             aria-expanded={menuOpen}
             aria-controls={menuId}
-            className="grid size-11 shrink-0 place-items-center rounded-lg border border-line bg-white text-ink hover:bg-line md:hidden"
+            className="grid size-11 shrink-0 place-items-center rounded-lg border border-ink bg-white text-ink hover:bg-line md:hidden"
             onClick={() => {
               setMenuOpen((open) => !open);
             }}

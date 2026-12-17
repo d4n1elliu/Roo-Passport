@@ -87,12 +87,14 @@ function PassportDetails({ passport }: { passport: PassportData }) {
 
       <PassportQr name={passport.name} code={passport.passportCode} />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Metric label="Tier" value={passport.tier ?? '–'} />
-        <Metric label="Points" value={passport.points} />
-        <Metric label="Verified shifts" value={passport.records.length} />
-        <Metric label="Hours" value={passport.hours} />
-      </div>
+      <Card>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Metric label="Tier" value={passport.tier ?? '–'} />
+          <Metric label="Points" value={passport.points} />
+          <Metric label="Verified shifts" value={passport.records.length} />
+          <Metric label="Hours" value={passport.hours} />
+        </div>
+      </Card>
 
       <ReliabilityCard passport={passport} />
 

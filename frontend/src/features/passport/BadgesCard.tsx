@@ -14,10 +14,7 @@ export function BadgesCard({ badges }: Pick<Passport, 'badges'>) {
     >
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(170px,100%),1fr))] gap-3 pr-1 pb-1">
         {badges.map((badge) => (
-          <li
-            key={badge.id}
-            className="flex flex-col items-start border-2 border-ink bg-canvas p-3 shadow-[3px_3px_0_var(--color-ink)]"
-          >
+          <li key={badge.id} className="flex flex-col items-start border-2 border-ink bg-canvas p-3 shadow-block">
             <div className="medal-display mb-2.5 self-stretch" data-earned={badge.earned}>
               <Medal badgeId={badge.id} />
             </div>

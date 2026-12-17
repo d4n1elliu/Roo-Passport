@@ -32,7 +32,7 @@ export function Card({
 }) {
   return (
     // min-w-0 lets a wide table inside scroll within the card, not stretch the page past a narrow screen.
-    <section className={`min-w-0 rounded-card border border-line bg-white p-5 ${className}`}>
+    <section className={`min-w-0 border-2 border-ink bg-white p-5 shadow-block ${className}`}>
       {(title ?? aside) && (
         <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
           {title && <h2 className="text-xl leading-tight font-bold tracking-[-0.033em]">{title}</h2>}
@@ -67,8 +67,8 @@ const BUTTON_BASE =
 
 const BUTTON = {
   primary: 'bg-mint text-ink border-ink hover:bg-mint-strong',
-  secondary: 'bg-white text-ink border-line hover:bg-canvas',
-  danger: 'bg-white text-danger border-line hover:bg-danger-soft',
+  secondary: 'bg-white text-ink border-ink hover:bg-canvas',
+  danger: 'bg-white text-danger border-ink hover:bg-danger-soft',
 } as const;
 
 export function Button({
@@ -94,7 +94,7 @@ export function Toolbar({ children, className = '' }: { children: ReactNode; cla
 }
 
 export function Columns({ children }: { children: ReactNode }) {
-  return <div className="grid items-start gap-4 lg:grid-cols-2">{children}</div>;
+  return <div className="grid gap-4 lg:grid-cols-2">{children}</div>;
 }
 
 /** The validation message for one field. Its id lets the field point at it with aria-describedby. */
@@ -156,7 +156,7 @@ export function Option({
 }
 
 const FIELD_CLASS =
-  'min-h-9 w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-ink aria-invalid:border-danger';
+  'min-h-9 w-full rounded-lg border border-ink bg-white px-2.5 py-1.5 text-sm text-ink aria-invalid:border-danger';
 
 interface FieldProps {
   label: string;
@@ -271,4 +271,4 @@ export function Facts({ items }: { items: [label: string, value: ReactNode][] })
 }
 
 export const selectClass =
-  'min-h-9 w-full min-w-0 rounded-lg border border-line bg-white py-1.5 pr-9 pl-2.5 text-sm text-ink';
+  'min-h-9 w-full min-w-0 rounded-lg border border-ink bg-white py-1.5 pr-9 pl-2.5 text-sm text-ink';

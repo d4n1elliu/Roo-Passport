@@ -26,7 +26,7 @@ export function Certificate() {
         <>
           <section
             aria-label="Certificate"
-            className="rounded-card border-2 border-ink bg-white p-6 text-center shadow-[5px_5px_0_var(--color-ink)] sm:p-10"
+            className="border-2 border-ink bg-white p-6 text-center shadow-block sm:p-10"
           >
             <p className="text-sm tracking-widest text-muted uppercase">Certificate of volunteering</p>
             <p className="mt-6 text-sm text-muted">This certifies that</p>

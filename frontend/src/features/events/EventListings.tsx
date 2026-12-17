@@ -39,7 +39,7 @@ export function EventListings() {
 
 function EventListing({ event }: { event: Event }) {
   return (
-    <li className="flex min-w-0 flex-col border-2 border-ink bg-white shadow-[4px_4px_0_var(--color-ink)]">
+    <li className="flex min-w-0 flex-col border-2 border-ink bg-white shadow-block">
       <a href={event.listingUrl} target="_blank" rel="noreferrer" className="group block">
         <EventCover name={event.name} coverUrl={event.coverUrl} background={event.coverBackground} />
         <div className="flex items-start justify-between gap-2.5 px-3.5 pt-3 pb-1">
