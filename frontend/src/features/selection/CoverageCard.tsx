@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Roster, RosterShift, RosterTask } from '../../api/schemas/selection';
-import { Button, Card, Pill, Toolbar, selectClass } from '../../components/ui';
+import { Button, Card, Tag, Toolbar, selectClass } from '../../components/ui';
 import { GATE_TEXT, optionNotes } from '../postings';
 import { SHIFT_STATUS, VerifyForm } from '../shifts';
 import { RemoveFromShift } from './RemoveFromShift';
@@ -20,9 +20,9 @@ export function CoverageCard({ roster }: { roster: Roster }) {
     <Card
       title="Shift coverage"
       aside={
-        <Pill tone={filled < seats ? 'pending' : 'success'}>
+        <Tag tone={filled < seats ? 'pending' : 'success'}>
           {filled} of {seats} filled
-        </Pill>
+        </Tag>
       }
     >
       {optionNotes(roster).map((note) => (
@@ -65,7 +65,7 @@ function TaskRow({ postingId, task }: { postingId: string; task: RosterTask }) {
     <li className="rounded-lg border border-line p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">{task.title}</h3>
-        <Pill tone={open > 0 ? 'pending' : 'success'}>{seatsLabel(task.seats, open)}</Pill>
+        <Tag tone={open > 0 ? 'pending' : 'success'}>{seatsLabel(task.seats, open)}</Tag>
       </div>
 
       {task.shifts.length > 0 && (
@@ -87,17 +87,17 @@ function ShiftRow({ postingId, shift, taskTitle }: { postingId: string; shift: R
 
   return (
     <li>
-      <Pill tone={status.tone}>
+      <Tag tone={status.tone}>
         {shift.volunteerName} · {status.label}
-      </Pill>
+      </Tag>
       {shift.lateArrival === 'waiting' && !arrived && (
         <span className="ml-1.5">
-          <Pill tone="pending">Waiting for arrival</Pill>
+          <Tag tone="pending">Waiting for arrival</Tag>
         </span>
       )}
       {shift.late && shift.lateArrival === null && shift.status === 'confirmed' && (
         <span className="ml-1.5">
-          <Pill tone="pending">Running late</Pill>
+          <Tag tone="pending">Running late</Tag>
         </span>
       )}
       <p className="mt-1 text-sm text-muted">{shift.offerReason}</p>

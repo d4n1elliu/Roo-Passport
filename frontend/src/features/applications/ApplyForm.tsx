@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { ApplicationInputSchema, type ApplicationInput } from '../../api/schemas/participation';
 import type { Posting, PostingTask } from '../../api/schemas/posting';
-import { Button, Card, Facts, FieldError, Fieldset, Option, Pill, Toolbar } from '../../components/ui';
+import { Button, Card, Facts, FieldError, Fieldset, Option, Tag, Toolbar } from '../../components/ui';
 import { useAnnounce } from '../../shared/announcer';
 import { GATE_TEXT, isFull } from '../postings';
 import { formatTime, formatTimeRange } from '../../shared/lib/formatDate';
@@ -50,7 +50,7 @@ export function ApplyForm({
   });
 
   return (
-    <Card title={`Confirm: ${task.title}`} aside={isFull(task) ? <Pill tone="pending">Waitlist</Pill> : undefined}>
+    <Card title={`Confirm: ${task.title}`} aside={isFull(task) ? <Tag tone="pending">Waitlist</Tag> : undefined}>
       <form noValidate onSubmit={(e) => void submit(e)} className="grid gap-5">
         <div className="grid gap-3 rounded-lg border border-line bg-canvas p-4">
           <h3 className="text-sm font-semibold">Briefing</h3>

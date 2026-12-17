@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router';
-import { Card, PAGE_TITLE, Pill } from '../components/ui';
+import { Card, PAGE_TITLE, Tag } from '../components/ui';
 import { EarnedMedals, PassportArcade, PassportCard, decodeSnapshot } from '../features/passport';
 import { PageMeta } from '../shared/PageMeta';
 
@@ -16,7 +16,7 @@ export function SharedPassport() {
           description="A read-only snapshot of a volunteer’s verified shifts, points, badges and skills."
         />
         <h1 className={PAGE_TITLE}>Roo Passport</h1>
-        <Pill tone="accent">Read-only snapshot</Pill>
+        <Tag tone="accent">Read-only snapshot</Tag>
       </header>
 
       {snap ? (
@@ -54,10 +54,10 @@ export function SharedPassport() {
             ) : (
               <div className="grid gap-3">
                 <EarnedMedals badges={snap.badges} />
-                <ul aria-label="Verified skills" className="flex flex-wrap gap-2">
+                <ul aria-label="Verified skills" className="flex flex-wrap gap-x-4 gap-y-1.5">
                   {snap.skills.map((s) => (
                     <li key={s}>
-                      <Pill tone="success">{s}</Pill>
+                      <Tag tone="success">{s}</Tag>
                     </li>
                   ))}
                 </ul>

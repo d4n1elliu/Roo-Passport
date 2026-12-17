@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Briefing } from '../../api/schemas/briefing';
-import { Button, Card, Pill, Toolbar } from '../../components/ui';
+import { Button, Card, Tag, Toolbar } from '../../components/ui';
 
 const CARD_TYPE = 'text/plain';
 const CLOCK_TICK_MS = 500;
@@ -55,7 +55,7 @@ export function SkillsRelay({
 
   if (startedAt === null) {
     return (
-      <Card title="Volunteer Skills Relay" aside={<Pill tone="accent">Drag and drop</Pill>}>
+      <Card title="Volunteer Skills Relay" aside={<Tag tone="accent">Drag and drop</Tag>}>
         <p>{intro} Finish accurately, then try to beat your time.</p>
         {links.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
@@ -117,9 +117,9 @@ export function SkillsRelay({
     <Card
       title={round.title}
       aside={
-        <Pill tone="accent">
+        <Tag tone="accent">
           {seconds}s · {retries} {retries === 1 ? 'retry' : 'retries'}
-        </Pill>
+        </Tag>
       }
     >
       <p className="text-muted">{round.instruction} Drag a card, or select it and then select a destination.</p>

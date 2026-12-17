@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Shift } from '../../api/schemas/participation';
-import { Button, Card, Facts, Pill, Toolbar } from '../../components/ui';
+import { Button, Card, Facts, Tag, Toolbar } from '../../components/ui';
 import { SHIFT_STATUS } from './shiftStatus';
 import { useShiftActions } from './useShiftActions';
 
@@ -40,7 +40,7 @@ export function ShiftCard({
   );
 
   return (
-    <Card title="Your shift" aside={<Pill tone={status.tone}>{status.label}</Pill>}>
+    <Card title="Your shift" aside={<Tag tone={status.tone}>{status.label}</Tag>}>
       <h3 className="font-semibold">{taskTitle}</h3>
       <div className="mt-2">
         <Facts items={facts} />
@@ -53,11 +53,11 @@ export function ShiftCard({
 
       {shift.late && shift.status === 'confirmed' && (
         <p className="mt-3">
-          <Pill tone="pending">
+          <Tag tone="pending">
             {shift.lateArrival
               ? 'Arriving after the briefing: the organiser is waiting for you'
               : 'Running late: the team has been told'}
-          </Pill>
+          </Tag>
         </p>
       )}
 

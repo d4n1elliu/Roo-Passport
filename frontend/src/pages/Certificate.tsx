@@ -1,5 +1,5 @@
 import { Link, useParams } from 'react-router';
-import { Card, PAGE_TITLE, Pill } from '../components/ui';
+import { Card, PAGE_TITLE, Tag } from '../components/ui';
 import { LinkedInCard, decodeCertificate } from '../features/passport';
 import { formatEventDate } from '../shared/lib/formatDate';
 import { PageMeta } from '../shared/PageMeta';
@@ -19,7 +19,7 @@ export function Certificate() {
           description="A certificate for a volunteer shift verified by the event organiser."
         />
         <h1 className={PAGE_TITLE}>Volunteer certificate</h1>
-        <Pill tone="accent">Read-only</Pill>
+        <Tag tone="accent">Read-only</Tag>
       </header>
 
       {certificate ? (

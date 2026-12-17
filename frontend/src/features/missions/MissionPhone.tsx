@@ -1,5 +1,5 @@
 import type { Mission } from '../../api/schemas/mission';
-import { Button, Pill } from '../../components/ui';
+import { Button, Tag } from '../../components/ui';
 import { formatTime } from '../../shared/lib/formatDate';
 import { EventPass } from '../eventPass';
 import { PassportCard } from '../passport';
@@ -51,7 +51,7 @@ function Screen({
 
   return (
     <>
-      <Pill tone={phaseTone(phase)}>{PHASE_LABEL[phase]}</Pill>
+      <Tag tone={phaseTone(phase)}>{PHASE_LABEL[phase]}</Tag>
       <h3 className="font-semibold">{phase === 'offered' ? 'A check-in shift opened up' : mission.taskTitle}</h3>
       <p className="text-muted">
         <strong className="text-ink">{phase === 'late' ? lateTime : formatTime(mission.meetTime)}</strong> ·{' '}

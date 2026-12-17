@@ -1,5 +1,5 @@
 import type { Passport } from '../../api/schemas/passport';
-import { Card, Pill } from '../../components/ui';
+import { Card, Tag } from '../../components/ui';
 import { EarnedMedals } from './EarnedMedals';
 
 export function SkillsCard({ skills, badges }: Pick<Passport, 'skills' | 'badges'>) {
@@ -8,12 +8,12 @@ export function SkillsCard({ skills, badges }: Pick<Passport, 'skills' | 'badges
       {skills.length === 0 ? (
         <p className="text-muted">No skills recorded yet. They are added from the tasks you take on.</p>
       ) : (
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
           {skills.map((skill) => (
             <li key={skill.name}>
-              <Pill tone={skill.verified ? 'success' : 'neutral'}>
+              <Tag tone={skill.verified ? 'success' : 'neutral'}>
                 {skill.name} · {skill.verified ? 'verified on shift' : 'self-declared'}
-              </Pill>
+              </Tag>
             </li>
           ))}
         </ul>

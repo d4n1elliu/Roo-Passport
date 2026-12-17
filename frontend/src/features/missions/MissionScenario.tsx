@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Mission } from '../../api/schemas/mission';
-import { Button, Pill, Toolbar } from '../../components/ui';
+import { Button, Tag, Toolbar } from '../../components/ui';
 import { useAnnounce } from '../../shared/announcer';
 import { formatTime } from '../../shared/lib/formatDate';
 import { PassScanner } from '../passScanner';
@@ -59,7 +59,7 @@ export function MissionScenario({ mission }: { mission: Mission }) {
           </a>
         </p>
         <Toolbar>
-          {state.best !== null && <Pill>Best clean run · {state.best}s</Pill>}
+          {state.best !== null && <Tag>Best clean run · {state.best}s</Tag>}
           <Button
             onClick={() => {
               act({ type: 'reset' });

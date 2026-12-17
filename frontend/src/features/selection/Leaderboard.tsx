@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { LeaderboardRow, RosterTask } from '../../api/schemas/selection';
-import { Button, Card, Pill, selectClass, type Tone } from '../../components/ui';
+import { Button, Card, Tag, selectClass, type Tone } from '../../components/ui';
 import { CRITERION_IDS } from '../../rules/scoring';
 import { formatPercent } from '../../shared/lib/formatPercent';
 import { Loadable } from '../../shared/Loadable';
@@ -56,7 +56,7 @@ export function Leaderboard({ postingId, tasks }: { postingId: string; tasks: Ro
   );
 }
 
-function standingPill(standing: Exclude<LeaderboardRow['standing'], { kind: 'can-offer' }>): {
+function standingTag(standing: Exclude<LeaderboardRow['standing'], { kind: 'can-offer' }>): {
   label: string;
   tone: Tone;
 } {
@@ -92,7 +92,7 @@ function Row({ postingId, row }: { postingId: string; row: LeaderboardRow }) {
     m.briefingAverage === null ? 'no briefing quizzes' : `${formatPercent(m.briefingAverage)} briefing quiz average`,
     `${row.daysWaiting} days waiting`,
   ];
-  const pill = standing.kind === 'can-offer' ? null : standingPill(standing);
+  const tag = standing.kind === 'can-offer' ? null : standingTag(standing);
 
   return (
     <li className="rounded-lg border border-line p-3 sm:p-4">
@@ -106,10 +106,10 @@ function Row({ postingId, row }: { postingId: string; row: LeaderboardRow }) {
         </span>
         <div className="min-w-40 flex-1">
           <h3 className="font-semibold">{row.name}</h3>
-          <span className="flex flex-wrap gap-1">
-            <Pill>{row.history.length > 0 ? 'Returning' : 'Newcomer'}</Pill>
-            <Pill>Reliability · {RELIABILITY_LABEL[row.reliability]}</Pill>
-            {row.prioritised && <Pill tone="accent">First-timer priority</Pill>}
+          <span className="flex flex-wrap gap-x-3 gap-y-1">
+            <Tag>{row.history.length > 0 ? 'Returning' : 'Newcomer'}</Tag>
+            <Tag>Reliability · {RELIABILITY_LABEL[row.reliability]}</Tag>
+            {row.prioritised && <Tag tone="accent">First-timer priority</Tag>}
           </span>
           <p className="text-sm text-muted">
             Chose {[row.chosenTask, ...row.alsoTasks].map((task) => task.title).join(', ')} ·{' '}
@@ -125,8 +125,8 @@ function Row({ postingId, row }: { postingId: string; row: LeaderboardRow }) {
           )}
         </p>
         <div className="flex basis-full justify-start sm:basis-auto sm:justify-end">
-          {pill ? (
-            <Pill tone={pill.tone}>{pill.label}</Pill>
+          {tag ? (
+            <Tag tone={tag.tone}>{tag.label}</Tag>
           ) : (
             <Button
               variant="primary"

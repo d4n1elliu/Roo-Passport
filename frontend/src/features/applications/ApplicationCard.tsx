@@ -1,6 +1,6 @@
 import type { Application } from '../../api/schemas/participation';
 import type { Posting, PostingTask } from '../../api/schemas/posting';
-import { Button, Card, Pill, Toolbar } from '../../components/ui';
+import { Button, Card, Tag, Toolbar } from '../../components/ui';
 import { useAnnounce } from '../../shared/announcer';
 import { isFull } from '../postings';
 import { formatTime, formatTimeRange } from '../../shared/lib/formatDate';
@@ -25,7 +25,7 @@ export function ApplicationCard({
   return (
     <Card
       title="Your application"
-      aside={<Pill tone="pending">{isFull(task) ? 'On the waitlist' : 'In the applicant pool'}</Pill>}
+      aside={<Tag tone="pending">{isFull(task) ? 'On the waitlist' : 'In the applicant pool'}</Tag>}
     >
       <h3 className="font-semibold">{task.title}</h3>
       <p className="mt-1 text-sm text-muted">
@@ -36,16 +36,16 @@ export function ApplicationCard({
           You would also take: {alsoTasks.map((other) => other.title).join(', ')}.
         </p>
       )}
-      <ul className="mt-3 flex flex-wrap gap-2" aria-label="Your availability">
+      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5" aria-label="Your availability">
         {slots.map((slot) => (
           <li key={slot.id}>
-            <Pill>
+            <Tag>
               {slot.label} · {formatTimeRange(slot.startTime, slot.endTime)}
-            </Pill>
+            </Tag>
           </li>
         ))}
         <li>
-          <Pill tone="success">Briefing acknowledged</Pill>
+          <Tag tone="success">Briefing acknowledged</Tag>
         </li>
       </ul>
       <Toolbar className="mt-4">

@@ -1,5 +1,5 @@
 import type { Passport } from '../../api/schemas/passport';
-import { Card, Metric, Pill } from '../../components/ui';
+import { Card, Metric, Tag } from '../../components/ui';
 
 const FULL = 100;
 
@@ -8,7 +8,7 @@ export function TierCard({ passport }: { passport: Passport }) {
   const top = tiers.at(-1);
 
   return (
-    <Card title="Tier" aside={<Pill tone={tier ? 'accent' : 'neutral'}>{tier ?? 'Getting started'}</Pill>}>
+    <Card title="Tier" aside={<Tag tone={tier ? 'accent' : 'neutral'}>{tier ?? 'Getting started'}</Tag>}>
       <div className="grid grid-cols-3 gap-3">
         <Metric label="Points" value={points} />
         <Metric label="Verified shifts" value={passport.records.length} />

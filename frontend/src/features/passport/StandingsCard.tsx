@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '../../api/queryKeys';
 import { getStandings } from '../../api/volunteers';
-import { Card, Pill } from '../../components/ui';
+import { Card, Tag } from '../../components/ui';
 import { Loadable } from '../../shared/Loadable';
 
 export function StandingsCard({ volunteerId }: { volunteerId: string }) {
@@ -29,7 +29,7 @@ export function StandingsCard({ volunteerId }: { volunteerId: string }) {
                       {isYou && <span className="text-muted"> (you)</span>}
                     </span>
                     <span className="flex items-center gap-2">
-                      {row.tier && <Pill tone="accent">{row.tier}</Pill>}
+                      {row.tier && <Tag tone="accent">{row.tier}</Tag>}
                       <span className="w-14 text-right font-semibold tabular-nums">{row.points} pts</span>
                     </span>
                   </li>
