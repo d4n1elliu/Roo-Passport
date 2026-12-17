@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { PATHS, certificatePath, shiftCertificatePath } from '../app/paths';
 import type { Passport as PassportData } from '../api/schemas/passport';
-import { Button, ButtonLink, Card, Columns, ErrorMessage, Metric, PageHeader } from '../components/ui';
+import { Button, ButtonLink, Card, Columns, ErrorMessage, Metric, PageHeader, Stack } from '../components/ui';
 import {
   BriefingHistory,
   EditProfile,
@@ -46,7 +46,7 @@ function PassportDetails({ passport }: { passport: PassportData }) {
   const [editing, setEditing] = useState(false);
 
   return (
-    <div className="grid gap-4">
+    <Stack>
       <PassportArcade
         name={passport.name}
         avatar={passport.avatar}
@@ -139,7 +139,7 @@ function PassportDetails({ passport }: { passport: PassportData }) {
           )}
         </Card>
       </Columns>
-    </div>
+    </Stack>
   );
 }
 

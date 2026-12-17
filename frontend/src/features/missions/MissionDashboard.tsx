@@ -1,19 +1,35 @@
+import { motion } from 'motion/react';
+import { useEffect } from 'react';
 import type { Mission } from '../../api/schemas/mission';
+import { APPEAR, POP } from '../../components/motion';
 import { Button, Card, Tag, Toolbar } from '../../components/ui';
 import { formatTime } from '../../shared/lib/formatDate';
+import { useShake } from '../../shared/useShake';
 import { isCovered, type MissionAction, type MissionState } from './missionSteps';
 import { PHASE_LABEL, phaseTone } from './missionText';
 
 const PLACES = 2;
 
 function Coverage({ covered }: { covered: boolean }) {
+  const [tile, shakeTile] = useShake<HTMLDivElement>();
+  const places = covered ? PLACES : PLACES - 1;
+
+  // Losing a place is the moment the organiser must notice, so the tile shakes.
+  useEffect(() => {
+    if (!covered) shakeTile();
+  }, [covered, shakeTile]);
+
   return (
     <div
+      ref={tile}
       className={`grid gap-1 border-l-4 px-4 py-3.5 ${covered ? 'border-success bg-success-soft text-success' : 'border-pending bg-pending-soft text-pending'}`}
     >
       <span>Opening coverage</span>
       <strong className="text-3xl leading-none tracking-tight">
-        {covered ? PLACES : PLACES - 1}
+        {/* Keyed so the number drops in afresh each time it changes. */}
+        <motion.span key={places} className="inline-block" {...APPEAR}>
+          {places}
+        </motion.span>
         <span className="text-xl"> / {PLACES}</span>
       </strong>
       <span>{covered ? 'Fully covered' : 'One place uncovered'}</span>
@@ -51,9 +67,13 @@ export function MissionDashboard({
         <li className="flex items-center justify-between gap-3 py-2.5">
           <span>
             <strong className="block">{mission.taskTitle}</strong>
-            <span className="text-sm text-muted">{buddy?.name ?? 'Unassigned'}</span>
+            <motion.span key={buddy?.name} className="block text-sm text-muted" {...APPEAR}>
+              {buddy?.name ?? 'Unassigned'}
+            </motion.span>
           </span>
-          <Tag tone={phaseTone(phase)}>{PHASE_LABEL[phase]}</Tag>
+          <motion.span key={phase} className="origin-right" {...POP}>
+            <Tag tone={phaseTone(phase)}>{PHASE_LABEL[phase]}</Tag>
+          </motion.span>
         </li>
       </ul>
 
@@ -71,7 +91,7 @@ export function MissionDashboard({
       )}
 
       {phase === 'late' && buddy && (
-        <div className="mt-3">
+        <motion.div className="mt-3" {...APPEAR}>
           <p>
             {buddy.name} can arrive at {formatTime(mission.lateTime)}. Volunteers meet at {formatTime(mission.meetTime)}
             .
@@ -97,7 +117,7 @@ export function MissionDashboard({
               </Button>
             )}
           </Toolbar>
-        </div>
+        </motion.div>
       )}
 
       {phase === 'arrived' && (
@@ -112,9 +132,14 @@ export function MissionDashboard({
         <h3 className="font-semibold">Activity log</h3>
         <ol reversed className="mt-2 list-decimal pl-5 text-sm text-muted">
           {state.history.toReversed().map((entry, fromLatest) => (
-            <li key={state.history.length - fromLatest} className="py-0.5">
+            <motion.li
+              key={state.history.length - fromLatest}
+              className="py-0.5"
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+            >
               {entry}
-            </li>
+            </motion.li>
           ))}
         </ol>
       </div>

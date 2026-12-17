@@ -1,6 +1,11 @@
+import { motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
+import { APPEAR, POP, SPRITE } from '../../components/motion';
+import { useShake } from '../../shared/useShake';
 import { LEVELS, STATIONS, type DrillResult } from './doorsOpenLevels';
 
+const DOOR_SIDES = ['left', 'right'] as const;
+const DOORS_SECONDS = 0.5;
 const TASK_TYPE = 'text/plain';
 const CLOCK_TICK_MS = 250;
 const MS_PER_SECOND = 1000;
@@ -41,6 +46,7 @@ export function DoorsOpen({
   const [message, setMessage] = useState('');
   const heading = useRef<HTMLHeadingElement>(null);
   const continueButton = useRef<HTMLButtonElement>(null);
+  const [map, shakeMap] = useShake<HTMLDivElement>();
   const level = LEVELS[levelIndex];
   const finished = cleared && levelIndex === LEVELS.length - 1;
 
@@ -92,6 +98,7 @@ export function DoorsOpen({
     if (level.stationId !== stationId) {
       setRetries(retries + 1);
       setMessage(level.hint);
+      shakeMap();
       return;
     }
     // Never zero, so a finished run always shows a time.
@@ -112,7 +119,22 @@ export function DoorsOpen({
   };
 
   return (
-    <section className="doors-drill" aria-label="Doors Open rehearsal" data-dragging={dragging}>
+    <section
+      className="doors-drill relative overflow-hidden"
+      aria-label="Doors Open rehearsal"
+      data-dragging={dragging}
+    >
+      {/* The rehearsal opens like its name: two doors slide apart. They are decoration and take no clicks. */}
+      {DOOR_SIDES.map((side) => (
+        <motion.span
+          key={side}
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-0 z-10 w-1/2 bg-arcade ${side === 'left' ? 'left-0 origin-left' : 'right-0 origin-right'}`}
+          initial={{ scaleX: 1 }}
+          animate={{ scaleX: 0 }}
+          transition={{ ...SPRITE, duration: DOORS_SECONDS }}
+        />
+      ))}
       <ol className="doors-progress" aria-label="Level progress">
         {LEVELS.map((item, step) => {
           const status =
@@ -142,7 +164,8 @@ export function DoorsOpen({
       </div>
 
       {!cleared && (
-        <>
+        // Keyed by level so each new task card drops in. The card itself keeps the browser's own drag and drop.
+        <motion.div key={levelIndex} {...APPEAR}>
           <button
             type="button"
             className="doors-ticket"
@@ -177,10 +200,16 @@ export function DoorsOpen({
                 ? 'Select a station below'
                 : 'Drag to a station, or select the task and then a station'}
           </p>
-        </>
+        </motion.div>
       )}
 
-      <div className="doors-map" role="group" aria-label="Practice venue map" data-armed={pickedUp && !cleared}>
+      <div
+        ref={map}
+        className="doors-map"
+        role="group"
+        aria-label="Practice venue map"
+        data-armed={pickedUp && !cleared}
+      >
         {STATIONS.map((station) => {
           const stationLevel = LEVELS.findIndex((item) => item.stationId === station.id);
           const ready = stationLevel < levelIndex || (cleared && stationLevel === levelIndex);
@@ -232,9 +261,9 @@ export function DoorsOpen({
       </p>
 
       {cleared && (
-        <button ref={continueButton} type="button" className="doors-action" onClick={next}>
+        <motion.button ref={continueButton} type="button" className="doors-action" onClick={next} {...POP}>
           {finished ? finishLabel : 'Next level'}
-        </button>
+        </motion.button>
       )}
     </section>
   );

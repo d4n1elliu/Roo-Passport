@@ -1,7 +1,9 @@
+import { motion, type Transition } from 'motion/react';
 import { useEffect, useId, useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import type { Role } from '../api/schemas/session';
 import { Brand } from '../components/Brand';
+import { FLAT_SHADOW, PRESS } from '../components/motion';
 import { Button } from '../components/ui';
 import { useSignOut, useUser } from '../features/auth';
 import { PostingPicker, SelectedPostingProvider, useSelectedPostingId } from '../features/postings';
@@ -22,6 +24,9 @@ const NAV: Record<Role, { to: string; label: string; icon: string }[]> = {
     { to: PATHS.hiring, label: 'Hiring', icon: '＋' },
   ],
 };
+
+const MENU_DROP = { opacity: [0, 1], y: [-8, 0] };
+const SLIDE: Transition = { duration: 0.18, ease: 'easeOut' };
 
 const ROLE_LABEL: Record<Role, string> = { volunteer: 'Volunteer', organiser: 'Organiser' };
 
@@ -79,6 +84,7 @@ function Sidebar() {
   // Only phones use this: from the md width up the menu is always shown and its button is hidden.
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
+  const highlightId = useId();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -96,22 +102,27 @@ function Sidebar() {
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between gap-3">
           <Brand />
-          <button
+          <motion.button
             type="button"
             aria-label="Menu"
             aria-expanded={menuOpen}
             aria-controls={menuId}
             className="grid size-11 shrink-0 place-items-center rounded-lg border border-ink bg-white text-ink hover:bg-line md:hidden"
+            style={{ boxShadow: FLAT_SHADOW }}
+            {...PRESS}
             onClick={() => {
               setMenuOpen((open) => !open);
             }}
           >
             <MenuIcon open={menuOpen} />
-          </button>
+          </motion.button>
         </div>
 
-        <div
+        <motion.div
           id={menuId}
+          // The menu drops open on a phone. On wider screens it never opens or closes, so nothing moves.
+          initial={false}
+          animate={menuOpen ? MENU_DROP : undefined}
           className={`${menuOpen ? 'flex' : 'hidden'} flex-col gap-4 pt-4 pb-1 md:flex md:flex-1 md:gap-5 md:pt-5 md:pb-0`}
         >
           <nav aria-label="Main">
@@ -122,15 +133,26 @@ function Sidebar() {
                   <NavLink
                     to={to}
                     end
-                    className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] font-bold text-muted hover:bg-line hover:text-ink aria-[current=page]:bg-mint aria-[current=page]:text-ink"
+                    className="relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] font-bold text-muted hover:bg-line hover:text-ink aria-[current=page]:text-ink"
                     onClick={() => {
                       setMenuOpen(false);
                     }}
                   >
-                    <span aria-hidden="true" className="w-5 text-center text-base leading-none font-normal">
-                      {icon}
-                    </span>
-                    {label}
+                    {({ isActive }) => (
+                      <>
+                        {/* One shared highlight, so it slides from the old page's link to the new one. */}
+                        {isActive && (
+                          <motion.span layoutId={highlightId} className="absolute inset-0 bg-mint" transition={SLIDE} />
+                        )}
+                        <span
+                          aria-hidden="true"
+                          className="relative w-5 text-center text-base leading-none font-normal"
+                        >
+                          {icon}
+                        </span>
+                        <span className="relative">{label}</span>
+                      </>
+                    )}
                   </NavLink>
                 </li>
               ))}
@@ -164,7 +186,7 @@ function Sidebar() {
             </div>
             <p className="hidden text-xs text-muted md:block">Fictional people. Saved on the demo server.</p>
           </div>
-        </div>
+        </motion.div>
       </div>
     </aside>
   );

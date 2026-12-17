@@ -1,4 +1,6 @@
+import { motion } from 'motion/react';
 import type { Passport } from '../../api/schemas/passport';
+import { FILL } from '../../components/motion';
 import { Card, Metric, Tag } from '../../components/ui';
 
 const FULL = 100;
@@ -24,8 +26,11 @@ export function TierCard({ passport }: { passport: Passport }) {
           aria-valuetext={`${points} of ${top.at} points`}
           className="mt-4 h-2 overflow-hidden rounded-full bg-accent-soft"
         >
-          <div
-            className="h-full rounded-full bg-accent"
+          <motion.div
+            className="h-full origin-left rounded-full bg-accent"
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={FILL}
             style={{ width: `${Math.min(FULL, Math.round((points / top.at) * FULL))}%` }}
           />
         </div>
