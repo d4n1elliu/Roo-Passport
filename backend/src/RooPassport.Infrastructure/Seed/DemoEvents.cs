@@ -8,6 +8,15 @@ namespace RooPassport.Infrastructure.Seed;
 /// </summary>
 internal static class DemoEvents
 {
+    /// <summary>
+    /// Luma keeps covers at full size, up to 2813 pixels square and 1.5 MB. Its image service returns one scaled to
+    /// the width a card needs on a high-density screen, which is a tenth of the download and far less to decode.
+    /// </summary>
+    private const string LumaResized =
+        "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=scale-down,quality=75,width=960/uploads/";
+
+    private static Uri LumaCover(string upload) => new(LumaResized + upload);
+
     public static EventListing[] Create() =>
     [
         new()
@@ -19,7 +28,7 @@ internal static class DemoEvents
             StartTime = new TimeOnly(9, 0),
             Venue = "UTS Central, Sydney",
             ListingUrl = new Uri("https://mlai.au/kindness"),
-            CoverUrl = new Uri("https://images.lumacdn.com/uploads/x8/ca2c5681-3439-47e7-909f-8f011d862886.jpg"),
+            CoverUrl = LumaCover("x8/ca2c5681-3439-47e7-909f-8f011d862886.jpg"),
             CoverBackground = "#00ffd7",
         },
         new()
@@ -43,7 +52,7 @@ internal static class DemoEvents
             EndTime = new TimeOnly(22, 0),
             Venue = "WILD LIFE Sydney Zoo, Darling Harbour",
             ListingUrl = new Uri("https://luma.com/hxduf68y"),
-            CoverUrl = new Uri("https://images.lumacdn.com/uploads/k6/cd84f977-060b-4d0b-9b37-005566c6bfd4.png"),
+            CoverUrl = LumaCover("k6/cd84f977-060b-4d0b-9b37-005566c6bfd4.png"),
             CoverBackground = "#191d36",
         },
         new()
