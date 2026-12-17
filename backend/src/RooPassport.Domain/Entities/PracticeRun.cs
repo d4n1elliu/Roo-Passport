@@ -1,6 +1,5 @@
 namespace RooPassport.Domain.Entities;
 
-/// <summary>One finished Doors Open practice run.</summary>
 public sealed class PracticeRun
 {
     /// <summary>Counts up, so runs list oldest first.</summary>

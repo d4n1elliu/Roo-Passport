@@ -35,12 +35,12 @@ Hacks of Kindness 黑客松参赛项目。
 
 前后端遵循同一份书面约定 [`docs/api-contract.md`](docs/api-contract.md)，其中列出了全部 38 个接口及其请求和响应。
 
-| 部分   | 使用的技术                                                                                 |
-| ------ | ------------------------------------------------------------------------------------------ |
-| 网站   | React 19、TypeScript（严格模式）、Vite、Tailwind CSS v4、React Router、TanStack Query、Zod |
-| API    | .NET 10 上的 ASP.NET Core minimal API、Entity Framework Core                               |
-| 数据库 | Docker 中的 PostgreSQL 18                                                                  |
-| 测试   | 网站使用 Vitest 和 Mock Service Worker；API 使用 xUnit 和真实的 PostgreSQL 容器            |
+| 部分   | 使用的技术                                                                                         |
+| ------ | -------------------------------------------------------------------------------------------------- |
+| 网站   | React 19、TypeScript（严格模式）、Vite、Tailwind CSS v4、Motion、React Router、TanStack Query、Zod |
+| API    | .NET 10 上的 ASP.NET Core minimal API、Entity Framework Core                                       |
+| 数据库 | Docker 中的 PostgreSQL 18                                                                          |
+| 测试   | 网站使用 Vitest 和 Mock Service Worker；API 使用 xUnit 和真实的 PostgreSQL 容器                    |
 
 网站的测试针对 API 的模拟实现运行，所以不需要后端。API 的测试会启动自己的临时 PostgreSQL，所以不会碰到开发用的数据库。
 
@@ -209,15 +209,25 @@ GitHub Actions 会在每个拉取请求和 `main` 分支上运行这两项检查
 
 ## 关于演示数据
 
-- 四个**悉尼活动列表**（Hacks of Kindness、AI Engineer Sydney 2026、Koalas After Dark 和 Beyond Earth）是真实的活动。每一个都链接到主办方自己的页面，本项目与这些主办方没有关联。封面图片归主办方所有，从主办方的网站加载，没有保存在本仓库中。如果图片无法加载，卡片会改为显示活动名称。
+- 四个**悉尼活动列表**（Hacks of Kindness、AI Engineer Sydney 2026、Koalas After Dark 和 Beyond Earth）是真实的活动。每一个都链接到主办方自己的页面，本项目与这些主办方没有关联。封面图片归主办方所有，从主办方的网站加载，没有保存在本仓库中。如果图片无法加载，卡片会改为显示活动名称。由 Luma 托管的封面按卡片显示的尺寸请求，而不是原始尺寸。
 - **AI Engineer Sydney 2026** 也出现在 Event 选择器中，并带有一份演示名单。它的签到岗位在 Skills Relay 中使用了大会公布的开幕日程（时间和演讲者以主办方 2026 年 12 月 11 日公布的内容为准），并链接到主办方的日程和购票页面。其中的来宾是虚构的。
 - 侧边栏中的 **MLAI 吉祥物**（`frontend/public/mlai-mascot.png`）是 `https://mlai.au/press-kit/mascot-teal.png` 的缩小版，归 MLAI 所有。
 - Community AI Night 和 AI Skills Workshop 是虚构的 MLAI 活动。
 - Sydney Festival、Vivid Sydney 和 City2Surf 是真实的悉尼活动，这里作为**演示名单**收录，并附有官方网站的链接。其中显示的班次时间、地点和岗位都是虚构的，没有声明任何日期，本项目与它们的主办方没有关联。
 
+## 设计与动效
+
+- **统一的外观。** 每张卡片都是方角、深色描边并带硬朗偏移阴影的方块，沿用活动卡片的样式。“开放”“已确认”等状态是小号大写的纯文字标签，不再是彩色圆角标签。
+- **按压。** 按钮、勾选框和活动卡片在指针悬停时会从页面上抬起，点击或轻触时被按回去。
+- **入场。** 打开页面时卡片依次落下，数字逐步累加，进度条逐渐填满。
+- **街机风。** 已获得的奖章以逐帧跳动的方式弹出，与像素画风一致。练习游戏开场时两扇门向两侧滑开；在主办方场景中，空出一个名额时覆盖情况的方块会抖动。
+- **手机。** 侧边栏收进一个菜单按钮，轻触与点击有同样的按压效果。
+
+动画使用 [Motion](https://motion.dev)。
+
 ## 无障碍
 
-应用可以完全用键盘操作，并提供跳转到正文的链接、清晰可见的焦点框、供屏幕阅读器使用的页面区域标记，以及一条播报每次操作结果的状态信息。
+应用可以完全用键盘操作，并提供跳转到正文的链接、清晰可见的焦点框、供屏幕阅读器使用的页面区域标记，以及一条播报每次操作结果的状态信息。在设备上选择了“减弱动态效果”的用户不会看到任何移动。
 
 ## 许可
 

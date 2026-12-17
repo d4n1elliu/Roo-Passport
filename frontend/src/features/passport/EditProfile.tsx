@@ -9,7 +9,6 @@ import { useSaveProfile } from './useProfile';
 
 const DEFAULT_AVATAR = 'teal';
 
-// The chosen character hops, as a roo would.
 const HOP = [0, -8, 0];
 
 const styleName = (style: string): string => `${style.charAt(0).toUpperCase()}${style.slice(1)}`;
