@@ -55,6 +55,31 @@ describe('routes for a signed-in volunteer', () => {
     expect(router.state.location.pathname).toBe('/volunteer/passport');
   });
 
+  it('opens the menu from its button and closes it again when a link is chosen', async () => {
+    signInAs('maya');
+    renderAt('/volunteer');
+    const menu = await screen.findByRole('button', { name: 'Menu' });
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(menu);
+    expect(menu).toHaveAttribute('aria-expanded', 'true');
+
+    await userEvent.click(screen.getByRole('link', { name: 'Awards' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Awards' })).toBeInTheDocument();
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('closes the open menu with the Escape key', async () => {
+    signInAs('maya');
+    renderAt('/volunteer');
+    const menu = await screen.findByRole('button', { name: 'Menu' });
+
+    await userEvent.click(menu);
+    await userEvent.keyboard('{Escape}');
+
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('shows a not found page, with the navigation still available, for an unknown address', async () => {
     signInAs('maya');
     renderAt('/nowhere');
