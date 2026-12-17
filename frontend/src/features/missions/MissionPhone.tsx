@@ -139,17 +139,14 @@ export function MissionPhone(props: { mission: Mission; state: MissionState; act
   const [next] = state.cast.waitlist;
 
   return (
-    <section
-      aria-labelledby="mission-phone-title"
-      className="min-w-0 border-2 border-ink bg-canvas shadow-[4px_4px_0_var(--color-ink)]"
-    >
-      <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 bg-arcade px-4 py-3 text-white">
+    <section aria-labelledby="mission-phone-title" className="min-w-0 border-2 border-ink bg-canvas shadow-block">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 bg-arcade px-5 py-3 text-white">
         <h2 id="mission-phone-title" className="font-bold">
           Volunteer phone
         </h2>
         <span className="text-sm">{(state.phase === 'ready' ? next : state.buddy)?.name ?? 'Waitlist'}</span>
       </header>
-      <div className="grid min-h-56 content-start justify-items-start gap-2.5 p-4">
+      <div className="grid min-h-56 content-start justify-items-start gap-2.5 p-5">
         <Screen {...props} />
       </div>
     </section>

@@ -70,7 +70,7 @@ export function MissionScenario({ mission }: { mission: Mission }) {
         </Toolbar>
       </Toolbar>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <div className="grid gap-4">
           <MissionDashboard mission={mission} state={state} verifying={stamp.isPending} act={act} onVerify={verify} />
           {readyToScan(state) && <PassScanner busy={false} onCode={scan} />}

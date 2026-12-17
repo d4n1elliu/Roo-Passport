@@ -51,7 +51,7 @@ export function EventPass({
               <a
                 href={image}
                 download={`${code}.png`}
-                className="inline-flex min-h-9 w-fit items-center rounded-lg border border-line bg-white px-3 text-sm font-medium hover:bg-canvas"
+                className="inline-flex min-h-9 w-fit items-center rounded-lg border border-ink bg-white px-3 text-sm font-medium hover:bg-canvas"
               >
                 Download QR
               </a>

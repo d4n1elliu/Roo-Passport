@@ -39,7 +39,10 @@
   --color-arcade: #3637dc;
   --color-arcade-yellow: #fefc22;
 
-  --radius-card: 13px;
+  /* The event cards set the look for the whole app: square corners, an ink outline and a hard offset shadow. */
+  --radius-card: 0;
+  --radius-lg: 0;
+  --shadow-block: 4px 4px 0 var(--color-ink);
 }
 
 @layer base {
