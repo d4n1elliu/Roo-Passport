@@ -5,8 +5,9 @@ const INK = '#1a1a1a';
 
 const shadow = (offset: number) => `${offset}px ${offset}px 0px ${INK}`;
 
-/** The tick box fills from white to mint. Repeated from index.css for the same reason as the ink. */
-export const TICK_FILL = { off: '#ffffff', on: '#7afbd9' } as const;
+/** Mint is repeated from index.css for the same reason as the ink. The tick box fills from white to it. */
+export const MINT = '#7afbd9';
+export const TICK_FILL = { off: '#ffffff', on: MINT } as const;
 
 export const FLAT_SHADOW = shadow(0);
 export const BLOCK_SHADOW = shadow(4);

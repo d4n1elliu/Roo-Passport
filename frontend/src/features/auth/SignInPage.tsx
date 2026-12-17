@@ -1,13 +1,22 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { motion, type Variants } from 'motion/react';
 import { useForm } from 'react-hook-form';
 import { CredentialsSchema, type Credentials, type Role } from '../../api/schemas/session';
 import { Brand } from '../../components/Brand';
+import { DROP_IN, FLAT_SHADOW, HOVER_LIFT, MINT, PRESS, STACK } from '../../components/motion';
 import { Button, Card, Tag, TextField } from '../../components/ui';
 import { useDemoAccounts } from './useDemoAccounts';
 import { useSignIn } from './useSession';
 import { PageMeta } from '../../shared/PageMeta';
 
 const ROLE_LABEL: Record<Role, string> = { volunteer: 'Volunteer', organiser: 'Organiser' };
+
+/** While a demo person is being signed in, their row stays lifted in mint and the others step back. */
+const ACCOUNT: Variants = {
+  ...DROP_IN,
+  chosen: { ...PRESS.whileHover, backgroundColor: MINT },
+  passedOver: { opacity: 0.45 },
+};
 
 export function SignInPage() {
   const signIn = useSignIn();
@@ -17,6 +26,8 @@ export function SignInPage() {
     handleSubmit,
     formState: { errors },
   } = useForm<Credentials>({ resolver: zodResolver(CredentialsSchema) });
+
+  const chosenEmail = signIn.isPending ? signIn.variables.email : null;
 
   const submit = handleSubmit((credentials) => {
     signIn.mutate(credentials);
@@ -61,11 +72,16 @@ export function SignInPage() {
           <p className="-mt-2 mb-4 text-sm text-muted">
             These people are fictional. Choose one to sign in without typing anything.
           </p>
-          <ul className="grid gap-3">
+          <motion.ul className="grid gap-3" variants={STACK} initial="hidden" animate="shown">
             {demoAccounts.map(({ name, role, description, email, password }) => (
-              <li
+              <motion.li
                 key={email}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3"
+                className="flex flex-wrap items-center justify-between gap-3 border border-line bg-white p-3"
+                style={{ boxShadow: FLAT_SHADOW }}
+                variants={ACCOUNT}
+                // With no choice made, the row follows the list, which deals the rows in one after another.
+                animate={chosenEmail ? (chosenEmail === email ? 'chosen' : 'passedOver') : undefined}
+                {...HOVER_LIFT}
               >
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-center gap-2 font-semibold">
@@ -81,9 +97,9 @@ export function SignInPage() {
                 >
                   Sign in as {name}
                 </Button>
-              </li>
+              </motion.li>
             ))}
-          </ul>
+          </motion.ul>
         </Card>
       )}
     </main>
