@@ -15,7 +15,8 @@ export const EVENTS: Event[] = [
     endTime: null,
     venue: 'UTS Central, Sydney',
     listingUrl: 'https://mlai.au/kindness',
-    coverUrl: 'https://images.lumacdn.com/uploads/x8/ca2c5681-3439-47e7-909f-8f011d862886.jpg',
+    coverUrl:
+      'https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=scale-down,quality=75,width=960/uploads/x8/ca2c5681-3439-47e7-909f-8f011d862886.jpg',
     coverBackground: '#00ffd7',
   },
   {
@@ -41,7 +42,8 @@ export const EVENTS: Event[] = [
     endTime: '22:00',
     venue: 'WILD LIFE Sydney Zoo, Darling Harbour',
     listingUrl: 'https://luma.com/hxduf68y',
-    coverUrl: 'https://images.lumacdn.com/uploads/k6/cd84f977-060b-4d0b-9b37-005566c6bfd4.png',
+    coverUrl:
+      'https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=scale-down,quality=75,width=960/uploads/k6/cd84f977-060b-4d0b-9b37-005566c6bfd4.png',
     coverBackground: '#191d36',
   },
   {
