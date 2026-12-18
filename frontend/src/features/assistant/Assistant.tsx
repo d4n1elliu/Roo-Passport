@@ -12,7 +12,6 @@ const SUGGESTIONS = [
   'Which tasks can I take?',
 ];
 
-/** A chat with the assistant, opened from a button in the corner of every volunteer page. */
 export function Assistant() {
   const available = useAssistantAvailable();
   const [open, setOpen] = useState(false);

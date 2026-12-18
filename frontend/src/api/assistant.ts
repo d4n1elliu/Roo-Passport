@@ -9,7 +9,6 @@ const ERROR_EVENT = 'error';
 
 export const getAssistantStatus = () => get(ASSISTANT_PATH, AssistantStatusSchema);
 
-/** Sends the conversation and yields the answer a few words at a time, as the model writes it. */
 export async function* askAssistant(messages: AssistantMessage[]): AsyncGenerator<string> {
   const response = await send('POST', ASSISTANT_MESSAGES_PATH, { messages });
   if (!response.body) return;
