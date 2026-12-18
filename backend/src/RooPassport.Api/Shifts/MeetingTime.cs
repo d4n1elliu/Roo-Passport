@@ -7,6 +7,8 @@ internal static class MeetingTime
     // A posting's times are local to the venue, and every venue so far is in Sydney.
     private static readonly TimeZoneInfo VenueTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Australia/Sydney");
 
+    public static DateTime VenueNow(DateTimeOffset now) => TimeZoneInfo.ConvertTime(now, VenueTimeZone).DateTime;
+
     /// <summary>Hours from now until the volunteers meet, or null when the event has no published date.</summary>
     public static double? HoursUntil(Posting posting, DateTimeOffset now)
     {

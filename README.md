@@ -12,7 +12,7 @@ A volunteer workspace for an AI community (MLAI) in Sydney. It does three things
 - **Recognition across events.** Each volunteer carries one **Passport** of verified shifts, points, badges and
   skills from event to event.
 
-All the people in it are fictional, and it needs no API keys.
+All the people in it are fictional, and it runs without any API keys. The chat assistant is optional and needs one.
 
 ## How it works
 
@@ -45,13 +45,13 @@ What happens when someone uses the app:
 4. **Show.** The website checks the answer's shape and draws it. After a change it reloads the affected data, so
    the screen always matches the database.
 
-The two sides agree on one written contract, [`docs/api-contract.md`](docs/api-contract.md), which lists all 38
+The two sides agree on one written contract, [`docs/api-contract.md`](docs/api-contract.md), which lists all 40
 endpoints with their requests and responses.
 
 | Part     | Built with                                                                                         |
 | -------- | -------------------------------------------------------------------------------------------------- |
 | Website  | React 19, TypeScript (strict), Vite, Tailwind CSS v4, Motion, React Router, TanStack Query, Zod    |
-| API      | ASP.NET Core minimal APIs on .NET 10, Entity Framework Core                                        |
+| API      | ASP.NET Core minimal APIs on .NET 10, Entity Framework Core, OllamaSharp                           |
 | Database | PostgreSQL 18 in Docker                                                                            |
 | Tests    | Vitest and Mock Service Worker for the website; xUnit with a real PostgreSQL container for the API |
 
@@ -258,6 +258,23 @@ releasing a place with 48 hours of notice costs nothing, and points never go bel
 - Sydney Festival, Vivid Sydney and City2Surf are real Sydney events, included as **demo rosters** with a link to
   the official site. The shift times, places and roles shown for them are invented, no dates are claimed, and this
   project is not affiliated with their organisers.
+
+## The assistant
+
+Volunteers get an **Ask Roo** button in the corner of every page. It opens a chat that answers questions such as
+"Where and when do I meet for my shift?" or "How many points until my next tier?".
+
+- **It answers from the record.** The API gives the model three lookups, each limited to the signed-in volunteer:
+  their Passport, their shifts and the open events. The points rules it quotes come from the same code that awards
+  the points.
+- **It only reads.** It cannot apply for a task, release a shift or change anything.
+- **It is optional.** It appears only when the API has an Ollama API key (`Assistant:ApiKey`). The model runs on
+  [Ollama's hosted models](https://ollama.com/cloud), reached through
+  [OllamaSharp](https://github.com/awaescher/OllamaSharp), so questions and the volunteer's shift and points details
+  are sent to Ollama.
+- **It is limited.** One person can ask 15 questions in 10 minutes, because each answer is charged to the key.
+
+Its answers are written by an AI and can be wrong, which the chat says under every conversation.
 
 ## Design and motion
 

@@ -5,6 +5,7 @@ import type { Role } from '../api/schemas/session';
 import { Brand } from '../components/Brand';
 import { FLAT_SHADOW, PRESS } from '../components/motion';
 import { Button } from '../components/ui';
+import { Assistant } from '../features/assistant';
 import { useSignOut, useUser } from '../features/auth';
 import { PostingPicker, SelectedPostingProvider, useSelectedPostingId } from '../features/postings';
 import { AnnouncerProvider, useAnnouncement } from '../shared/announcer';
@@ -73,6 +74,8 @@ function Workspace() {
           </div>
         </div>
       </main>
+      {/* Keyed so one person's conversation is never shown to the next person to sign in. */}
+      {user.role === 'volunteer' && <Assistant key={user.id} />}
     </div>
   );
 }

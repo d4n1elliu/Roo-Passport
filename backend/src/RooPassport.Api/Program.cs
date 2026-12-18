@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 
 using RooPassport.Api.Applications;
+using RooPassport.Api.Assistant;
 using RooPassport.Api.Auth;
 using RooPassport.Api.Demo;
 using RooPassport.Api.Events;
@@ -23,6 +24,7 @@ var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddHealth();
 builder.Services.AddAuth();
+builder.Services.AddAssistant(builder.Configuration);
 // Fixed lists of values travel as the contract's own words, such as "checked-in".
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
@@ -51,6 +53,7 @@ app.UseStatusCodePages();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {
@@ -72,5 +75,6 @@ api.MapShiftDecisions();
 api.MapSelection();
 api.MapVolunteers();
 api.MapDemo();
+api.MapAssistant();
 
 await app.RunAsync();

@@ -10,7 +10,7 @@ Hacks of Kindness 黑客松参赛项目。
 - **活动前简报。** 完成一个小测验和小游戏后，班次即被确认。
 - **跨活动的认可。** 每位志愿者都有一本 **Passport（护照）**，记录已核实的班次、积分、徽章和技能，可以带到每一场活动。
 
-项目中的人物均为虚构，运行时不需要任何 API 密钥。
+项目中的人物均为虚构，运行时不需要任何 API 密钥。聊天助手是可选功能，需要一个密钥。
 
 界面上的按钮、页面和徽章名称是英文，本文保留原文，方便对照。
 
@@ -33,12 +33,12 @@ Hacks of Kindness 黑客松参赛项目。
 3. **决定。** 凡是涉及规则的操作，例如发出邀请，API 都会从数据库读取事实，执行规则并保存结果。
 4. **显示。** 网站校验响应的格式后把它显示出来。数据变更后，网站会重新加载受影响的数据，所以页面始终和数据库一致。
 
-前后端遵循同一份书面约定 [`docs/api-contract.md`](docs/api-contract.md)，其中列出了全部 38 个接口及其请求和响应。
+前后端遵循同一份书面约定 [`docs/api-contract.md`](docs/api-contract.md)，其中列出了全部 40 个接口及其请求和响应。
 
 | 部分   | 使用的技术                                                                                         |
 | ------ | -------------------------------------------------------------------------------------------------- |
 | 网站   | React 19、TypeScript（严格模式）、Vite、Tailwind CSS v4、Motion、React Router、TanStack Query、Zod |
-| API    | .NET 10 上的 ASP.NET Core minimal API、Entity Framework Core                                       |
+| API    | .NET 10 上的 ASP.NET Core minimal API、Entity Framework Core、OllamaSharp                          |
 | 数据库 | Docker 中的 PostgreSQL 18                                                                          |
 | 测试   | 网站使用 Vitest 和 Mock Service Worker；API 使用 xUnit 和真实的 PostgreSQL 容器                    |
 
@@ -214,6 +214,17 @@ GitHub Actions 会在每个拉取请求和 `main` 分支上运行这两项检查
 - 侧边栏中的 **MLAI 吉祥物**（`frontend/public/mlai-mascot.png`）是 `https://mlai.au/press-kit/mascot-teal.png` 的缩小版，归 MLAI 所有。
 - Community AI Night 和 AI Skills Workshop 是虚构的 MLAI 活动。
 - Sydney Festival、Vivid Sydney 和 City2Surf 是真实的悉尼活动，这里作为**演示名单**收录，并附有官方网站的链接。其中显示的班次时间、地点和岗位都是虚构的，没有声明任何日期，本项目与它们的主办方没有关联。
+
+## 助手
+
+志愿者在每个页面的角落都能看到 **Ask Roo** 按钮。点开后是一个聊天窗口，可以回答“我的班次在哪里、几点集合？”“离下一个等级还差多少积分？”这类问题。
+
+- **根据记录回答。** API 只给模型三种查询，每一种都限定在已登录的志愿者本人：他们的 Passport、他们的班次，以及开放的活动。它引用的积分规则来自发放积分的同一份代码。
+- **只读。** 它不能申请任务、释放班次，也不能修改任何内容。
+- **可选。** 只有 API 配置了 Ollama API 密钥（`Assistant:ApiKey`）时它才会出现。模型运行在 [Ollama 的托管模型](https://ollama.com/cloud)上，通过 [OllamaSharp](https://github.com/awaescher/OllamaSharp) 调用，因此问题以及志愿者的班次和积分信息会发送给 Ollama。
+- **有限额。** 每人 10 分钟内最多提 15 个问题，因为每次回答都会计入该密钥的费用。
+
+回答由 AI 生成，可能出错，聊天窗口下方始终有这条提示。
 
 ## 设计与动效
 
