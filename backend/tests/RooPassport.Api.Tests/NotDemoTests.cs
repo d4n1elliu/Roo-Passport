@@ -19,4 +19,17 @@ public sealed class NotDemoTests(NotDemoApiFactory factory) : IClassFixture<NotD
         var postings = await JsonAssert.ReadAsync(await maya.GetAsync("/api/postings"));
         Assert.Equal(6, postings.GetArrayLength());
     }
+
+    [Fact]
+    public async Task A_server_with_no_assistant_key_says_the_assistant_is_unavailable()
+    {
+        var maya = await factory.SignInAsync(DatabaseApiFactory.Maya);
+
+        var status = await JsonAssert.ReadAsync(await maya.GetAsync("/api/assistant"));
+
+        Assert.False(status.GetProperty("available").GetBoolean());
+        await JsonAssert.ProblemAsync(
+            await maya.PostAsJsonAsync("/api/assistant/messages", new { messages = new[] { new { role = "user", text = "Hi" } } }),
+            HttpStatusCode.ServiceUnavailable);
+    }
 }

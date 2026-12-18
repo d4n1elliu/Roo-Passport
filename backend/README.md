@@ -54,6 +54,8 @@ dotnet format --verify-no-changes   # formatting and code style
 | `Cors:AllowedOrigins`       | `appsettings.json`, or environment variables               | The frontend addresses allowed to call the API from a browser.                     |
 | `Database:MigrateOnStartup` | `appsettings.json`, or environment variables               | `true` prepares the database as the API starts. On in development, off otherwise.  |
 | `Demo:Password`             | `appsettings.Development.json`, or an environment variable | The demo accounts' shared password. Unset, they cannot sign in and are not listed. |
+| `Assistant:ApiKey`          | User secrets, or an environment variable                   | An Ollama API key. Unset, there is no chat assistant and the frontend hides it.    |
+| `Assistant:Model`           | User secrets, or an environment variable                   | The Ollama cloud model that answers. It must support tools. Default `gpt-oss:20b`. |
 
 In development the frontend's dev server, `http://localhost:5173`, is allowed.
 
@@ -94,13 +96,28 @@ Every path is under `/api`, and each needs a signed-in user unless the table say
 | `GET /postings/{postingId}/intake/{passportCode}`, `POST /postings/{postingId}/intake`, `POST /postings/{postingId}/check-ins`                                             | Organisers                                |
 | `GET /volunteers/me/metrics`, `GET /volunteers/me/passport`, `PUT /volunteers/me/profile`, `POST /volunteers/me/practice-runs`, `GET /volunteers/standings`                | Volunteers                                |
 | `DELETE /demo/data`, `GET /demo/mission`, `POST /demo/mission/stamps`                                                                                                      | Any signed-in user, on a demo server only |
+| `GET /assistant`, `POST /assistant/messages`                                                                                                                               | Volunteers                                |
 
-The code for each area is its own folder in `src/RooPassport.Api`: `Auth`, `Events`, `Postings`, `Applications`, `Shifts`, `Selection`, `Volunteers` and `Demo`. `Selection/SelectionBoard.cs` holds one posting with everyone who could take a place at it, and every offer, replacement and ranking goes through it. An endpoint talks to
+The code for each area is its own folder in `src/RooPassport.Api`: `Auth`, `Events`, `Postings`, `Applications`, `Shifts`, `Selection`, `Volunteers`, `Demo` and `Assistant`. `Selection/SelectionBoard.cs` holds one posting with everyone who could take a place at it, and every offer, replacement and ranking goes through it. An endpoint talks to
 the database directly and calls `RooPassport.Domain` for every decision a business rule makes.
 
 The demo endpoints exist only when `Demo:Password` is set, as it is in development. Without it they answer `404`,
 so a production server cannot have its data reset. `DELETE /demo/data` removes everything except the people and
 their sign-ins, then loads the starting data again.
+
+### The assistant
+
+`POST /assistant/messages` sends a volunteer's question to one of Ollama's hosted models through
+[OllamaSharp](https://github.com/awaescher/OllamaSharp) and streams the answer back. The model is given three
+lookups, each tied to the signed-in volunteer in `Assistant/AssistantTools.cs`: their Passport, their shifts and the
+open events. It can read and cannot change anything. One person may ask 15 questions in 10 minutes and the whole
+server answers 400 a day, because each answer is charged to the key.
+
+To try it in development, create a key at <https://ollama.com/settings/keys> and store it outside the repository:
+
+```bash
+dotnet user-secrets set "Assistant:ApiKey" "<your key>" --project src/RooPassport.Api
+```
 
 ## Layout
 

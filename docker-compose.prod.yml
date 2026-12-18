@@ -35,6 +35,8 @@ services:
       - Database__MigrateOnStartup=true
       # Named without a value, so it is passed through from .env.prod when it is set there.
       - Demo__Password
+      - Assistant__ApiKey
+      - Assistant__Model
 
   web:
     image: ghcr.io/d4n1elliu/roo-passport-web:${IMAGE_TAG:-latest}

@@ -1,3 +1,4 @@
+import { assistantHandlers } from './assistant';
 import { demoHandlers } from './demo';
 import { eventHandlers } from './events';
 import { postingHandlers } from './postings';
@@ -8,6 +9,7 @@ import { shiftHandlers } from './shifts';
 import { volunteerHandlers } from './volunteers';
 
 export const handlers = [
+  ...assistantHandlers,
   ...demoHandlers,
   ...eventHandlers,
   ...postingHandlers,

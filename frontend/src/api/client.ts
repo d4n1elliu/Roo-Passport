@@ -23,7 +23,8 @@ async function toApiError(response: Response): Promise<ApiError> {
   return new ApiError(response.status, message);
 }
 
-async function send(method: string, path: string, body?: unknown): Promise<Response> {
+/** Sends a request and returns the raw response, for a caller that reads the body as it arrives. */
+export async function send(method: string, path: string, body?: unknown): Promise<Response> {
   const token = readToken();
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,

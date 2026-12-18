@@ -82,6 +82,9 @@ The last two are what make this the live server. `COMPOSE_PROFILES=live` starts 
 `TUNNEL_TOKEN` tells it which tunnel to run. Without them the stack runs with no tunnel, which is how it is tested
 on a computer.
 
+To turn on the volunteers' chat assistant, add `Assistant__ApiKey=` with an Ollama API key as a fifth line. Without
+it the site runs as before and the assistant is not shown.
+
 ### 3. GitHub
 
 Make an SSH key pair for deploys only, and add its public half to `~/.ssh/authorized_keys` on the server. Then set

@@ -654,3 +654,23 @@ development servers only.
 counted. A volunteer is stamped once: a repeat request changes nothing and returns the same totals.
 
 **Errors**: `400` when the volunteer is not in the mission.
+
+### `GET /assistant`
+
+Whether this server has a chat assistant. Volunteers only.
+
+**Response `200`**: `{ "available": boolean }`. `false` on a server with no key for the model.
+
+### `POST /assistant/messages`
+
+Asks the assistant a question and streams its answer. Volunteers only. The server keeps no conversation, so the
+client sends all of it each time.
+
+**Request**: `{ "messages": [{ "role": "user" | "assistant", "text": string }] }`, oldest first. 1 to 20 messages,
+the last from the user. A question is at most 1,000 characters.
+
+**Response `200`** as `text/event-stream`. Each `text` event carries the next few words as `{ "text": string }`.
+If the model fails part-way, the last event is an `error` event whose `text` is a message to show.
+
+**Errors**: `400` when the conversation is not valid, `429` after 15 questions in 10 minutes, `503` on a server
+with no assistant.
