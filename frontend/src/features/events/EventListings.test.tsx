@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw/http';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EVENTS_PATH } from '../../api/events';
 import { API_BASE_URL } from '../../config';
 import { EVENTS } from '../../mocks/fixtures/events';
@@ -18,6 +18,12 @@ function renderListings() {
     </QueryClientProvider>,
   );
 }
+
+// Before every listed event, so the cards keep the order the API gives unless a test moves the date.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 1, 9));
+});
 
 afterEach(() => {
   vi.useRealTimers();
@@ -44,20 +50,21 @@ describe('EventListings', () => {
     expect(screen.getByText('9–10 June 2027')).toBeInTheDocument();
   });
 
-  it('marks an event as past from the day after it ends', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
+  it('puts events still to come first, then marks the ones that have ended as past, latest first', async () => {
     vi.setSystemTime(new Date(2026, 11, 14, 9));
     renderListings();
     await screen.findByRole('link', { name: /Hacks of Kindness/ });
 
-    const past = screen
-      .getAllByRole('listitem')
-      .filter((card) => within(card).queryByText('Past event'))
-      .map((card) => within(card).getByRole('heading', { level: 3 }).textContent);
+    const cards = screen.getAllByRole('listitem').map((card) => ({
+      name: within(card).getByRole('heading', { level: 3 }).textContent,
+      past: within(card).queryByText('Past event') !== null,
+    }));
 
-    expect(past).toEqual([
-      'Hacks of Kindness (opens in a new tab)',
-      'Build AI × NeurIPS: Koalas After Dark (opens in a new tab)',
+    expect(cards).toEqual([
+      { name: 'Beyond Earth · Digital Space Hackathon (opens in a new tab)', past: false },
+      { name: 'AI Engineer Melbourne 2027 (opens in a new tab)', past: false },
+      { name: 'Build AI × NeurIPS: Koalas After Dark (opens in a new tab)', past: true },
+      { name: 'Hacks of Kindness (opens in a new tab)', past: true },
     ]);
   });
 

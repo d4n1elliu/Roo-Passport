@@ -20,6 +20,12 @@ function localToday(): string {
   return `${now.getFullYear()}-${twoDigits(now.getMonth() + 1)}-${twoDigits(now.getDate())}`;
 }
 
+/** Events still to come in date order, then the ones that have ended, latest first. The API lists them by date. */
+function upcomingFirst(events: Event[], today: string): Event[] {
+  const ended = (event: Event) => event.endDate < today;
+  return [...events.filter((event) => !ended(event)), ...events.filter(ended).toReversed()];
+}
+
 export function EventListings() {
   const events = useEvents();
   const [today] = useState(localToday);
@@ -36,7 +42,7 @@ export function EventListings() {
             <p className="text-muted">No events are listed yet.</p>
           ) : (
             <ul className="grid gap-4 pr-1 pb-1 sm:grid-cols-2">
-              {list.map((event) => (
+              {upcomingFirst(list, today).map((event) => (
                 <EventListing key={event.id} event={event} over={event.endDate < today} />
               ))}
             </ul>
