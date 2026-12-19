@@ -3,6 +3,20 @@
 :80 {
 	encode zstd gzip
 
+	header {
+		# Only the site's own scripts, styles and fonts may load. Animations set inline styles, event covers come
+		# from their organisers' sites over HTTPS, and a pass's QR code is drawn as a data: image.
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		# Browsers that reach the site once keep to HTTPS for two years.
+		Strict-Transport-Security "max-age=63072000"
+		X-Content-Type-Options "nosniff"
+		# For browsers that do not read frame-ancestors.
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# The pass scanner needs the camera. Nothing on the site uses the others.
+		Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()"
+	}
+
 	@api path /api/* /health/*
 	handle @api {
 		reverse_proxy api:8080

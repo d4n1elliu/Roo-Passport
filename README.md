@@ -125,13 +125,14 @@ The app runs on one Linux server with Docker, and every merge to `main` deploys 
    that connection to the website. The server opens no ports for the app, and the database can only be reached by
    the API.
 
-| File                           | What it is                                              |
-| ------------------------------ | ------------------------------------------------------- |
-| `docker-compose.prod.yml`      | The four containers: database, API, website and tunnel. |
-| `.env.prod.example`            | The server's settings, with no secrets.                 |
-| `backend/Dockerfile`           | Builds the API image.                                   |
-| `frontend/Dockerfile`          | Builds the website image, served by Caddy.              |
-| `.github/workflows/deploy.yml` | The deploy workflow.                                    |
+| File                           | What it is                                                         |
+| ------------------------------ | ------------------------------------------------------------------ |
+| `docker-compose.prod.yml`      | The four containers: database, API, website and tunnel.            |
+| `.env.prod.example`            | The server's settings, with no secrets.                            |
+| `backend/Dockerfile`           | Builds the API image.                                              |
+| `frontend/Dockerfile`          | Builds the website image, served by Caddy.                         |
+| `frontend/Caddyfile`           | Serves the website, forwards `/api` and sets the security headers. |
+| `.github/workflows/deploy.yml` | The deploy workflow.                                               |
 
 The one-time setup of the server, the tunnel and the GitHub secrets is in
 [`docs/deployment.md`](docs/deployment.md).
