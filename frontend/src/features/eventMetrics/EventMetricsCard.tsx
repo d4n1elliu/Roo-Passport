@@ -2,11 +2,22 @@ import { useQuery } from '@tanstack/react-query';
 import { queryKeys } from '../../api/queryKeys';
 import type { EventMetrics, VolunteerActivity } from '../../api/schemas/eventMetrics';
 import { getEventMetrics } from '../../api/selection';
+import { StackedCell, StackedRow, StackedRowHeader, StackedTable } from '../../components/StackedTable';
 import { Card, Metric, Tag } from '../../components/ui';
 import { Loadable } from '../../shared/Loadable';
 import { SHIFT_STATUS } from '../shifts';
 
 const NONE = '–';
+
+const COLUMNS = [
+  { label: 'Volunteer' },
+  { label: 'Task' },
+  { label: 'Status' },
+  { label: 'Briefing' },
+  { label: 'Hours' },
+  { label: 'Points' },
+  { label: 'Recorded' },
+];
 
 export function EventMetricsCard({ postingId }: { postingId: string }) {
   const metrics = useQuery({ queryKey: queryKeys.eventMetrics(postingId), queryFn: () => getEventMetrics(postingId) });
@@ -39,40 +50,11 @@ function Loaded({ metrics }: { metrics: EventMetrics }) {
       {metrics.volunteers.length === 0 ? (
         <p className="text-muted">Nobody holds a shift at this event yet. Activity appears here once offers go out.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="text-xs text-muted">
-              <tr>
-                <th scope="col" className="py-1.5 pr-3 font-medium">
-                  Volunteer
-                </th>
-                <th scope="col" className="py-1.5 pr-3 font-medium">
-                  Task
-                </th>
-                <th scope="col" className="py-1.5 pr-3 font-medium">
-                  Status
-                </th>
-                <th scope="col" className="py-1.5 pr-3 font-medium">
-                  Briefing
-                </th>
-                <th scope="col" className="py-1.5 pr-3 font-medium">
-                  Hours
-                </th>
-                <th scope="col" className="py-1.5 pr-3 font-medium">
-                  Points
-                </th>
-                <th scope="col" className="py-1.5 font-medium">
-                  Recorded
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {metrics.volunteers.map((volunteer) => (
-                <ActivityRow key={volunteer.volunteerId} volunteer={volunteer} />
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <StackedTable columns={COLUMNS}>
+          {metrics.volunteers.map((volunteer) => (
+            <ActivityRow key={volunteer.volunteerId} volunteer={volunteer} />
+          ))}
+        </StackedTable>
       )}
 
       {metrics.released.length > 0 && (
@@ -101,18 +83,22 @@ function ActivityRow({ volunteer }: { volunteer: VolunteerActivity }) {
   const shown = SHIFT_STATUS[status];
 
   return (
-    <tr className="border-t border-line">
-      <th scope="row" className="py-2 pr-3 font-medium">
-        {name}
-      </th>
-      <td className="py-2 pr-3">{taskTitle}</td>
-      <td className="py-2 pr-3">
+    <StackedRow>
+      <StackedRowHeader>{name}</StackedRowHeader>
+      <StackedCell label="Task">{taskTitle}</StackedCell>
+      <StackedCell label="Status">
         <Tag tone={shown.tone}>{shown.label}</Tag>
-      </td>
-      <td className="py-2 pr-3 tabular-nums">{briefing ? `${briefing.score}/${briefing.outOf}` : NONE}</td>
-      <td className="py-2 pr-3 tabular-nums">{verified ? verified.hours : NONE}</td>
-      <td className="py-2 pr-3 tabular-nums">{verified ? verified.points : NONE}</td>
-      <td className="py-2">{recorded(volunteer)}</td>
-    </tr>
+      </StackedCell>
+      <StackedCell label="Briefing" className="tabular-nums">
+        {briefing ? `${briefing.score}/${briefing.outOf}` : NONE}
+      </StackedCell>
+      <StackedCell label="Hours" className="tabular-nums">
+        {verified ? verified.hours : NONE}
+      </StackedCell>
+      <StackedCell label="Points" className="tabular-nums">
+        {verified ? verified.points : NONE}
+      </StackedCell>
+      <StackedCell label="Recorded">{recorded(volunteer)}</StackedCell>
+    </StackedRow>
   );
 }
