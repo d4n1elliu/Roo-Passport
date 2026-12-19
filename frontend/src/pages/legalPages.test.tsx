@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderAt } from '../test/renderAt';
@@ -21,7 +21,10 @@ describe('the legal pages', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: section })).toBeInTheDocument();
-    expect(document.title).toBe(`${title} · Roo Passport`);
+    // The tab title is set a moment after the page appears.
+    await waitFor(() => {
+      expect(document.title).toBe(`${title} · Roo Passport`);
+    });
   });
 
   it('can be reached from the sign-in page', async () => {
@@ -43,7 +46,9 @@ describe('the legal pages', () => {
     await userEvent.click(legalLinks().getByRole('link', { name: 'Privacy' }));
     await screen.findByRole('heading', { level: 1, name: 'Privacy notice' });
 
-    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    await waitFor(() => {
+      expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    });
   });
 
   it('can be reached from inside the app, and leads back to it', async () => {

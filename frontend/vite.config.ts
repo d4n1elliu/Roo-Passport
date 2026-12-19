@@ -41,6 +41,8 @@ const searchFiles = (url: string): Plugin => ({
   },
 });
 
+const TEST_TIMEOUT_MS = 20_000;
+
 export default defineConfig(({ mode }) => {
   const env: Partial<Record<string, string>> = loadEnv(mode, process.cwd());
   const site = (env.VITE_SITE_URL ?? '').replace(/\/+$/, '');
@@ -49,6 +51,9 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: 'jsdom',
       setupFiles: './src/test/setup.ts',
+      // Long enough for several waits of the length set in the setup file, so a slow test reports what it was
+      // waiting for and not only that it ran out of time.
+      testTimeout: TEST_TIMEOUT_MS,
       // Node's fetch needs a full URL. The tests' mock answers requests to it.
       env: { VITE_API_BASE_URL: 'http://localhost/api' },
     },
