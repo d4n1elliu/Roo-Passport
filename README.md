@@ -168,22 +168,23 @@ Other things to try:
 
 ### Pages
 
-| Address                                | Page                                                                 |
-| -------------------------------------- | -------------------------------------------------------------------- |
-| `/sign-in`                             | Sign in, with the demo accounts                                      |
-| `/volunteer`                           | Choose a task and follow your shift                                  |
-| `/volunteer/briefing`                  | The briefing quiz and the Skills Relay game                          |
-| `/volunteer/missions`                  | A practice game and the organiser demo scenario                      |
-| `/volunteer/awards`                    | Tier, badges, points ledger and standings                            |
-| `/volunteer/passport`                  | The Passport and its share link                                      |
-| `/organiser`                           | Shift coverage, criteria, the leaderboard and event metrics          |
-| `/organiser/hiring`                    | Open a new event for volunteers                                      |
-| `/certificates/:code`                  | A read-only Passport snapshot. Public                                |
-| `/certificates/shifts/:code`           | A read-only certificate for one verified shift. Public               |
-| `/terms`, `/privacy`, `/accessibility` | The terms of use, privacy notice and accessibility statement. Public |
+| Address                                | Page                                                                        |
+| -------------------------------------- | --------------------------------------------------------------------------- |
+| `/`                                    | The landing page. Public. Signed-in visitors go straight to their workspace |
+| `/sign-in`                             | Sign in, with the demo accounts                                             |
+| `/volunteer`                           | Choose a task and follow your shift                                         |
+| `/volunteer/briefing`                  | The briefing quiz and the Skills Relay game                                 |
+| `/volunteer/missions`                  | A practice game and the organiser demo scenario                             |
+| `/volunteer/awards`                    | Tier, badges, points ledger and standings                                   |
+| `/volunteer/passport`                  | The Passport and its share link                                             |
+| `/organiser`                           | Shift coverage, criteria, the leaderboard and event metrics                 |
+| `/organiser/hiring`                    | Open a new event for volunteers                                             |
+| `/certificates/:code`                  | A read-only Passport snapshot. Public                                       |
+| `/certificates/shifts/:code`           | A read-only certificate for one verified shift. Public                      |
+| `/terms`, `/privacy`, `/accessibility` | The terms of use, privacy notice and accessibility statement. Public        |
 
 Volunteer pages need a volunteer account and organiser pages need an organiser account. Everything except
-`/sign-in`, the two certificate pages and the three legal pages needs a sign-in.
+the landing page, `/sign-in`, the two certificate pages and the three legal pages needs a sign-in.
 
 ## How selection works
 

@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { motion, type Variants } from 'motion/react';
 import { useForm } from 'react-hook-form';
+import { Link } from 'react-router';
 import { CredentialsSchema, type Credentials, type Role } from '../../api/schemas/session';
 import { Brand } from '../../components/Brand';
 import { DROP_IN, FLAT_SHADOW, HOVER_LIFT, MINT, PRESS, STACK } from '../../components/motion';
@@ -39,6 +40,11 @@ export function SignInPage() {
     <main className="mx-auto grid max-w-md content-start gap-5 px-4 pt-[8vh] pb-8">
       <PageMeta title="Sign in" description="Sign in to Roo Passport as a volunteer or an organiser." />
       <Brand stacked />
+      <p className="text-center text-sm">
+        <Link className="font-medium text-accent underline" to="/">
+          What is Roo Passport?
+        </Link>
+      </p>
 
       <Card>
         <h1 className="mb-4 text-xl leading-tight font-bold tracking-[-0.033em]">Sign in</h1>

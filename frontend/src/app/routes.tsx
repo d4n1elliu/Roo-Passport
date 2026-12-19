@@ -2,7 +2,7 @@ import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
 import { LEGAL_PATHS } from '../features/legal';
 import { AppShell } from './AppShell';
-import { RequireRole, RequireSession, RoleHome, SignInRoute } from './guards';
+import { HomeRoute, RequireRole, RequireSession, SignInRoute } from './guards';
 import { NotAuthorisedPage } from './NotAuthorisedPage';
 import { NotFoundPage } from './NotFoundPage';
 import { PageLoading } from './PageLoading';
@@ -31,15 +31,14 @@ export const routes: RouteObject[] = [
     page(LEGAL_PATHS.privacy, () => import('../pages/Privacy').then((m) => m.Privacy)),
     page(LEGAL_PATHS.accessibility, () => import('../pages/Accessibility').then((m) => m.Accessibility)),
   ].map((legal) => ({ ...legal, HydrateFallback: PageLoading })),
+  { path: '/', Component: HomeRoute },
   {
-    path: '/',
     Component: RequireSession,
     HydrateFallback: PageLoading,
     children: [
       {
         Component: AppShell,
         children: [
-          { index: true, Component: RoleHome },
           {
             element: <RequireRole role="volunteer" />,
             children: [
