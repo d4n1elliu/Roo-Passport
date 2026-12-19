@@ -10,7 +10,6 @@ namespace RooPassport.Api.Tests;
 /// <summary>The API with a stand-in for the assistant's model, so no test calls a paid service.</summary>
 public sealed class AssistantApiFactory : DatabaseApiFactory
 {
-    /// <summary>A question that makes the stand-in model fail part-way through its answer.</summary>
     public const string FailingQuestion = "fail";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

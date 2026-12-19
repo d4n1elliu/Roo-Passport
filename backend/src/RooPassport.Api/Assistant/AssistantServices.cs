@@ -10,7 +10,6 @@ namespace RooPassport.Api.Assistant;
 
 internal static class AssistantServices
 {
-    /// <summary>The setting that holds the Ollama API key. Unset on a server with no assistant.</summary>
     public const string ApiKeySetting = "Assistant:ApiKey";
 
     public const string RateLimitPolicy = "assistant";

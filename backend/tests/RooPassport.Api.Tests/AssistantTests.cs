@@ -4,7 +4,6 @@ using System.Text.Json;
 
 namespace RooPassport.Api.Tests;
 
-/// <summary>The chat assistant: what it may look up for a volunteer, and what it refuses.</summary>
 public sealed class AssistantTests(AssistantApiFactory factory) : IClassFixture<AssistantApiFactory>
 {
     private const string Status = "/api/assistant";

@@ -8,7 +8,6 @@ const LINKS = [
   { to: LEGAL_PATHS.accessibility, label: 'Accessibility' },
 ];
 
-/** The footer every page ends with, so the terms are one click away wherever a visitor is. */
 export function LegalLinks() {
   return (
     <footer className="mt-8 border-t border-line pt-4 text-sm text-muted">
