@@ -11,12 +11,17 @@ internal static class DemoPostings
     private const string AiNightCheckIn = "Front desk, Level 2 foyer";
     private const string AiNightFloor = "Main hall, by the stage door";
 
-    private static readonly Window[] Events =
+    // The two MLAI events are fictional, so they are dated from the day the demo is loaded. Fixed dates would
+    // pass, and withdrawing from a shift at a past event counts as a late release.
+    private const int AiNightDaysAhead = 14;
+    private const int WorkshopDaysAhead = 42;
+
+    private static Window[] Events(DateOnly today) =>
     [
-        new("Community AI Night", "MLAI", new DateOnly(2026, 12, 17), null, "17:15", AiNightCheckIn, AiNightFloor, 4,
-            "17:00", "18:00", "20:30", "21:00"),
-        new("AI Skills Workshop", "MLAI", new DateOnly(2027, 1, 16), null, "09:00", "Ground floor reception",
-            "Workshop room B", 5, "08:45", "09:30", "13:00", "13:45"),
+        new("Community AI Night", "MLAI", Upcoming(today, AiNightDaysAhead, DayOfWeek.Thursday), null, "17:15",
+            AiNightCheckIn, AiNightFloor, 4, "17:00", "18:00", "20:30", "21:00"),
+        new("AI Skills Workshop", "MLAI", Upcoming(today, WorkshopDaysAhead, DayOfWeek.Saturday), null, "09:00",
+            "Ground floor reception", "Workshop room B", 5, "08:45", "09:30", "13:00", "13:45"),
         new("AI Engineer Sydney 2026", "Web Directions", new DateOnly(2026, 12, 7),
             "https://webdirections.org/ai-engineer/", "07:45", "Practice registration desk",
             "Practice information desk", 2, "07:45", "08:00", "09:45", "10:00", DemoRelay.AiEngineerSydney()),
@@ -32,8 +37,11 @@ internal static class DemoPostings
     /// Each posting is created a second after the one before, to keep their order, and all of them before
     /// <paramref name="now"/>, so a posting opened straight after seeding still lists last.
     /// </summary>
-    public static Posting[] Create(DateTimeOffset now) =>
-        [.. Events.Select((window, index) => ToPosting(window, now.AddSeconds(index - Events.Length)))];
+    public static Posting[] Create(DateTimeOffset now)
+    {
+        var events = Events(DateOnly.FromDateTime(now.UtcDateTime));
+        return [.. events.Select((window, index) => ToPosting(window, now.AddSeconds(index - events.Length)))];
+    }
 
     /// <summary>The demo's roles as templates, as if an organiser had saved them from Community AI Night.</summary>
     public static RoleTemplate[] CreateTemplates() =>
@@ -65,6 +73,13 @@ internal static class DemoPostings
             Apply(DemoPeople.Jordan, floor, [], [setup, main, packdown]),
             Apply(DemoPeople.Aria, floor, [], [setup, main, packdown]),
         ];
+    }
+
+    /// <summary>The first <paramref name="day"/> that is at least <paramref name="daysAhead"/> days away.</summary>
+    private static DateOnly Upcoming(DateOnly today, int daysAhead, DayOfWeek day)
+    {
+        var earliest = today.AddDays(daysAhead);
+        return earliest.AddDays((day - earliest.DayOfWeek + 7) % 7);
     }
 
     private static Posting ToPosting(Window window, DateTimeOffset createdAt) => new()

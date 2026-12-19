@@ -129,7 +129,9 @@ public sealed class SeededSelectionTests(DatabaseApiFactory factory) : IClassFix
 
         Assert.Equal(posting.Id.ToString(), roster.Text("postingId"));
         Assert.Equal("Community AI Night", roster.Text("eventName"));
-        Assert.Equal("2026-12-17", roster.Text("date"));
+        var date = DateOnly.FromDateTime(roster.GetProperty("date").GetDateTime());
+        Assert.Equal(DayOfWeek.Thursday, date.DayOfWeek);
+        Assert.True(date > DateOnly.FromDateTime(DateTime.UtcNow));
         Assert.Equal(5, roster.GetProperty("applicantCount").GetInt32());
         Assert.False(roster.GetProperty("prioritiseFirstTimers").GetBoolean());
         Assert.False(roster.GetProperty("mlaiMembersOnly").GetBoolean());

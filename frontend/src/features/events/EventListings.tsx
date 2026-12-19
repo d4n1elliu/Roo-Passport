@@ -2,7 +2,7 @@ import { motion } from 'motion/react';
 import { useState } from 'react';
 import type { Event, EventKind } from '../../api/schemas/event';
 import { BLOCK_SHADOW, LIFT } from '../../components/motion';
-import { Card } from '../../components/ui';
+import { Card, Tag } from '../../components/ui';
 import { Loadable } from '../../shared/Loadable';
 import { eventWhen } from './eventWhen';
 import { useEvents } from './useEvents';
@@ -13,8 +13,16 @@ const KIND_LABEL: Record<EventKind, string> = {
   meetup: 'Meetup',
 };
 
+/** Today where the visitor is, written the way the API writes a date, so the two compare as text. */
+function localToday(): string {
+  const now = new Date();
+  const twoDigits = (value: number) => String(value).padStart(2, '0');
+  return `${now.getFullYear()}-${twoDigits(now.getMonth() + 1)}-${twoDigits(now.getDate())}`;
+}
+
 export function EventListings() {
   const events = useEvents();
+  const [today] = useState(localToday);
 
   return (
     <Card title="Event listings">
@@ -29,7 +37,7 @@ export function EventListings() {
           ) : (
             <ul className="grid gap-4 pr-1 pb-1 sm:grid-cols-2">
               {list.map((event) => (
-                <EventListing key={event.id} event={event} />
+                <EventListing key={event.id} event={event} over={event.endDate < today} />
               ))}
             </ul>
           )
@@ -39,7 +47,7 @@ export function EventListings() {
   );
 }
 
-function EventListing({ event }: { event: Event }) {
+function EventListing({ event, over }: { event: Event; over: boolean }) {
   return (
     <motion.li
       className="flex min-w-0 flex-col border-2 border-ink bg-white"
@@ -56,7 +64,12 @@ function EventListing({ event }: { event: Event }) {
         </div>
       </a>
       <div className="flex flex-col items-start gap-1.5 px-3.5 pt-1 pb-3">
-        <span className="rounded-[5px] bg-indigo-soft px-1.5 py-0.5 text-xs text-indigo">{KIND_LABEL[event.kind]}</span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="rounded-[5px] bg-indigo-soft px-1.5 py-0.5 text-xs text-indigo">
+            {KIND_LABEL[event.kind]}
+          </span>
+          {over && <Tag>Past event</Tag>}
+        </div>
         <p className="text-sm text-muted">{eventWhen(event)}</p>
         <p className="text-sm text-muted">{event.venue}</p>
       </div>

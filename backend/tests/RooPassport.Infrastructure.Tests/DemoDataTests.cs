@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 
 using RooPassport.Domain;
 using RooPassport.Domain.Entities;
+using RooPassport.Infrastructure.Seed;
 
 namespace RooPassport.Infrastructure.Tests;
 
@@ -53,7 +54,6 @@ public sealed class DemoDataTests(DatabaseFixture fixture) : IClassFixture<Datab
             .Include(posting => posting.Tasks.OrderBy(task => task.Position))
             .SingleAsync(posting => posting.EventName == "Community AI Night");
 
-        Assert.Equal(new DateOnly(2026, 12, 17), posting.Date);
         Assert.Equal(new TimeOnly(17, 15), posting.MeetTime);
         Assert.Equal(Weights.Default, posting.Weights);
         Assert.Null(posting.PublishedRelay);
@@ -72,6 +72,24 @@ public sealed class DemoDataTests(DatabaseFixture fixture) : IClassFixture<Datab
         Assert.Equal(3, lead.Scenarios.Count);
         Assert.Equal(1, lead.Scenarios[0].Answer);
         Assert.Equal("Switch to the printed backup list and tell the organiser.", lead.Scenarios[0].Options[1]);
+    }
+
+    [Fact]
+    public async Task A_reset_dates_the_fictional_events_from_that_day_and_leaves_the_real_ones_alone()
+    {
+        await using var scope = fixture.CreateScope();
+        var database = scope.Database();
+        var aSaturday = new DateTimeOffset(2026, 12, 19, 3, 0, 0, TimeSpan.Zero);
+
+        await DemoData.ResetAsync(database, aSaturday, CancellationToken.None);
+
+        var dates = await database.Postings.ToDictionaryAsync(posting => posting.EventName, posting => posting.Date);
+        Assert.Equal(new DateOnly(2027, 1, 7), dates["Community AI Night"]);
+        Assert.Equal(DayOfWeek.Thursday, dates["Community AI Night"]?.DayOfWeek);
+        Assert.Equal(new DateOnly(2027, 1, 30), dates["AI Skills Workshop"]);
+        Assert.Equal(DayOfWeek.Saturday, dates["AI Skills Workshop"]?.DayOfWeek);
+        Assert.Equal(new DateOnly(2026, 12, 7), dates["AI Engineer Sydney 2026"]);
+        Assert.Null(dates["Sydney Festival"]);
     }
 
     [Fact]

@@ -251,13 +251,13 @@ releasing a place with 48 hours of notice costs nothing, and points never go bel
   are real events. Each one links to its organiser's own page, and this project is not affiliated with the
   organisers. Their cover images are the organisers' own and are loaded from the organisers' sites, not stored in
   this repository. If one stops loading, the card shows the event name instead. Covers hosted by Luma are
-  requested at the size the cards show them, not at full size.
+  requested at the size the cards show them, not at full size. A listing whose event has ended is marked "Past event".
 - **AI Engineer Sydney 2026**, the conference's earlier edition, is in the Event picker with a demo roster. For its check-in roles the Skills
   Relay uses the conference's published opening programme (times and speakers as the organiser listed them on
   11 December 2026) and links to the organiser's programme and ticket pages. The guests in it are made up.
 - The **MLAI mascot** in the sidebar (`frontend/public/mlai-mascot.png`) is a scaled-down copy of
   `https://mlai.au/press-kit/mascot-teal.png`. It belongs to MLAI.
-- Community AI Night and AI Skills Workshop are fictional MLAI events.
+- Community AI Night and AI Skills Workshop are fictional MLAI events. They are dated from the day the demo data is loaded: the first Thursday at least two weeks away and the first Saturday at least six weeks away. If their dates have passed, Reset demo moves them forward.
 - Sydney Festival, Vivid Sydney and City2Surf are real Sydney events, included as **demo rosters** with a link to
   the official site. The shift times, places and roles shown for them are invented, no dates are claimed, and this
   project is not affiliated with their organisers.
