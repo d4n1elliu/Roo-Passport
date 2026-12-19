@@ -3,7 +3,7 @@ using RooPassport.Domain.Entities;
 namespace RooPassport.Infrastructure.Seed;
 
 /// <summary>
-/// Real Sydney events, each linking to its organiser's own page. The cover images are the organisers' own and are
+/// Real events, each linking to its organiser's own page. The cover images are the organisers' own and are
 /// loaded from their sites, not copied here.
 /// </summary>
 internal static class DemoEvents
@@ -33,17 +33,6 @@ internal static class DemoEvents
         },
         new()
         {
-            Name = "AI Engineer Sydney 2026",
-            Kind = EventKind.Conference,
-            StartDate = new DateOnly(2026, 12, 7),
-            EndDate = new DateOnly(2026, 12, 8),
-            Venue = "Hilton Sydney",
-            ListingUrl = new Uri("https://webdirections.org/ai-engineer/"),
-            CoverUrl = new Uri("https://webdirections.org/ai-engineer/images/aie-syd-social-card.png?v=73d24136"),
-            CoverBackground = "#172538",
-        },
-        new()
-        {
             Name = "Build AI × NeurIPS: Koalas After Dark",
             Kind = EventKind.Meetup,
             StartDate = new DateOnly(2026, 12, 10),
@@ -67,6 +56,17 @@ internal static class DemoEvents
             ListingUrl = new Uri("https://events.humanitix.com/beyond-earth-digital-space-hackathon"),
             CoverUrl = new Uri(
                 "https://images.humanitix.com/i/5f3db76f-be13-42db-be2d-d1a89bbe5071.png@responsive-1600.webp"),
+        },
+        new()
+        {
+            Name = "AI Engineer Melbourne 2027",
+            Kind = EventKind.Conference,
+            StartDate = new DateOnly(2027, 6, 9),
+            EndDate = new DateOnly(2027, 6, 10),
+            Venue = "Federation Square, Melbourne",
+            ListingUrl = new Uri("https://webdirections.org/ai-engineer/"),
+            CoverUrl = new Uri("https://webdirections.org/ai-engineer/images/aie-melbourne-2027-social.png?v=3d4c7c0e"),
+            CoverBackground = "#000000",
         },
     ];
 }

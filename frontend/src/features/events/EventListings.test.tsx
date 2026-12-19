@@ -37,7 +37,7 @@ describe('EventListings', () => {
 
     expect(await screen.findByText(/^Thursday 10 December 2026 · 6:00\spm – 10:00\spm$/u)).toBeInTheDocument();
     expect(screen.getByText('WILD LIFE Sydney Zoo, Darling Harbour')).toBeInTheDocument();
-    expect(screen.getByText('7–8 December 2026')).toBeInTheDocument();
+    expect(screen.getByText('9–10 June 2027')).toBeInTheDocument();
   });
 
   it('shows each organiser cover as decoration, and the event name in its place if the image fails', async () => {

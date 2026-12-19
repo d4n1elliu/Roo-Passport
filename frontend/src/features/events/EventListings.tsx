@@ -17,7 +17,7 @@ export function EventListings() {
   const events = useEvents();
 
   return (
-    <Card title="Sydney event listings">
+    <Card title="Event listings">
       <p className="-mt-2 mb-4 text-sm text-muted">
         Each link opens the organiser&apos;s own page in a new tab. Cover images are the organisers&apos; own. This demo
         is not affiliated with them.
