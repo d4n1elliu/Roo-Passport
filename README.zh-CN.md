@@ -141,20 +141,21 @@ GitHub Actions 会在每个拉取请求和 `main` 分支上运行这两项检查
 
 ### 页面
 
-| 地址                         | 页面                                     |
-| ---------------------------- | ---------------------------------------- |
-| `/sign-in`                   | 登录，带演示账号                         |
-| `/volunteer`                 | 选择任务并跟进你的班次                   |
-| `/volunteer/briefing`        | 简报测验和 Skills Relay 游戏             |
-| `/volunteer/missions`        | 练习游戏和组织者演示场景                 |
-| `/volunteer/awards`          | 等级、徽章、积分流水和排名               |
-| `/volunteer/passport`        | 护照及其分享链接                         |
-| `/organiser`                 | 班次覆盖情况、评分标准、排行榜和活动数据 |
-| `/organiser/hiring`          | 为志愿者开放一场新活动                   |
-| `/certificates/:code`        | 只读的护照快照。公开                     |
-| `/certificates/shifts/:code` | 单个已核实班次的只读证书。公开           |
+| 地址                                   | 页面                                     |
+| -------------------------------------- | ---------------------------------------- |
+| `/sign-in`                             | 登录，带演示账号                         |
+| `/volunteer`                           | 选择任务并跟进你的班次                   |
+| `/volunteer/briefing`                  | 简报测验和 Skills Relay 游戏             |
+| `/volunteer/missions`                  | 练习游戏和组织者演示场景                 |
+| `/volunteer/awards`                    | 等级、徽章、积分流水和排名               |
+| `/volunteer/passport`                  | 护照及其分享链接                         |
+| `/organiser`                           | 班次覆盖情况、评分标准、排行榜和活动数据 |
+| `/organiser/hiring`                    | 为志愿者开放一场新活动                   |
+| `/certificates/:code`                  | 只读的护照快照。公开                     |
+| `/certificates/shifts/:code`           | 单个已核实班次的只读证书。公开           |
+| `/terms`、`/privacy`、`/accessibility` | 使用条款、隐私声明和无障碍声明。公开     |
 
-志愿者页面需要志愿者账号，组织者页面需要组织者账号。除 `/sign-in` 和两个证书页面外，其他页面都需要登录。
+志愿者页面需要志愿者账号，组织者页面需要组织者账号。除 `/sign-in`、两个证书页面和三个法律页面外，其他页面都需要登录。
 
 ## 选人规则
 

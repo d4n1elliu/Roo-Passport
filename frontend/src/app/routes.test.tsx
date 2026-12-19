@@ -146,7 +146,7 @@ describe('routes for a visitor who is not signed in', () => {
     renderAt('/certificates/not-a-real-code');
 
     expect(await screen.findByRole('heading', { name: 'This link does not work' })).toBeInTheDocument();
-    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument();
   });
 });
 

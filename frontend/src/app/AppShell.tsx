@@ -7,6 +7,7 @@ import { FLAT_SHADOW, PRESS } from '../components/motion';
 import { Button } from '../components/ui';
 import { Assistant } from '../features/assistant';
 import { useSignOut, useUser } from '../features/auth';
+import { LegalLinks } from '../features/legal';
 import { PostingPicker, SelectedPostingProvider, useSelectedPostingId } from '../features/postings';
 import { AnnouncerProvider, useAnnouncement } from '../shared/announcer';
 import { PATHS } from './paths';
@@ -72,6 +73,7 @@ function Workspace() {
           <div key={`${user.id}:${postingId}`}>
             <Outlet />
           </div>
+          <LegalLinks />
         </div>
       </main>
       {/* Keyed so one person's conversation is never shown to the next person to sign in. */}

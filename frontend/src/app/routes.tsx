@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
+import { LEGAL_PATHS } from '../features/legal';
 import { AppShell } from './AppShell';
 import { RequireRole, RequireSession, RoleHome, SignInRoute } from './guards';
 import { NotAuthorisedPage } from './NotAuthorisedPage';
@@ -25,6 +26,11 @@ export const routes: RouteObject[] = [
     ...page(SHIFT_CERTIFICATE_ROUTE, () => import('../pages/Certificate').then((m) => m.Certificate)),
     HydrateFallback: PageLoading,
   },
+  ...[
+    page(LEGAL_PATHS.terms, () => import('../pages/Terms').then((m) => m.Terms)),
+    page(LEGAL_PATHS.privacy, () => import('../pages/Privacy').then((m) => m.Privacy)),
+    page(LEGAL_PATHS.accessibility, () => import('../pages/Accessibility').then((m) => m.Accessibility)),
+  ].map((legal) => ({ ...legal, HydrateFallback: PageLoading })),
   {
     path: '/',
     Component: RequireSession,

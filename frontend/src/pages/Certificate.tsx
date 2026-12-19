@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router';
 import { Card, PAGE_TITLE, Tag } from '../components/ui';
 import { LinkedInCard, decodeCertificate } from '../features/passport';
 import { formatEventDate } from '../shared/lib/formatDate';
+import { LegalLinks } from '../features/legal';
 import { PageMeta } from '../shared/PageMeta';
 
 const ISSUER = 'Roo Passport';
@@ -72,6 +73,7 @@ export function Certificate() {
           Open the Roo Passport workspace
         </Link>
       </p>
+      <LegalLinks />
     </main>
   );
 }
