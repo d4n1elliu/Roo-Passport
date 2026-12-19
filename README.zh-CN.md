@@ -212,7 +212,7 @@ GitHub Actions 会在每个拉取请求和 `main` 分支上运行这两项检查
 
 ## 关于演示数据
 
-- 四个**活动列表**（Hacks of Kindness、AI Engineer Melbourne 2027、Koalas After Dark 和 Beyond Earth）是真实的活动。每一个都链接到主办方自己的页面，本项目与这些主办方没有关联。封面图片归主办方所有，从主办方的网站加载，没有保存在本仓库中。如果图片无法加载，卡片会改为显示活动名称。由 Luma 托管的封面按卡片显示的尺寸请求，而不是原始尺寸。已经结束的活动会标注“Past event”。
+- 四个**活动列表**（Hacks of Kindness、AI Engineer Melbourne 2027、Koalas After Dark 和 Beyond Earth）是真实的活动。每一个都链接到主办方自己的页面，本项目与这些主办方没有关联。封面图片归主办方所有，从主办方的网站加载，没有保存在本仓库中。如果图片无法加载，卡片会改为显示活动名称。由 Luma 托管的封面按卡片显示的尺寸请求，而不是原始尺寸。已经结束的活动会标注“Past event”，并排在尚未举行的活动之后。
 - 该大会的上一届 **AI Engineer Sydney 2026** 出现在 Event 选择器中，并带有一份演示名单。它的签到岗位在 Skills Relay 中使用了大会公布的开幕日程（时间和演讲者以主办方 2026 年 12 月 11 日公布的内容为准），并链接到主办方的日程和购票页面。其中的来宾是虚构的。
 - 侧边栏中的 **MLAI 吉祥物**（`frontend/public/mlai-mascot.png`）是 `https://mlai.au/press-kit/mascot-teal.png` 的缩小版，归 MLAI 所有。
 - Community AI Night 和 AI Skills Workshop 是虚构的 MLAI 活动。它们的日期从演示数据加载的那一天算起：至少两周后的第一个星期四，以及至少六周后的第一个星期六。如果日期已过，点击 Reset demo 会把它们往后移。
