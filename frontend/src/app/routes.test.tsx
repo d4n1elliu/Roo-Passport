@@ -136,7 +136,7 @@ describe('routes for a visitor who is not signed in', () => {
   it('shows the landing page at the site’s own address, which leads to the sign-in screen', async () => {
     const router = renderAt('/');
 
-    expect(await screen.findByRole('heading', { level: 2, name: 'Fair shift allocation' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Fair shifts' })).toBeInTheDocument();
     expect(document.title).toBe('Fair volunteering for community events · Roo Passport');
     await userEvent.click(screen.getByRole('link', { name: 'Try the demo' }));
 
