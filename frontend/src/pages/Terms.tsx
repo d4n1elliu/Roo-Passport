@@ -50,10 +50,10 @@ export function Terms() {
 
       <LegalSection title="Events and other organisations">
         <p>
-          Some events listed are real Sydney events, shown with a link to the organiser&apos;s own page. This project is
-          not affiliated with or endorsed by those organisers, and the shift times, places and roles shown for their
-          events are invented. Links to other sites are provided for convenience, and we are not responsible for what
-          those sites contain.
+          Some events listed are real events, shown with a link to the organiser&apos;s own page. This project is not
+          affiliated with or endorsed by those organisers, and the shift times, places and roles shown for their events
+          are invented. Links to other sites are provided for convenience, and we are not responsible for what those
+          sites contain.
         </p>
       </LegalSection>
 

@@ -212,8 +212,8 @@ GitHub Actions 会在每个拉取请求和 `main` 分支上运行这两项检查
 
 ## 关于演示数据
 
-- 四个**悉尼活动列表**（Hacks of Kindness、AI Engineer Sydney 2026、Koalas After Dark 和 Beyond Earth）是真实的活动。每一个都链接到主办方自己的页面，本项目与这些主办方没有关联。封面图片归主办方所有，从主办方的网站加载，没有保存在本仓库中。如果图片无法加载，卡片会改为显示活动名称。由 Luma 托管的封面按卡片显示的尺寸请求，而不是原始尺寸。
-- **AI Engineer Sydney 2026** 也出现在 Event 选择器中，并带有一份演示名单。它的签到岗位在 Skills Relay 中使用了大会公布的开幕日程（时间和演讲者以主办方 2026 年 12 月 11 日公布的内容为准），并链接到主办方的日程和购票页面。其中的来宾是虚构的。
+- 四个**活动列表**（Hacks of Kindness、AI Engineer Melbourne 2027、Koalas After Dark 和 Beyond Earth）是真实的活动。每一个都链接到主办方自己的页面，本项目与这些主办方没有关联。封面图片归主办方所有，从主办方的网站加载，没有保存在本仓库中。如果图片无法加载，卡片会改为显示活动名称。由 Luma 托管的封面按卡片显示的尺寸请求，而不是原始尺寸。
+- 该大会的上一届 **AI Engineer Sydney 2026** 出现在 Event 选择器中，并带有一份演示名单。它的签到岗位在 Skills Relay 中使用了大会公布的开幕日程（时间和演讲者以主办方 2026 年 12 月 11 日公布的内容为准），并链接到主办方的日程和购票页面。其中的来宾是虚构的。
 - 侧边栏中的 **MLAI 吉祥物**（`frontend/public/mlai-mascot.png`）是 `https://mlai.au/press-kit/mascot-teal.png` 的缩小版，归 MLAI 所有。
 - Community AI Night 和 AI Skills Workshop 是虚构的 MLAI 活动。
 - Sydney Festival、Vivid Sydney 和 City2Surf 是真实的悉尼活动，这里作为**演示名单**收录，并附有官方网站的链接。其中显示的班次时间、地点和岗位都是虚构的，没有声明任何日期，本项目与它们的主办方没有关联。

@@ -1,7 +1,7 @@
 import type { Event } from '../../api/schemas/event';
 
 /**
- * Real Sydney events, each linking to its organiser's own page. The cover images are the organisers' own and are
+ * Real events, each linking to its organiser's own page. The cover images are the organisers' own and are
  * loaded from their sites, not copied here. Rosters and volunteers elsewhere are fictional.
  */
 export const EVENTS: Event[] = [
@@ -18,19 +18,6 @@ export const EVENTS: Event[] = [
     coverUrl:
       'https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=scale-down,quality=75,width=960/uploads/x8/ca2c5681-3439-47e7-909f-8f011d862886.jpg',
     coverBackground: '#00ffd7',
-  },
-  {
-    id: 'ai-engineer-sydney',
-    name: 'AI Engineer Sydney 2026',
-    kind: 'conference',
-    startDate: '2026-12-07',
-    endDate: '2026-12-08',
-    startTime: null,
-    endTime: null,
-    venue: 'Hilton Sydney',
-    listingUrl: 'https://webdirections.org/ai-engineer/',
-    coverUrl: 'https://webdirections.org/ai-engineer/images/aie-syd-social-card.png?v=73d24136',
-    coverBackground: '#172538',
   },
   {
     id: 'koalas-after-dark',
@@ -58,5 +45,18 @@ export const EVENTS: Event[] = [
     listingUrl: 'https://events.humanitix.com/beyond-earth-digital-space-hackathon',
     coverUrl: 'https://images.humanitix.com/i/5f3db76f-be13-42db-be2d-d1a89bbe5071.png@responsive-1600.webp',
     coverBackground: null,
+  },
+  {
+    id: 'ai-engineer-melbourne',
+    name: 'AI Engineer Melbourne 2027',
+    kind: 'conference',
+    startDate: '2027-06-09',
+    endDate: '2027-06-10',
+    startTime: null,
+    endTime: null,
+    venue: 'Federation Square, Melbourne',
+    listingUrl: 'https://webdirections.org/ai-engineer/',
+    coverUrl: 'https://webdirections.org/ai-engineer/images/aie-melbourne-2027-social.png?v=3d4c7c0e',
+    coverBackground: '#000000',
   },
 ];

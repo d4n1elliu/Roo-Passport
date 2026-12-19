@@ -15,12 +15,12 @@ public sealed class EventsTests(DatabaseApiFactory factory) : IClassFixture<Data
         Assert.Equal(
             [
                 "Hacks of Kindness",
-                "AI Engineer Sydney 2026",
                 "Build AI × NeurIPS: Koalas After Dark",
                 "Beyond Earth · Digital Space Hackathon",
+                "AI Engineer Melbourne 2027",
             ],
             events.Strings("name"));
-        var koalas = events[2];
+        var koalas = events[1];
         Assert.True(Guid.TryParse(koalas.Text("id"), out _));
         Assert.Equal("meetup", koalas.Text("kind"));
         Assert.Equal("2026-12-10", koalas.Text("startDate"));
@@ -30,8 +30,8 @@ public sealed class EventsTests(DatabaseApiFactory factory) : IClassFixture<Data
         Assert.Equal("WILD LIFE Sydney Zoo, Darling Harbour", koalas.Text("venue"));
         Assert.Equal("https://luma.com/hxduf68y", koalas.Text("listingUrl"));
         Assert.Equal("#191d36", koalas.Text("coverBackground"));
-        Assert.Equal(JsonValueKind.Null, events[1].GetProperty("startTime").ValueKind);
-        Assert.Equal(JsonValueKind.Null, events[3].GetProperty("coverBackground").ValueKind);
+        Assert.Equal(JsonValueKind.Null, events[3].GetProperty("startTime").ValueKind);
+        Assert.Equal(JsonValueKind.Null, events[2].GetProperty("coverBackground").ValueKind);
     }
 
     [Fact]
