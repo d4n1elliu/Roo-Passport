@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderAt } from '../test/renderAt';
@@ -34,7 +34,10 @@ describe('routes for a signed-in volunteer', () => {
     renderAt('/volunteer/awards');
 
     await screen.findByRole('heading', { level: 1, name: 'Awards' });
-    expect(document.title).toBe('Awards · Roo Passport');
+    // The tab title is set a moment after the page appears.
+    await waitFor(() => {
+      expect(document.title).toBe('Awards · Roo Passport');
+    });
     expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
       'content',
       'Your tier, badges, points ledger and where you stand among volunteers.',
@@ -42,7 +45,9 @@ describe('routes for a signed-in volunteer', () => {
 
     await userEvent.click(screen.getByRole('link', { name: 'Passport' }));
     await screen.findByRole('heading', { level: 1, name: 'Passport' });
-    expect(document.title).toBe('Passport · Roo Passport');
+    await waitFor(() => {
+      expect(document.title).toBe('Passport · Roo Passport');
+    });
   });
 
   it('moves between pages with the navigation links', async () => {
@@ -137,7 +142,9 @@ describe('routes for a visitor who is not signed in', () => {
     const router = renderAt('/');
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Fair shifts' })).toBeInTheDocument();
-    expect(document.title).toBe('Fair volunteering for community events · Roo Passport');
+    await waitFor(() => {
+      expect(document.title).toBe('Fair volunteering for community events · Roo Passport');
+    });
     await userEvent.click(screen.getByRole('link', { name: 'Try the demo' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
