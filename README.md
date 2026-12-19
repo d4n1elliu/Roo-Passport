@@ -104,11 +104,11 @@ GitHub Actions runs both, with the builds and format checks, on every pull reque
 
 Set in `frontend/.env`. They are read when the site is built.
 
-| Setting                            | Default                     | What it does                                                       |
-| ---------------------------------- | --------------------------- | ------------------------------------------------------------------ |
-| `VITE_API_BASE_URL`                | `http://localhost:5065/api` | Where the website sends its requests.                              |
-| `VITE_SITE_URL`                    | empty                       | Optional. The site's public address, used for link preview images. |
-| `VITE_LINKEDIN_ADD_TO_PROFILE_URL` | empty                       | Optional. A LinkedIn Add to Profile link, shown on certificates.   |
+| Setting                            | Default                     | What it does                                                            |
+| ---------------------------------- | --------------------------- | ----------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`                | `http://localhost:5065/api` | Where the website sends its requests.                                   |
+| `VITE_SITE_URL`                    | empty                       | Optional. The site's public address, for link previews and the sitemap. |
+| `VITE_LINKEDIN_ADD_TO_PROFILE_URL` | empty                       | Optional. A LinkedIn Add to Profile link, shown on certificates.        |
 
 `npm run build` writes a static site to `frontend/dist`. Whatever serves it must send every address to
 `index.html`, so that refreshing a page works.
