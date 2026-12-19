@@ -251,7 +251,7 @@ releasing a place with 48 hours of notice costs nothing, and points never go bel
   are real events. Each one links to its organiser's own page, and this project is not affiliated with the
   organisers. Their cover images are the organisers' own and are loaded from the organisers' sites, not stored in
   this repository. If one stops loading, the card shows the event name instead. Covers hosted by Luma are
-  requested at the size the cards show them, not at full size. A listing whose event has ended is marked "Past event".
+  requested at the size the cards show them, not at full size. A listing whose event has ended is marked "Past event" and shown after the ones still to come.
 - **AI Engineer Sydney 2026**, the conference's earlier edition, is in the Event picker with a demo roster. For its check-in roles the Skills
   Relay uses the conference's published opening programme (times and speakers as the organiser listed them on
   11 December 2026) and links to the organiser's programme and ticket pages. The guests in it are made up.
