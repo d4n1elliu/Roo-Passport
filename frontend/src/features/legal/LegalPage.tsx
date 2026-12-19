@@ -6,7 +6,6 @@ import { LegalLinks } from './LegalLinks';
 
 const LAST_UPDATED = '19 December 2026';
 
-/** The shared layout of the terms, privacy and accessibility pages. Open to visitors who are not signed in. */
 export function LegalPage({
   title,
   description,

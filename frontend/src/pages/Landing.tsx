@@ -20,7 +20,6 @@ const STEPS = [
   { who: 'Volunteer', text: 'Earns points' },
 ];
 
-/** The first page a visitor sees: what the project is, before they are asked to sign in. */
 export function Landing() {
   return (
     <main className="mx-auto min-h-screen max-w-4xl px-4 py-10">

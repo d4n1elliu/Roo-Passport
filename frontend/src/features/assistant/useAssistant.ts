@@ -13,7 +13,6 @@ export const useAssistantAvailable = (): boolean =>
   useQuery({ queryKey: queryKeys.assistant, queryFn: getAssistantStatus, staleTime: Infinity }).data?.available ??
   false;
 
-/** One conversation, kept only while the page is open. */
 export function useConversation() {
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
   const [answering, setAnswering] = useState(false);

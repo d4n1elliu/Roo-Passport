@@ -54,7 +54,6 @@ function Chat({ onClose }: { onClose: () => void }) {
   }, []);
 
   useEffect(() => {
-    // Keeps the newest words in view as the answer grows.
     const log = logRef.current;
     if (log) log.scrollTop = log.scrollHeight;
   }, [messages, error]);

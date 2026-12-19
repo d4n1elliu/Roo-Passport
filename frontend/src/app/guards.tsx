@@ -23,7 +23,6 @@ export function RequireRole({ role }: { role: Role }) {
   return user.role === role ? <Outlet /> : <Navigate to={PATHS.notAuthorised} replace />;
 }
 
-/** The site's own address: the landing page for a visitor, or the workspace for someone already signed in. */
 export function HomeRoute() {
   const { data: user, isPending } = useSession();
   if (isPending) return <PageLoading />;
