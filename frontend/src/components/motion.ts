@@ -11,6 +11,8 @@ export const TICK_FILL = { off: '#ffffff', on: MINT } as const;
 
 export const FLAT_SHADOW = shadow(0);
 export const BLOCK_SHADOW = shadow(4);
+/** A small control that should read as a box at rest, such as a footer link. */
+export const RAISED_SHADOW = shadow(2);
 
 const SNAP: Transition = { duration: 0.1, ease: 'easeOut' };
 

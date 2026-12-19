@@ -1,4 +1,5 @@
-import { Link } from 'react-router';
+import { RAISED_SHADOW } from '../../components/motion';
+import { ButtonLink } from '../../components/ui';
 import { LEGAL_PATHS } from './legalPaths';
 
 const LINKS = [
@@ -12,17 +13,17 @@ export function LegalLinks() {
   return (
     <footer className="mt-8 border-t border-line pt-4 text-sm text-muted">
       <nav aria-label="Legal">
-        <ul className="flex flex-wrap gap-x-5 gap-y-1">
+        <ul className="flex flex-wrap gap-3">
           {LINKS.map(({ to, label }) => (
             <li key={to}>
-              <Link className="underline hover:text-ink" to={to}>
+              <ButtonLink to={to} style={{ boxShadow: RAISED_SHADOW }}>
                 {label}
-              </Link>
+              </ButtonLink>
             </li>
           ))}
         </ul>
       </nav>
-      <p className="mt-2">A hackathon demo. The people in it are fictional.</p>
+      <p className="mt-3">A hackathon demo. The people in it are fictional.</p>
     </footer>
   );
 }
