@@ -17,7 +17,9 @@ export function HistoryCard({
       {records.length === 0 ? (
         <p className="text-muted">No verified shifts yet. Your first one will appear here.</p>
       ) : (
-        <div className="overflow-x-auto">
+        // Positioned so the screen-reader text in the certificate links stays inside the scrolling area. Without it
+        // that text sits where the hidden columns are and makes the whole page scroll sideways on a phone.
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[600px] text-left text-sm">
             <thead className="text-xs text-muted">
               <tr className="border-b border-line">
