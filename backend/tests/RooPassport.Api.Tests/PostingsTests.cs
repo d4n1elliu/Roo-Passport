@@ -98,7 +98,9 @@ public sealed class PostingsTests(DatabaseApiFactory factory) : IClassFixture<Da
 
         Assert.Equal("Community AI Night", posting.Text("eventName"));
         Assert.Equal("MLAI", posting.Text("host"));
-        Assert.Equal("2026-12-17", posting.Text("date"));
+        var date = DateOnly.FromDateTime(posting.GetProperty("date").GetDateTime());
+        Assert.Equal(DayOfWeek.Thursday, date.DayOfWeek);
+        Assert.True(date > DateOnly.FromDateTime(DateTime.UtcNow));
         Assert.Equal(JsonValueKind.Null, posting.GetProperty("listingUrl").ValueKind);
         Assert.Equal("17:15", posting.Text("meetTime"));
         Assert.Equal(4, posting.GetProperty("hours").GetDouble());

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw/http';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EVENTS_PATH } from '../../api/events';
 import { API_BASE_URL } from '../../config';
 import { EVENTS } from '../../mocks/fixtures/events';
@@ -18,6 +18,10 @@ function renderListings() {
     </QueryClientProvider>,
   );
 }
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('EventListings', () => {
   it('shows a loading message, then links each event to its organiser page in a new tab', async () => {
@@ -38,6 +42,23 @@ describe('EventListings', () => {
     expect(await screen.findByText(/^Thursday 10 December 2026 · 6:00\spm – 10:00\spm$/u)).toBeInTheDocument();
     expect(screen.getByText('WILD LIFE Sydney Zoo, Darling Harbour')).toBeInTheDocument();
     expect(screen.getByText('9–10 June 2027')).toBeInTheDocument();
+  });
+
+  it('marks an event as past from the day after it ends', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 14, 9));
+    renderListings();
+    await screen.findByRole('link', { name: /Hacks of Kindness/ });
+
+    const past = screen
+      .getAllByRole('listitem')
+      .filter((card) => within(card).queryByText('Past event'))
+      .map((card) => within(card).getByRole('heading', { level: 3 }).textContent);
+
+    expect(past).toEqual([
+      'Hacks of Kindness (opens in a new tab)',
+      'Build AI × NeurIPS: Koalas After Dark (opens in a new tab)',
+    ]);
   });
 
   it('shows each organiser cover as decoration, and the event name in its place if the image fails', async () => {
