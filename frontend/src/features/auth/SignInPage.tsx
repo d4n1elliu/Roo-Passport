@@ -5,6 +5,7 @@ import { CredentialsSchema, type Credentials, type Role } from '../../api/schema
 import { Brand } from '../../components/Brand';
 import { DROP_IN, FLAT_SHADOW, HOVER_LIFT, MINT, PRESS, STACK } from '../../components/motion';
 import { Button, Card, Tag, TextField } from '../../components/ui';
+import { LegalLinks } from '../legal';
 import { useDemoAccounts } from './useDemoAccounts';
 import { useSignIn } from './useSession';
 import { PageMeta } from '../../shared/PageMeta';
@@ -102,6 +103,7 @@ export function SignInPage() {
           </motion.ul>
         </Card>
       )}
+      <LegalLinks />
     </main>
   );
 }

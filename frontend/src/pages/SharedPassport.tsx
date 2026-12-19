@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router';
 import { Card, PAGE_TITLE, Tag } from '../components/ui';
 import { EarnedMedals, PassportArcade, PassportCard, decodeSnapshot } from '../features/passport';
+import { LegalLinks } from '../features/legal';
 import { PageMeta } from '../shared/PageMeta';
 
 /** Read-only view of a Passport snapshot carried in the link. It never touches saved state. */
@@ -76,6 +77,7 @@ export function SharedPassport() {
           Open the Roo Passport workspace
         </Link>
       </p>
+      <LegalLinks />
     </main>
   );
 }
