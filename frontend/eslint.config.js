@@ -25,6 +25,21 @@ export default defineConfig(
       'no-console': 'error',
       // `role` is also an ordinary prop name on our own components, such as the route guard.
       'jsx-a11y/aria-role': ['error', { ignoreNonDOM: true }],
+      // A table that restacks its rows on a narrow screen spells its roles out, because some browsers drop them
+      // once the display of these elements changes.
+      'jsx-a11y/no-redundant-roles': [
+        'error',
+        {
+          table: ['table'],
+          thead: ['rowgroup'],
+          tbody: ['rowgroup'],
+          tr: ['row'],
+          th: ['columnheader', 'rowheader'],
+          td: ['cell'],
+        },
+      ],
+      // The plugin counts every td as a grid cell, which is interactive. In a plain table it is not.
+      'jsx-a11y/no-interactive-element-to-noninteractive-role': ['error', { td: ['cell'] }],
       // Numbers are safe to interpolate, and the UI does it constantly for scores and counts.
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       // Handlers such as `onClick={() => setOpen(true)}` read better without braces.

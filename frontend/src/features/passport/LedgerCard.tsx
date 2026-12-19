@@ -1,4 +1,5 @@
 import type { LedgerEntry, LedgerSource } from '../../api/schemas/passport';
+import { StackedCell, StackedRow, StackedRowHeader, StackedTable } from '../../components/StackedTable';
 import { Card, Tag } from '../../components/ui';
 import { formatEventDate } from '../../shared/lib/formatDate';
 
@@ -7,6 +8,14 @@ const SOURCE_LABEL: Record<LedgerSource, string> = {
   volunteer: 'You',
   scenario: 'Shift Missions scenario',
 };
+
+const COLUMNS = [
+  { label: 'Event' },
+  { label: 'Reason' },
+  { label: 'Recorded by' },
+  { label: 'Points', right: true },
+  { label: 'Balance', right: true },
+];
 
 /** A true minus sign, which lines up with "+" in a column of figures where a hyphen does not. */
 const signed = (points: number): string => (points < 0 ? `−${Math.abs(points)}` : `+${points}`);
@@ -22,47 +31,24 @@ export function LedgerCard({ ledger, points }: { ledger: LedgerEntry[]; points: 
       {ledger.length === 0 ? (
         <p className="text-muted">No entries yet. Your first appears when an organiser verifies a shift.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[600px] text-left text-sm">
-            <thead className="text-xs text-muted">
-              <tr className="border-b border-line">
-                <th scope="col" className="py-2 pr-3 font-medium">
-                  Event
-                </th>
-                <th scope="col" className="py-2 pr-3 font-medium">
-                  Reason
-                </th>
-                <th scope="col" className="py-2 pr-3 font-medium">
-                  Recorded by
-                </th>
-                <th scope="col" className="py-2 pr-3 text-right font-medium">
-                  Points
-                </th>
-                <th scope="col" className="py-2 text-right font-medium">
-                  Balance
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {ledger.toReversed().map((entry, i) => (
-                <tr key={i}>
-                  <th scope="row" className="py-2 pr-3 font-medium">
-                    {entry.eventName}
-                    <span className="block text-xs font-normal text-muted">{formatEventDate(entry.date)}</span>
-                  </th>
-                  <td className="py-2 pr-3">{entry.reason}</td>
-                  <td className="py-2 pr-3">{SOURCE_LABEL[entry.source]}</td>
-                  <td
-                    className={`py-2 pr-3 text-right font-semibold tabular-nums ${entry.points < 0 ? 'text-danger' : ''}`}
-                  >
-                    {signed(entry.points)}
-                  </td>
-                  <td className="py-2 text-right tabular-nums">{entry.balance}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <StackedTable columns={COLUMNS}>
+          {ledger.toReversed().map((entry, i) => (
+            <StackedRow key={i}>
+              <StackedRowHeader>
+                {entry.eventName}
+                <span className="block text-xs font-normal text-muted">{formatEventDate(entry.date)}</span>
+              </StackedRowHeader>
+              <StackedCell label="Reason">{entry.reason}</StackedCell>
+              <StackedCell label="Recorded by">{SOURCE_LABEL[entry.source]}</StackedCell>
+              <StackedCell label="Points" right className={`font-semibold ${entry.points < 0 ? 'text-danger' : ''}`}>
+                {signed(entry.points)}
+              </StackedCell>
+              <StackedCell label="Balance" right>
+                {entry.balance}
+              </StackedCell>
+            </StackedRow>
+          ))}
+        </StackedTable>
       )}
     </Card>
   );
