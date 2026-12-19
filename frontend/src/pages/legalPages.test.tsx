@@ -1,11 +1,12 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderAt } from '../test/renderAt';
 import { signInAs } from '../test/signInAs';
 
 afterEach(() => {
   localStorage.clear();
+  vi.restoreAllMocks();
 });
 
 const legalLinks = () => within(screen.getByRole('navigation', { name: 'Legal' }));
@@ -31,6 +32,18 @@ describe('the legal pages', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Privacy notice' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/privacy');
+  });
+
+  it('opens at the top when reached from the foot of another legal page', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    renderAt('/terms');
+    await screen.findByRole('heading', { level: 1, name: 'Terms of use' });
+    scrollTo.mockClear();
+
+    await userEvent.click(legalLinks().getByRole('link', { name: 'Privacy' }));
+    await screen.findByRole('heading', { level: 1, name: 'Privacy notice' });
+
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
   });
 
   it('can be reached from inside the app, and leads back to it', async () => {
